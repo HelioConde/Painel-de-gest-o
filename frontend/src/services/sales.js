@@ -53,6 +53,10 @@ export async function getLatestSnapshot({ type, slug }) {
   return data ?? null;
 }
 
+export async function getRealtimeSnapshot() {
+  return getLatestSnapshot({ type: "REALTIME", slug: "tempo-real" });
+}
+
 export async function getLatestMonthlySnapshot({ monthlyClose = false } = {}) {
   ensureConfigured();
 

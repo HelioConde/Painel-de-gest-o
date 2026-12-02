@@ -1,6 +1,7 @@
 export const PERMISSIONS = {
   gerencia: {
     eventos: true,
+    vendaTempoReal: true,
     vendaDiaria: true,
     vendaMensal: true,
     fechamentoMensal: true,
@@ -22,6 +23,7 @@ export const PERMISSIONS = {
   },
   prevencao: {
     eventos: false,
+    vendaTempoReal: false,
     vendaDiaria: false,
     vendaMensal: false,
     fechamentoMensal: false,
@@ -43,6 +45,7 @@ export const PERMISSIONS = {
   },
   admin: {
     eventos: true,
+    vendaTempoReal: true,
     vendaDiaria: true,
     vendaMensal: true,
     fechamentoMensal: true,
@@ -64,6 +67,7 @@ export const PERMISSIONS = {
   },
   atendimento: {
     eventos: false,
+    vendaTempoReal: false,
     vendaDiaria: false,
     vendaMensal: false,
     fechamentoMensal: false,
@@ -104,6 +108,7 @@ const ROUTE_PERMISSIONS = [
   { path: '/mensal', permission: 'vendaMensal' },
   { path: '/diaria', permission: 'vendaDiaria' },
   { path: '/eventos', permission: 'eventos' },
+  { path: '/tempo-real', permission: 'vendaTempoReal' },
 ]
 
 export function hasPermission(role, permission) {
