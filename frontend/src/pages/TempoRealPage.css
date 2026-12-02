@@ -4,6 +4,16 @@
   gap: 16px;
 }
 
+.realtime-stale {
+  padding: 10px 14px;
+  border: 1px solid var(--warning-border, #f0c36d);
+  background: var(--warning-bg, #fff7e6);
+  color: var(--warning-text, #8a5a00);
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
 .realtime-header {
   display: flex;
   flex-wrap: wrap;

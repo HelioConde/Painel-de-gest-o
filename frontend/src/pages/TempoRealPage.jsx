@@ -8,16 +8,20 @@ import {
   getRealtimeNetwork,
   getRealtimeStoreRows,
   getRealtimeUpdatedAt,
+  isSnapshotFromToday,
 } from "../utils/realtime";
 import "./TempoRealPage.css";
 
 const REFRESH_MS = 60000;
 
-function updatedLabel(iso) {
+function updatedLabel(iso, withDate = false) {
   if (!iso) return null;
   const parsed = new Date(iso);
   if (Number.isNaN(parsed.getTime())) return null;
-  return parsed.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  const time = parsed.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  if (!withDate) return time;
+  const date = parsed.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+  return `${date} ${time}`;
 }
 
 // Só mostra setores com algum movimento (hoje ou no ano passado); evita 17
@@ -61,7 +65,8 @@ export default function TempoRealPage() {
 
   const network = getRealtimeNetwork(data);
   const rows = getRealtimeStoreRows(data);
-  const updatedAt = updatedLabel(getRealtimeUpdatedAt(data));
+  const fromToday = isSnapshotFromToday(data);
+  const updatedAt = updatedLabel(getRealtimeUpdatedAt(data), !fromToday);
 
   function toggle(code) {
     setExpanded((prev) => {
@@ -74,14 +79,20 @@ export default function TempoRealPage() {
 
   return (
     <div className="page page-tight page-realtime page-view-enter">
+      {!fromToday && (
+        <div className="realtime-stale" role="alert">
+          Mostrando o último dado disponível ({isoDate(data.current_end)}). A venda de hoje
+          ainda não foi sincronizada.
+        </div>
+      )}
       <header className="realtime-header">
         <div className="realtime-title">
           <Radio size={20} aria-hidden="true" />
           <div>
             <h1>Venda em Tempo Real</h1>
             <span className="realtime-sub">
-              Hoje {isoDate(data.current_end)} × {isoDate(data.previous_end)} (ano passado, dia todo)
-              {updatedAt ? ` · atualizado às ${updatedAt}` : ""}
+              {fromToday ? "Hoje" : "Último dado"} {isoDate(data.current_end)} × {isoDate(data.previous_end)} (ano passado, dia todo)
+              {updatedAt ? ` · atualizado ${fromToday ? "às" : "em"} ${updatedAt}` : ""}
             </span>
           </div>
         </div>

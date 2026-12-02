@@ -5,6 +5,8 @@ import {
   getRealtimeNetwork,
   attainedPercent,
   getRealtimeUpdatedAt,
+  localIsoDate,
+  isSnapshotFromToday,
 } from '../src/utils/realtime.js'
 
 const snap = {
@@ -52,4 +54,18 @@ test('snapshot nulo não quebra', () => {
 test('attainedPercent com anterior zero', () => {
   assert.equal(attainedPercent(100, 0), null)
   assert.equal(attainedPercent(300.72, 1000), 30.1)
+})
+
+test('localIsoDate formata data local como YYYY-MM-DD', () => {
+  // mês 11 = dezembro (0-indexado); dia local, sem conversão para UTC
+  assert.equal(localIsoDate(new Date(2026, 11, 2)), '2026-12-02')
+  assert.equal(localIsoDate(new Date(2026, 0, 5)), '2026-01-05')
+})
+
+test('isSnapshotFromToday: true só quando current_end é o dia local', () => {
+  assert.equal(isSnapshotFromToday({ current_end: '2026-12-02' }, '2026-12-02'), true)
+  // dado de ontem (ex.: antes da 1ª sincronização das 06:00) não é de hoje
+  assert.equal(isSnapshotFromToday({ current_end: '2026-12-01' }, '2026-12-02'), false)
+  assert.equal(isSnapshotFromToday(null, '2026-12-02'), false)
+  assert.equal(isSnapshotFromToday({ current_end: null }, '2026-12-02'), false)
 })

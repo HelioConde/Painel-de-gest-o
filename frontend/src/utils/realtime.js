@@ -48,3 +48,22 @@ export function getRealtimeStoreRows(snapshot) {
 export function getRealtimeUpdatedAt(snapshot) {
   return snapshot?.updated_at ?? null
 }
+
+// Data local do navegador como 'YYYY-MM-DD' (sem conversão para UTC, que
+// poderia pular um dia perto da meia-noite).
+export function localIsoDate(d = new Date()) {
+  const year = d.getFullYear()
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+// O snapshot é do dia corrente? current_end é o dia-Brasil gravado pelo
+// backend; se não bater com a data local, os números são de um dia anterior
+// (ex.: entre a meia-noite e a 1ª sincronização das 06:00, ou se o PC caiu
+// virando o dia) e NÃO devem ser exibidos como "hoje".
+export function isSnapshotFromToday(snapshot, today = localIsoDate()) {
+  const end = snapshot?.current_end
+  if (!end) return false
+  return String(end) === String(today)
+}
