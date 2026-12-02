@@ -9,6 +9,7 @@ const LossesPage = lazy(() => import('./pages/LossesPage'))
 const StoreIntelligencePage = lazy(() => import('./pages/StoreIntelligencePage'))
 const OpportunityRadarPage = lazy(() => import('./pages/OpportunityRadarPage'))
 const SalesDiagnosisPage = lazy(() => import('./pages/SalesDiagnosisPage'))
+const ConsultorVendasPage = lazy(() => import('./pages/ConsultorVendasPage'))
 const LossParetoPage = lazy(() => import('./pages/LossParetoPage'))
 const DataHealthPage = lazy(() => import('./pages/DataHealthPage'))
 const ActionPlansPage = lazy(() => import('./pages/ActionPlansPage'))
@@ -54,6 +55,7 @@ export default function App() {
           <Route path="/eventos" element={<ProtectedRoute permission="eventos"><EventsPage /></ProtectedRoute>} />
           <Route path="/perdas" element={<ProtectedRoute permission="perdas"><LossesPage /></ProtectedRoute>} />
           <Route path="/radar" element={<ProtectedRoute permission="radarOportunidades"><OpportunityRadarPage /></ProtectedRoute>} />
+          <Route path="/consultor-vendas" element={<ProtectedRoute permission="consultorVendas"><ConsultorVendasPage /></ProtectedRoute>} />
           <Route path="/diagnostico-vendas" element={<ProtectedRoute permission="diagnosticoVendas"><SalesDiagnosisPage /></ProtectedRoute>} />
           <Route path="/pareto-perdas" element={<ProtectedRoute permission="paretoPerdas"><LossParetoPage /></ProtectedRoute>} />
           <Route path="/comparativo" element={<ProtectedRoute permission="comparativoLojas"><StoreIntelligencePage /></ProtectedRoute>} />

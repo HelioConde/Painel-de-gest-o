@@ -19,6 +19,7 @@ import {
   History,
   Radar,
   ChartPie,
+  Search,
   UserRound,
   X,
 } from "lucide-react";
@@ -89,6 +90,15 @@ const NAV = [
     tone: "monthly",
     icon: Radar,
     permission: "radarOportunidades",
+    isNew: true,
+  },
+  {
+    to: "/consultor-vendas",
+    label: "Consultor de Vendas",
+    initial: "CV",
+    tone: "daily",
+    icon: Search,
+    permission: "consultorVendas",
     isNew: true,
   },
   {
