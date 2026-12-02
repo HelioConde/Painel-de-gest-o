@@ -25,6 +25,14 @@ try {
         Write-Warning "sync-live-sales terminou com codigo $LASTEXITCODE (diaria principal = $dailyExit)."
     }
 
+    # Relatorios (Venda Diaria/Mensal/Fechamento/Eventos) gerados a partir do Oracle,
+    # sem raspar tela. Roda depois da coleta antiga e sobrescreve os mesmos snapshots
+    # com a versao confiavel do banco. Aditivo: nao derruba a sincronizacao diaria.
+    & $pythonPath 'main.py' '--sync-reports-live'
+    if ($LASTEXITCODE -ne 0) {
+        Write-Warning "sync-reports-live terminou com codigo $LASTEXITCODE (diaria principal = $dailyExit)."
+    }
+
     exit $dailyExit
 }
 finally {

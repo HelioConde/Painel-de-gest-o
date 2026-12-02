@@ -20,6 +20,8 @@ from src.supabase.live_sales_sync import (
 )
 from src.supabase.loss_payload import write_loss_payload_preview
 from src.supabase.loss_sync import sync_loss_run
+from src.supabase.reports_live_sync import sync_reports_live
+from src.supabase.repository import SalesSnapshotRepository
 from src.supabase.payload import write_sales_payload_preview
 from src.supabase.sales_sync import sync_sales_run
 from src.supabase.tabloid_import import get_active_tabloid_campaign, import_tabloid
@@ -652,6 +654,31 @@ def run_live_sales_command(
     return 0
 
 
+def run_reports_live_command(today: date | None = None) -> int:
+    """Gera os snapshots dos relatórios (Diária/Mensal/Fechamento/Eventos) a partir
+    do Oracle e grava na mesma tabela que as telas já consomem — sem raspar tela.
+    Mesmo cadência do pipeline antigo (planejador decide os períodos do dia).
+    """
+    settings = initialize()
+    reference = today or datetime.now(UTC).astimezone().date()
+    try:
+        with oracle_run_query(settings) as run_query:
+            repository = SalesSnapshotRepository(settings)
+            result = sync_reports_live(run_query, repository, today=reference)
+    except ConfigurationError as error:
+        print(f'config: {error}')
+        return 2
+
+    print(f"reports-live: {result['status']} ({result['snapshot_count']} snapshot(s))")
+    for job in result['jobs']:
+        print(
+            f"  {job['snapshot_type']}/{job['slug']}: "
+            f"atual={job['current_value']} anterior={job['previous_value']} "
+            f"var={job['variation_percent']}"
+        )
+    return 0
+
+
 def run(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description='Painel de Gestão — automação background do SUPERUS.')
     parser.add_argument('--inspect-superus', action='store_true')
@@ -672,6 +699,7 @@ def run(argv: list[str] | None = None) -> int:
     parser.add_argument('--sync-latest-sales-run', action='store_true')
     parser.add_argument('--check-sales-supabase', action='store_true', help='Valida a tabela de vendas no Supabase sem gravar dados.')
     parser.add_argument('--sync-live-sales', action='store_true', help='Consultor de vendas ao vivo: lê o Oracle e sincroniza agregados para o Supabase.')
+    parser.add_argument('--sync-reports-live', action='store_true', help='Gera os snapshots de Diária/Mensal/Fechamento/Eventos a partir do Oracle (sem raspar tela).')
     parser.add_argument('--collect-loss-sales', metavar='RUN_ID', help='Coleta vendas current/previous para enriquecer um run de Perdas existente.')
     parser.add_argument('--build-loss-payload', metavar='RUN_ID')
     parser.add_argument('--sync-loss-run', metavar='RUN_ID')
@@ -738,6 +766,8 @@ def run(argv: list[str] | None = None) -> int:
         return sync_sales_run_command(latest=True)
     if args.sync_live_sales:
         return run_live_sales_command(args.inicio, args.fim, args.lojas, args.today)
+    if args.sync_reports_live:
+        return run_reports_live_command(args.today)
     if args.check_sales_supabase:
         return check_sales_supabase_command()
     if args.collect_loss_sales:
