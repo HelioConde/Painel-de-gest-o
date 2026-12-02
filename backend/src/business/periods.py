@@ -23,6 +23,17 @@ def daily_periods(reference_date: date) -> tuple[ReportPeriod, ReportPeriod]:
     return current, current.shifted_days(-364)
 
 
+def realtime_periods(today: date) -> tuple[ReportPeriod, ReportPeriod]:
+    """Dia corrente (em andamento) vs o mesmo dia da semana do ano passado.
+
+    Igual à ``daily_periods``, mas o 'atual' é HOJE (não ontem): a venda em
+    tempo real acompanha o dia que está acontecendo. O 'anterior' é o dia
+    inteiro de 52 semanas atrás (−364), a mesma convenção da Venda Diária.
+    """
+    current = ReportPeriod(today, today)
+    return current, current.shifted_days(-364)
+
+
 def month_start(value: date) -> date:
     return value.replace(day=1)
 
