@@ -19,6 +19,7 @@ class ReportKind(StrEnum):
     DAILY = 'DAILY'
     MONTHLY = 'MONTHLY'
     EVENT = 'EVENT'
+    REALTIME = 'REALTIME'
 
 
 class MonthlyMode(StrEnum):

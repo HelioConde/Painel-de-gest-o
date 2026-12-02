@@ -9,6 +9,7 @@ import {
   LogOut,
   Layers3,
   Menu,
+  Radio,
   Settings,
   ShoppingCart,
   Star,
@@ -40,6 +41,15 @@ const NAV = [
     tone: "events",
     icon: CalendarDays,
     permission: "eventos",
+  },
+  {
+    to: "/tempo-real",
+    label: "Venda em Tempo Real",
+    isNew: true,
+    initial: "TR",
+    tone: "daily",
+    icon: Radio,
+    permission: "vendaTempoReal",
   },
   {
     to: "/diaria",

@@ -5,6 +5,7 @@ import AppShell from './components/AppShell'
 const DailyPage = lazy(() => import('./pages/DailyPage'))
 const MonthlyPage = lazy(() => import('./pages/MonthlyPage'))
 const EventsPage = lazy(() => import('./pages/EventsPage'))
+const TempoRealPage = lazy(() => import('./pages/TempoRealPage'))
 const LossesPage = lazy(() => import('./pages/LossesPage'))
 const StoreIntelligencePage = lazy(() => import('./pages/StoreIntelligencePage'))
 const OpportunityRadarPage = lazy(() => import('./pages/OpportunityRadarPage'))
@@ -53,6 +54,7 @@ export default function App() {
           <Route path="/mensal" element={<ProtectedRoute permission="vendaMensal"><MonthlyPage /></ProtectedRoute>} />
           <Route path="/fechamento-mensal" element={<ProtectedRoute permission="fechamentoMensal"><MonthlyPage monthlyClose /></ProtectedRoute>} />
           <Route path="/eventos" element={<ProtectedRoute permission="eventos"><EventsPage /></ProtectedRoute>} />
+          <Route path="/tempo-real" element={<ProtectedRoute permission="vendaTempoReal"><TempoRealPage /></ProtectedRoute>} />
           <Route path="/perdas" element={<ProtectedRoute permission="perdas"><LossesPage /></ProtectedRoute>} />
           <Route path="/radar" element={<ProtectedRoute permission="radarOportunidades"><OpportunityRadarPage /></ProtectedRoute>} />
           <Route path="/consultor-vendas" element={<ProtectedRoute permission="consultorVendas"><ConsultorVendasPage /></ProtectedRoute>} />
