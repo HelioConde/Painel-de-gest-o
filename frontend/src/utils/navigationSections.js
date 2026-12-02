@@ -1,25 +1,25 @@
 // Navegação organizada por tarefa, sem alterar rotas nem permissões.
-const ANALYSIS_ROUTES = new Set([
+// "Inteligência" e "Gestão" foram escondidas do menu a pedido (serão reaproveitadas
+// mais tarde). As páginas continuam no código e acessíveis por URL — para trazer
+// de volta, basta remover a rota do HIDDEN_ROUTES. Configurações segue visível.
+const HIDDEN_ROUTES = new Set([
+  // "Inteligência" (escondida por enquanto)
   '/comparativo', '/radar', '/consultor-vendas', '/diagnostico-vendas',
   '/pareto-perdas', '/historico-produtos', '/analise-ia',
-])
-const MANAGEMENT_ROUTES = new Set([
-  '/planos-acao', '/saude-dados', '/configuracoes',
+  // "Gestão" (escondida por enquanto) — /configuracoes NÃO entra: continua no menu
+  '/planos-acao', '/saude-dados',
 ])
 
 export function groupVisibleNavigation(items = []) {
   const sections = { reports: [], intelligence: [], management: [] }
   for (const item of items) {
-    if (ANALYSIS_ROUTES.has(item.to)) sections.intelligence.push(item)
-    else if (MANAGEMENT_ROUTES.has(item.to)) sections.management.push(item)
-    else sections.reports.push(item) // rotas futuras continuam visíveis
+    if (HIDDEN_ROUTES.has(item.to)) continue // escondido do menu (página mantida)
+    sections.reports.push(item) // o que sobra fica no bloco "Relatórios"
   }
   return sections
 }
 
-export function groupForPath(pathname = '') {
-  const matches = (route) => pathname === route || pathname.startsWith(route + '/')
-  if ([...ANALYSIS_ROUTES].some(matches)) return 'intelligence'
-  if ([...MANAGEMENT_ROUTES].some(matches)) return 'management'
+export function groupForPath() {
+  // Sem agrupamentos no menu por enquanto; tudo pertence a "reports".
   return 'reports'
 }
