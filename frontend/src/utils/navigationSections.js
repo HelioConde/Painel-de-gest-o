@@ -1,6 +1,6 @@
 // Navegação organizada por tarefa, sem alterar rotas nem permissões.
 const ANALYSIS_ROUTES = new Set([
-  '/comparativo', '/radar', '/diagnostico-vendas',
+  '/comparativo', '/radar', '/consultor-vendas', '/diagnostico-vendas',
   '/pareto-perdas', '/historico-produtos', '/analise-ia',
 ])
 const MANAGEMENT_ROUTES = new Set([

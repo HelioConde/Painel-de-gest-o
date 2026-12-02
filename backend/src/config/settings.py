@@ -50,7 +50,14 @@ class Settings:
     supabase_secret_key: str | None = None
     supabase_loss_table: str = 'loss_period_snapshots'
     supabase_sales_table: str = 'superus_period_snapshots'
+    supabase_sales_daily_store_table: str = 'superus_sales_daily_store'
+    supabase_sales_daily_sector_table: str = 'superus_sales_daily_sector'
+    supabase_sales_monthly_product_table: str = 'superus_sales_monthly_product'
     supabase_timeout: float = 30.0
+    # Oracle do SUPERUS (somente leitura) para o consultor de vendas ao vivo.
+    oracle_user: str | None = None
+    oracle_password: str | None = None
+    oracle_dsn: str | None = None
     gemini_api_key: str | None = None
     gemini_model: str = 'gemini-2.0-flash'
     gemini_timeout: float = 35.0
@@ -80,7 +87,19 @@ class Settings:
             ),
             supabase_loss_table=os.getenv('SUPABASE_LOSS_TABLE') or 'loss_period_snapshots',
             supabase_sales_table=os.getenv('SUPABASE_SALES_TABLE') or 'superus_period_snapshots',
+            supabase_sales_daily_store_table=(
+                os.getenv('SUPABASE_SALES_DAILY_STORE_TABLE') or 'superus_sales_daily_store'
+            ),
+            supabase_sales_daily_sector_table=(
+                os.getenv('SUPABASE_SALES_DAILY_SECTOR_TABLE') or 'superus_sales_daily_sector'
+            ),
+            supabase_sales_monthly_product_table=(
+                os.getenv('SUPABASE_SALES_MONTHLY_PRODUCT_TABLE') or 'superus_sales_monthly_product'
+            ),
             supabase_timeout=_float_env('SUPABASE_TIMEOUT', 30.0),
+            oracle_user=(os.getenv('ORACLE_USER') or os.getenv('DB_USER') or None),
+            oracle_password=(os.getenv('ORACLE_PASSWORD') or os.getenv('DB_PASSWORD') or None),
+            oracle_dsn=(os.getenv('ORACLE_DSN') or os.getenv('DB_CONNECT') or None),
             gemini_api_key=os.getenv('GEMINI_API_KEY') or None,
             gemini_model=os.getenv('GEMINI_MODEL') or 'gemini-2.0-flash',
             gemini_timeout=_float_env('GEMINI_TIMEOUT', 35.0),
@@ -107,3 +126,20 @@ class Settings:
                 f'em backend/.env para sincronizar.{extra}'
             )
         return self.supabase_url, self.supabase_secret_key.strip().strip('"').strip("'")
+
+    def require_oracle(self) -> tuple[str, str, str]:
+        if not self.oracle_user or not self.oracle_password or not self.oracle_dsn:
+            raise ConfigurationError(
+                'ORACLE_USER, ORACLE_PASSWORD e ORACLE_DSN (ou DB_USER/DB_PASSWORD/DB_CONNECT) '
+                'são obrigatórios em backend/.env para o consultor de vendas ao vivo.'
+            )
+
+        def _clean(value: str) -> str:
+            # Remove aspas/espaços das bordas (o .env do coletor pode ter a senha
+            # entre aspas, que o dotenv do Node remove, mas o loader daqui não).
+            value = value.strip()
+            if len(value) >= 2 and value[0] in '"\'' and value[-1] == value[0]:
+                value = value[1:-1]
+            return value
+
+        return _clean(self.oracle_user), _clean(self.oracle_password), _clean(self.oracle_dsn)

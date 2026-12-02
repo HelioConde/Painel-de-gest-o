@@ -16,7 +16,16 @@ if (-not (Test-Path -LiteralPath $pythonPath)) {
 Push-Location $backendRoot
 try {
     & $pythonPath 'main.py' '--daily-sync' @PythonArguments
-    exit $LASTEXITCODE
+    $dailyExit = $LASTEXITCODE
+
+    # Consultor de vendas ao vivo (aditivo): auto-suficiente — na 1ª vez enche o
+    # histórico, depois só o recente. Não derruba a sincronização diária principal.
+    & $pythonPath 'main.py' '--sync-live-sales'
+    if ($LASTEXITCODE -ne 0) {
+        Write-Warning "sync-live-sales terminou com codigo $LASTEXITCODE (diaria principal = $dailyExit)."
+    }
+
+    exit $dailyExit
 }
 finally {
     Pop-Location

@@ -3,13 +3,26 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from uuid import uuid4
 
 from src.business.planner import DailyPlan, DateSource, build_daily_plan
-from src.config.settings import Settings
+from src.config.settings import ConfigurationError, Settings
 from src.config.stores import STORES
+from src.oracle.connection import oracle_run_query
+from src.parsers.tabloid_html import parse_tabloid_html
+from src.supabase.client import SupabaseRestClient, classify_supabase_key
+from src.supabase.live_sales_sync import (
+    LiveSalesRepository,
+    sync_live_sales,
+    sync_live_sales_auto,
+)
+from src.supabase.loss_payload import write_loss_payload_preview
+from src.supabase.loss_sync import sync_loss_run
+from src.supabase.payload import write_sales_payload_preview
+from src.supabase.sales_sync import sync_sales_run
+from src.supabase.tabloid_import import get_active_tabloid_campaign, import_tabloid
 from src.superus.errors import SuperusError
 from src.superus.executor import DailyAutoResult, RealSalesReportClient, execute_daily_auto
 from src.superus.launcher import executable_candidates, select_startup
@@ -20,13 +33,6 @@ from src.superus.losses_executor import (
     execute_losses,
     prepare_loss_collection_screen,
 )
-from src.supabase.loss_payload import write_loss_payload_preview
-from src.supabase.loss_sync import sync_loss_run
-from src.supabase.payload import write_sales_payload_preview
-from src.supabase.sales_sync import sync_sales_run
-from src.supabase.client import SupabaseRestClient, classify_supabase_key
-from src.supabase.tabloid_import import get_active_tabloid_campaign, import_tabloid
-from src.parsers.tabloid_html import parse_tabloid_html
 from src.superus.sales_report import inspect_sales_report as dump_sales_report
 from src.superus.sales_report import open_sales_report
 from src.superus.session import prepare_superus
@@ -585,6 +591,67 @@ def collect_tabloid_command(today: date | None, *, dry_run: bool = False) -> int
         return 2
 
 
+def _first_of_month(value: date) -> date:
+    return value.replace(day=1)
+
+
+def _first_of_next_month(value: date) -> date:
+    if value.month == 12:
+        return date(value.year + 1, 1, 1)
+    return date(value.year, value.month + 1, 1)
+
+
+def run_live_sales_command(
+    inicio: str | None, fim: str | None, lojas: str | None = None, today: date | None = None
+) -> int:
+    """Consultor de vendas ao vivo: lê o Oracle e sincroniza para o Supabase.
+
+    Padrão (auto-suficiente): detecta o que falta por loja e preenche — na 1ª vez
+    enche o histórico (meses desde o ano passado + últimos ~120 dias), depois só o
+    recente. Com --inicio/--fim (DD/MM/AAAA): backfill de um intervalo específico.
+    --lojas 212,307 restringe às lojas indicadas (padrão: todas).
+    """
+    from src.config.stores import STORES
+
+    settings = initialize()
+    reference = today or datetime.now(UTC).astimezone().date()
+
+    selected = None
+    if lojas:
+        codes = [c.strip().zfill(3) for c in lojas.split(',') if c.strip()]
+        invalid = [c for c in codes if c not in STORES]
+        if invalid:
+            print(f'lojas invalidas: {invalid}')
+            return 2
+        selected = [STORES[c] for c in codes]
+
+    try:
+        with oracle_run_query(settings) as run_query:
+            repository = LiveSalesRepository(settings)
+            if inicio and fim:
+                start = parse_date_obj(inicio)
+                end = parse_date_obj(fim)
+                result = sync_live_sales(
+                    run_query, repository,
+                    daily_start=start, daily_end=end + timedelta(days=1),
+                    monthly_start=_first_of_month(start), monthly_end=_first_of_next_month(end),
+                    stores=selected,
+                )
+            else:
+                result = sync_live_sales_auto(run_query, repository, today=reference, stores=selected)
+    except ConfigurationError as error:
+        print(f'config: {error}')
+        return 2
+
+    totals = result['totals']
+    print(f"consultor-vendas: {result['status']}")
+    print(f"lojas: {len(result['stores'])}")
+    print(f"linhas loja/dia: {totals['daily_store']}")
+    print(f"linhas loja/dia/setor: {totals['daily_sector']}")
+    print(f"linhas loja/mes/produto: {totals['monthly_product']}")
+    return 0
+
+
 def run(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description='Painel de Gestão — automação background do SUPERUS.')
     parser.add_argument('--inspect-superus', action='store_true')
@@ -604,6 +671,7 @@ def run(argv: list[str] | None = None) -> int:
     parser.add_argument('--sync-sales-run', metavar='RUN_ID')
     parser.add_argument('--sync-latest-sales-run', action='store_true')
     parser.add_argument('--check-sales-supabase', action='store_true', help='Valida a tabela de vendas no Supabase sem gravar dados.')
+    parser.add_argument('--sync-live-sales', action='store_true', help='Consultor de vendas ao vivo: lê o Oracle e sincroniza agregados para o Supabase.')
     parser.add_argument('--collect-loss-sales', metavar='RUN_ID', help='Coleta vendas current/previous para enriquecer um run de Perdas existente.')
     parser.add_argument('--build-loss-payload', metavar='RUN_ID')
     parser.add_argument('--sync-loss-run', metavar='RUN_ID')
@@ -668,6 +736,8 @@ def run(argv: list[str] | None = None) -> int:
         return sync_sales_run_command(args.sync_sales_run)
     if args.sync_latest_sales_run:
         return sync_sales_run_command(latest=True)
+    if args.sync_live_sales:
+        return run_live_sales_command(args.inicio, args.fim, args.lojas, args.today)
     if args.check_sales_supabase:
         return check_sales_supabase_command()
     if args.collect_loss_sales:
