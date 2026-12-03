@@ -12,6 +12,7 @@ import {
   Radio,
   Settings,
   ShoppingCart,
+  Store,
   Star,
   TrendingDown,
   TrendingUp,
@@ -66,6 +67,15 @@ const NAV = [
     tone: "monthly",
     icon: BarChart3,
     permission: "vendaMensal",
+  },
+  {
+    to: "/venda-setor",
+    label: "Venda por Setor",
+    isNew: true,
+    initial: "VS",
+    tone: "monthly",
+    icon: Store,
+    permission: "vendaSetor",
   },
   {
     to: "/tabloide",

@@ -4,6 +4,7 @@ import { supabase, supabaseConfigured } from '../lib/supabase'
 const DAILY_STORE = 'superus_sales_daily_store'
 const DAILY_SECTOR = 'superus_sales_daily_sector'
 const MONTHLY_PRODUCT = 'superus_sales_monthly_product'
+const MONTHLY_SECTOR = 'superus_sales_monthly_sector'
 
 function ensureConfigured() {
   if (!supabaseConfigured) throw new Error('SUPABASE_NOT_CONFIGURED')
@@ -59,6 +60,34 @@ export async function getMonthlyProduct({ stores, monthStart, monthEnd }) {
   const { data, error } = await query
   if (error) throw error
   return data ?? []
+}
+
+// Venda por setor (mensal): lê a view agregada superus_sales_monthly_sector.
+// months = [mesAtual, mesmoMesAnoAnterior] como 'YYYY-MM-01'.
+export async function getMonthlySector({ stores, months }) {
+  ensureConfigured()
+  const query = applyStores(
+    supabase
+      .from(MONTHLY_SECTOR)
+      .select('store_code,month_start,sector_code,sector_name,gross_sales')
+      .in('month_start', months ?? []),
+    stores,
+  )
+  const { data, error } = await query
+  if (error) throw error
+  return data ?? []
+}
+
+// Menor e maior mês disponível na view de setor (para o seletor de mês).
+export async function getMonthlySectorRange() {
+  ensureConfigured()
+  const [{ data: maxRow, error: maxError }, { data: minRow, error: minError }] = await Promise.all([
+    supabase.from(MONTHLY_SECTOR).select('month_start').order('month_start', { ascending: false }).limit(1).maybeSingle(),
+    supabase.from(MONTHLY_SECTOR).select('month_start').order('month_start', { ascending: true }).limit(1).maybeSingle(),
+  ])
+  if (maxError) throw maxError
+  if (minError) throw minError
+  return { min: minRow?.month_start ?? null, max: maxRow?.month_start ?? null }
 }
 
 // Menor e maior data disponível para montar o intervalo padrão/limites.
