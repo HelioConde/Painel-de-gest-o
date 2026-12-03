@@ -81,7 +81,8 @@ export async function getMonthlySector({ stores, months }) {
 // Curva ABC / Sem giro: leem as views agregadas no servidor.
 const PRODUCT_ABC = 'superus_product_abc'
 const PRODUCT_ABC_RESUMO = 'superus_product_abc_resumo'
-const SEM_GIRO = 'superus_sem_giro'
+// Materialized view (refresh por pg_cron): consulta ~3ms em vez de ~1,6s da view.
+const SEM_GIRO = 'superus_sem_giro_mv'
 
 export async function getProductAbcResumo({ store, month }) {
   ensureConfigured()
