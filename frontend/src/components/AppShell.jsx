@@ -35,7 +35,7 @@ import primorLogoSquare from "../assets/primor-logo-square.png";
 import { useAuth } from "../auth/AuthProvider";
 import "../styles/new-features.css";
 import "../styles/sidebar-groups.css";
-import { groupForPath, groupVisibleNavigation } from "../utils/navigationSections.js";
+import { groupForPath, groupVisibleNavigation, splitReportSections } from "../utils/navigationSections.js";
 
 const NAV = [
   {
@@ -306,6 +306,7 @@ export default function AppShell({ children }) {
       : visibleNavigation;
 
   const sections = groupVisibleNavigation(navigation);
+  const reportSections = splitReportSections(sections.reports);
   const currentGroup = groupForPath(location.pathname);
   useEffect(() => {
     if (currentGroup === "reports") return;
@@ -437,7 +438,7 @@ export default function AppShell({ children }) {
 
 
         <nav className="nav-list" aria-label="Navegação principal">
-          {sections.reportSections.map((section) => (
+          {reportSections.map((section) => (
             <div className="nav-section nav-section-reports" key={section.key}>
               <span className="nav-section-title">{section.title}</span>
               {section.items.map((item) => (

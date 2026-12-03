@@ -21,37 +21,49 @@ const items = [
   { to: '/configuracoes', label: 'Configurações' },
 ]
 
-test('reagrupa todas as rotas sem perder ou duplicar módulos', () => {
+// Rotas de "Inteligência" e "Gestão" escondidas do menu (páginas mantidas).
+const HIDDEN = [
+  '/comparativo', '/radar', '/consultor-vendas', '/diagnostico-vendas',
+  '/pareto-perdas', '/historico-produtos', '/analise-ia',
+  '/planos-acao', '/saude-dados',
+]
+
+test('esconde Inteligência e Gestão; o resto fica em Relatórios', () => {
   const sections = groupVisibleNavigation(items)
+  // Tudo que sobra vai para "reports"; /configuracoes NÃO é escondido.
   assert.deepEqual(sections.reports.map((item) => item.to),
-    ['/eventos','/diaria','/mensal','/fechamento-mensal','/tabloide','/perdas','/cartazes'])
-  assert.deepEqual(sections.intelligence.map((item) => item.to),
-    ['/comparativo','/radar','/diagnostico-vendas','/pareto-perdas','/historico-produtos','/analise-ia'])
-  assert.deepEqual(sections.management.map((item) => item.to),
-    ['/saude-dados','/planos-acao','/configuracoes'])
-  assert.equal(Object.values(sections).flat().length, items.length)
-  assert.equal(new Set(Object.values(sections).flat().map((item) => item.to)).size, items.length)
+    ['/eventos','/diaria','/mensal','/fechamento-mensal','/tabloide','/perdas','/cartazes','/configuracoes'])
+  // As seções Inteligência e Gestão não são mais montadas.
+  assert.equal(sections.intelligence.length, 0)
+  assert.equal(sections.management.length, 0)
+  // Nenhuma rota escondida vaza para qualquer seção.
+  const visiveis = new Set(Object.values(sections).flat().map((item) => item.to))
+  for (const rota of HIDDEN) assert.equal(visiveis.has(rota), false)
+  // Sem duplicatas.
+  const flat = Object.values(sections).flat()
+  assert.equal(new Set(flat.map((item) => item.to)).size, flat.length)
 })
 
-test('respeita módulos autorizados por perfil sem criar links escondidos indevidamente', () => {
+test('rotas escondidas não aparecem mesmo que autorizadas por perfil', () => {
   const allowed = items.filter((item) => ['/perdas','/comparativo','/pareto-perdas','/historico-produtos'].includes(item.to))
   const sections = groupVisibleNavigation(allowed)
+  // Só /perdas é visível; comparativo/pareto/histórico estão escondidos.
   assert.deepEqual(sections.reports.map((item) => item.to), ['/perdas'])
-  assert.equal(sections.intelligence.length, 3)
+  assert.equal(sections.intelligence.length, 0)
   assert.equal(sections.management.length, 0)
 })
 
-test('identifica grupo ativo por rota, inclusive subrotas, para expandir automaticamente', () => {
-  assert.equal(groupForPath('/radar'), 'intelligence')
-  assert.equal(groupForPath('/pareto-perdas/detalhes'), 'intelligence')
-  assert.equal(groupForPath('/planos-acao'), 'management')
-  assert.equal(groupForPath('/configuracoes'), 'management')
+test('groupForPath sempre retorna "reports" (sem agrupamentos no menu)', () => {
+  assert.equal(groupForPath('/radar'), 'reports')
+  assert.equal(groupForPath('/pareto-perdas/detalhes'), 'reports')
+  assert.equal(groupForPath('/planos-acao'), 'reports')
+  assert.equal(groupForPath('/configuracoes'), 'reports')
   assert.equal(groupForPath('/mensal'), 'reports')
-  assert.equal(groupForPath('/planos-acoes-falsa'), 'reports')
 })
 
 test('mantém relatórios futuros visíveis como rota principal', () => {
-  const sections = groupVisibleNavigation([{to:'/nova-rota',label:'Nova tela'}])
+  const sections = groupVisibleNavigation([{ to: '/nova-rota', label: 'Nova tela' }])
   assert.equal(sections.reports[0].to, '/nova-rota')
   assert.equal(sections.intelligence.length, 0)
+  assert.equal(sections.management.length, 0)
 })
