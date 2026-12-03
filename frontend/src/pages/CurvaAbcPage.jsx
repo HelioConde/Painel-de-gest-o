@@ -1,5 +1,6 @@
-import { Boxes } from "lucide-react";
+import { Boxes, ClipboardCheck } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { EmptyState, ErrorState, LoadingState } from "../components/States";
 import useAsyncData from "../hooks/useAsyncData";
 import {
@@ -10,6 +11,7 @@ import {
 } from "../services/liveSales";
 import { money } from "../utils/formatters";
 import { montarResumoAbc, totalSemGiro } from "../utils/curvaAbc";
+import { planoAcaoHref } from "../utils/planoAcaoLink";
 import "./CurvaAbcPage.css";
 
 const STORES = [
@@ -202,6 +204,7 @@ export default function CurvaAbcPage() {
           <div className="abc-colhead abc-colhead-sg" aria-hidden="true">
             <span>Produto</span>
             <span>Venda/mês</span>
+            <span>Ação</span>
           </div>
           <ul className="abc-list" aria-label="Produtos sem giro">
             {semGiro.map((p) => (
@@ -211,6 +214,19 @@ export default function CurvaAbcPage() {
                   <em>{p.sector_name}</em>
                 </span>
                 <span className="abc-venda">{money(p.venda_media_mes)}</span>
+                <Link
+                  className="abc-plano"
+                  to={planoAcaoHref({
+                    department: "VENDAS",
+                    store_code: store,
+                    sector: p.sector_name,
+                    title: `Avaliar ruptura: ${p.product_name}`,
+                    baseline_value: p.venda_media_mes,
+                  })}
+                  title="Criar plano de ação para este produto"
+                >
+                  <ClipboardCheck size={14} aria-hidden="true" /> plano
+                </Link>
               </li>
             ))}
           </ul>

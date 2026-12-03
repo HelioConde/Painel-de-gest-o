@@ -123,12 +123,16 @@
 }
 
 .abc-colhead-sg {
-  grid-template-columns: minmax(0, 1fr) 120px;
+  grid-template-columns: minmax(0, 1fr) 120px 90px;
 }
 
 .abc-colhead span:nth-child(n + 3),
 .abc-colhead-sg span:nth-child(2) {
   text-align: right;
+}
+
+.abc-colhead-sg span:nth-child(3) {
+  text-align: center;
 }
 
 .abc-list {
@@ -152,7 +156,26 @@
 }
 
 .abc-row-sg {
-  grid-template-columns: minmax(0, 1fr) 120px;
+  grid-template-columns: minmax(0, 1fr) 120px 90px;
+}
+
+.abc-plano {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 8px;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--accent, #2563eb);
+  white-space: nowrap;
+}
+
+.abc-plano:hover {
+  background: color-mix(in srgb, var(--accent, #2563eb) 10%, transparent);
 }
 
 .abc-badge {
@@ -255,5 +278,9 @@
   }
   .abc-row-sg {
     grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .abc-row-sg .abc-plano {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
 }
