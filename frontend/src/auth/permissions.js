@@ -3,6 +3,7 @@ export const PERMISSIONS = {
     eventos: true,
     vendaSetor: true,
     ticketMedio: true,
+    curvaAbc: true,
     vendaTempoReal: true,
     vendaDiaria: true,
     vendaMensal: true,
@@ -27,6 +28,7 @@ export const PERMISSIONS = {
     eventos: false,
     vendaSetor: false,
     ticketMedio: false,
+    curvaAbc: false,
     vendaTempoReal: false,
     vendaDiaria: false,
     vendaMensal: false,
@@ -51,6 +53,7 @@ export const PERMISSIONS = {
     eventos: true,
     vendaSetor: true,
     ticketMedio: true,
+    curvaAbc: true,
     vendaTempoReal: true,
     vendaDiaria: true,
     vendaMensal: true,
@@ -75,6 +78,7 @@ export const PERMISSIONS = {
     eventos: false,
     vendaSetor: false,
     ticketMedio: false,
+    curvaAbc: false,
     vendaTempoReal: false,
     vendaDiaria: false,
     vendaMensal: false,
@@ -119,6 +123,7 @@ const ROUTE_PERMISSIONS = [
   { path: '/tempo-real', permission: 'vendaTempoReal' },
   { path: '/venda-setor', permission: 'vendaSetor' },
   { path: '/ticket-medio', permission: 'ticketMedio' },
+  { path: '/curva-abc', permission: 'curvaAbc' },
 ]
 
 export function hasPermission(role, permission) {

@@ -78,6 +78,60 @@ export async function getMonthlySector({ stores, months }) {
   return data ?? []
 }
 
+// Curva ABC / Sem giro: leem as views agregadas no servidor.
+const PRODUCT_ABC = 'superus_product_abc'
+const PRODUCT_ABC_RESUMO = 'superus_product_abc_resumo'
+const SEM_GIRO = 'superus_sem_giro'
+
+export async function getProductAbcResumo({ store, month }) {
+  ensureConfigured()
+  const { data, error } = await supabase
+    .from(PRODUCT_ABC_RESUMO)
+    .select('classe,produtos,venda,pct_venda')
+    .eq('store_code', store)
+    .eq('month_start', month)
+  if (error) throw error
+  return data ?? []
+}
+
+export async function getProductAbcTop({ store, month, limit = 50 }) {
+  ensureConfigured()
+  const { data, error } = await supabase
+    .from(PRODUCT_ABC)
+    .select('product_code,product_name,sector_name,quantity,gross_sales,pct_acum,classe')
+    .eq('store_code', store)
+    .eq('month_start', month)
+    .order('gross_sales', { ascending: false })
+    .limit(limit)
+  if (error) throw error
+  return data ?? []
+}
+
+export async function getSemGiro({ store, month, limit = 100 }) {
+  ensureConfigured()
+  const { data, error } = await supabase
+    .from(SEM_GIRO)
+    .select('product_code,product_name,sector_name,venda_3m,venda_media_mes')
+    .eq('store_code', store)
+    .eq('month_start', month)
+    .order('venda_media_mes', { ascending: false })
+    .limit(limit)
+  if (error) throw error
+  return data ?? []
+}
+
+// Menor e maior mês disponível em monthly_product (para o seletor de mês).
+export async function getMonthlyProductRange() {
+  ensureConfigured()
+  const [{ data: maxRow, error: maxError }, { data: minRow, error: minError }] = await Promise.all([
+    supabase.from(MONTHLY_PRODUCT).select('month_start').order('month_start', { ascending: false }).limit(1).maybeSingle(),
+    supabase.from(MONTHLY_PRODUCT).select('month_start').order('month_start', { ascending: true }).limit(1).maybeSingle(),
+  ])
+  if (maxError) throw maxError
+  if (minError) throw minError
+  return { min: minRow?.month_start ?? null, max: maxRow?.month_start ?? null }
+}
+
 // Menor e maior mês disponível na view de setor (para o seletor de mês).
 export async function getMonthlySectorRange() {
   ensureConfigured()

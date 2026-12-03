@@ -1,6 +1,7 @@
 import {
   BarChart3,
   Bot,
+  Boxes,
   CalendarDays,
   ChevronLeft,
   ChevronDown,
@@ -86,6 +87,15 @@ const NAV = [
     tone: "daily",
     icon: Receipt,
     permission: "ticketMedio",
+  },
+  {
+    to: "/curva-abc",
+    label: "Curva ABC / Sem giro",
+    isNew: true,
+    initial: "AB",
+    tone: "monthly",
+    icon: Boxes,
+    permission: "curvaAbc",
   },
   {
     to: "/tabloide",
