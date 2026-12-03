@@ -135,15 +135,15 @@ export default function TicketMedioPage() {
         {lojas.map((l) => (
           <li key={l.store_code} className="tk-row">
             <span className="tk-name">Loja {l.store_code}</span>
-            <span className="tk-cell">
+            <span className="tk-cell" data-label="Ticket médio">
               <strong>{money(l.ticket)}</strong>
               <em className={"tk-var " + classeVar(l.varTicket)}>{percent(l.varTicket)}</em>
             </span>
-            <span className="tk-cell">
+            <span className="tk-cell" data-label="Clientes">
               <strong>{inteiro(l.clientes)}</strong>
               <em className={"tk-var " + classeVar(l.varClientes)}>{percent(l.varClientes)}</em>
             </span>
-            <span className="tk-cell tk-itens">{umaCasa(l.itensCupom)}</span>
+            <span className="tk-cell tk-itens" data-label="Itens/cupom">{umaCasa(l.itensCupom)}</span>
           </li>
         ))}
       </ul>

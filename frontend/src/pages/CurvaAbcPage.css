@@ -328,20 +328,56 @@
   .abc-colhead {
     display: none;
   }
+  /* Nome do produto ganha a linha inteira (era truncado cedo quando o valor
+     dividia a mesma linha); valor e acumulado descem para a 2ª linha. */
   .abc-row {
     grid-template-columns: 28px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "badge prod  prod"
+      "badge venda acum";
+    column-gap: 10px;
     row-gap: 4px;
+    align-items: center;
+  }
+  .abc-badge { grid-area: badge; }
+  .abc-prod  { grid-area: prod; }
+  .abc-row .abc-venda {
+    grid-area: venda;
+    text-align: left;
+    justify-self: start;
   }
   .abc-row .abc-acum {
-    grid-column: 2 / -1;
-    text-align: left;
+    grid-area: acum;
+    text-align: right;
     font-size: 0.74rem;
   }
+  /* Rótulo no mobile: "2,6%" sozinho não diz que é o acumulado. */
+  .abc-row .abc-acum::before {
+    content: "Acum. ";
+    color: var(--text-muted, #9aa4b2);
+    font-weight: 500;
+  }
+
   .abc-row-sg {
     grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "prod  prod"
+      "venda plano";
+  }
+  .abc-row-sg .abc-prod { grid-area: prod; }
+  .abc-row-sg .abc-venda {
+    grid-area: venda;
+    text-align: left;
+    justify-self: start;
+  }
+  /* Deixa claro que o valor é a venda que deixou de girar por mês. */
+  .abc-row-sg .abc-venda::before {
+    content: "Venda/mês ";
+    font-weight: 500;
+    color: var(--text-muted, #9aa4b2);
   }
   .abc-row-sg .abc-plano {
-    grid-column: 1 / -1;
-    justify-self: start;
+    grid-area: plano;
+    justify-self: end;
   }
 }

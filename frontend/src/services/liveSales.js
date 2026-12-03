@@ -4,7 +4,9 @@ import { supabase, supabaseConfigured } from '../lib/supabase'
 const DAILY_STORE = 'superus_sales_daily_store'
 const DAILY_SECTOR = 'superus_sales_daily_sector'
 const MONTHLY_PRODUCT = 'superus_sales_monthly_product'
-const MONTHLY_SECTOR = 'superus_sales_monthly_sector'
+// Matview (refresh pela sync mensal): consulta ~2ms em vez de ~10,4s da view,
+// que estourava o statement_timeout. Mesma agregação da superus_sales_monthly_sector.
+const MONTHLY_SECTOR = 'superus_sales_monthly_sector_mv'
 
 function ensureConfigured() {
   if (!supabaseConfigured) throw new Error('SUPABASE_NOT_CONFIGURED')
