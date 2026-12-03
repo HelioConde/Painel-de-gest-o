@@ -14,6 +14,39 @@ export function tabloidCampaignName(startDate, endDate) {
   return `TABLOIDE ${formatDate(startDate)} a ${formatDate(endDate)}`;
 }
 
+// Efetividade de tabloide: campanhas disponíveis e leituras das views.
+export async function getTabloidCampaigns() {
+  configured();
+  const { data, error } = await supabase
+    .from("tabloid_campaigns")
+    .select("id,start_date,end_date,active")
+    .order("start_date", { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function getTabloidEfetividade(campaignId) {
+  configured();
+  const { data, error } = await supabase
+    .from("superus_tabloid_efetividade")
+    .select("campaign_id,store_code,period_start,period_end,venda_tab,venda_total,produtos,participacao")
+    .eq("campaign_id", campaignId);
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function getTabloidProdutos(campaignId, limit = 50) {
+  configured();
+  const { data, error } = await supabase
+    .from("superus_tabloid_produtos")
+    .select("product_code,product_name,family_name,venda,quantidade")
+    .eq("campaign_id", campaignId)
+    .order("venda", { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return data ?? [];
+}
+
 export async function getActiveTabloid() {
   configured();
 

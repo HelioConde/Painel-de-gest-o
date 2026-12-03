@@ -1,6 +1,9 @@
 export const PERMISSIONS = {
   gerencia: {
     eventos: true,
+    vendaSetor: true,
+    ticketMedio: true,
+    curvaAbc: true,
     vendaTempoReal: true,
     vendaDiaria: true,
     vendaMensal: true,
@@ -19,10 +22,14 @@ export const PERMISSIONS = {
     cartazes: true,
     cartazesAdmin: true,
     tabloide: true,
+    tabloideEfetividade: true,
     configuracoes: false,
   },
   prevencao: {
     eventos: false,
+    vendaSetor: false,
+    ticketMedio: false,
+    curvaAbc: false,
     vendaTempoReal: false,
     vendaDiaria: false,
     vendaMensal: false,
@@ -41,10 +48,14 @@ export const PERMISSIONS = {
     cartazes: false,
     cartazesAdmin: false,
     tabloide: false,
+    tabloideEfetividade: false,
     configuracoes: false,
   },
   admin: {
     eventos: true,
+    vendaSetor: true,
+    ticketMedio: true,
+    curvaAbc: true,
     vendaTempoReal: true,
     vendaDiaria: true,
     vendaMensal: true,
@@ -63,10 +74,14 @@ export const PERMISSIONS = {
     cartazes: true,
     cartazesAdmin: true,
     tabloide: true,
+    tabloideEfetividade: true,
     configuracoes: true,
   },
   atendimento: {
     eventos: false,
+    vendaSetor: false,
+    ticketMedio: false,
+    curvaAbc: false,
     vendaTempoReal: false,
     vendaDiaria: false,
     vendaMensal: false,
@@ -85,6 +100,7 @@ export const PERMISSIONS = {
     cartazes: true,
     cartazesAdmin: false,
     tabloide: false,
+    tabloideEfetividade: false,
     configuracoes: false,
   },
 }
@@ -109,6 +125,10 @@ const ROUTE_PERMISSIONS = [
   { path: '/diaria', permission: 'vendaDiaria' },
   { path: '/eventos', permission: 'eventos' },
   { path: '/tempo-real', permission: 'vendaTempoReal' },
+  { path: '/venda-setor', permission: 'vendaSetor' },
+  { path: '/ticket-medio', permission: 'ticketMedio' },
+  { path: '/curva-abc', permission: 'curvaAbc' },
+  { path: '/tabloide-efetividade', permission: 'tabloideEfetividade' },
 ]
 
 export function hasPermission(role, permission) {
