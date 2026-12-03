@@ -53,6 +53,18 @@
 .app-shell .sidebar .nav-list .nav-section .nav-item .nav-icon {
   flex: 0 0 auto;
 }
+/* Selo "Novo" por item: fica colado à direita, sem empurrar o nome. */
+.app-shell .sidebar .nav-list .nav-section .nav-item .nav-item-new {
+  margin-left: auto;
+  flex: 0 0 auto;
+  padding: 2px 5px;
+  font-size: 8.5px;
+  letter-spacing: .035em;
+}
+.app-shell .sidebar .nav-list .nav-section .nav-subitem .nav-item-new {
+  font-size: 8px;
+  padding: 2px 4px;
+}
 .app-shell .sidebar .nav-list .nav-group-toggle {
   appearance: none;
   width: 100%;
@@ -73,9 +85,9 @@
 }
 .app-shell .sidebar .nav-list .nav-group-toggle:hover,
 .app-shell .sidebar .nav-list .nav-group-toggle.active {
-  background: rgba(54, 105, 185, .16);
+  background: rgba(22, 163, 74, .16);
   color: #f4f8ff;
-  border-color: rgba(96,165,250,.19);
+  border-color: rgba(74, 222, 128, .22);
 }
 .app-shell .sidebar .nav-list .nav-group-icon {
   flex: 0 0 auto;
@@ -123,19 +135,20 @@
   height: 15px;
 }
 .app-shell .sidebar .nav-list .nav-subitem.active {
-  background: rgba(37, 99, 235, .22);
+  background: rgba(22, 163, 74, .22);
   font-weight: 700;
 }
 /* Diminui a largura sem cortar nomes das funções básicas. */
 @media screen and (min-width: 821px) {
-  .app-shell:not(.sidebar-is-collapsed) .sidebar { width: 268px; }
-  .app-shell:not(.sidebar-is-collapsed) .main-area { margin-left: 268px; }
-  .app-shell:not(.sidebar-is-collapsed) > .sidebar-toggle { left: calc(268px - 16px); }
+  .app-shell:not(.sidebar-is-collapsed) .sidebar { width: 290px; }
+  .app-shell:not(.sidebar-is-collapsed) .main-area { margin-left: 290px; }
+  .app-shell:not(.sidebar-is-collapsed) > .sidebar-toggle { left: calc(290px - 16px); }
 
   .app-shell.sidebar-is-collapsed .sidebar .nav-section-title,
   .app-shell.sidebar-is-collapsed .sidebar .nav-subitems,
   .app-shell.sidebar-is-collapsed .sidebar .nav-group-label,
   .app-shell.sidebar-is-collapsed .sidebar .nav-group-new,
+  .app-shell.sidebar-is-collapsed .sidebar .nav-item-new,
   .app-shell.sidebar-is-collapsed .sidebar .nav-group-chevron {
     display: none !important;
   }

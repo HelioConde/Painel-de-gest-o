@@ -41,26 +41,127 @@
   color: var(--text-muted, #6b7280);
 }
 
-.realtime-network {
+/* Ponto "ao vivo" pulsante no cabeçalho do hero */
+.realtime-live {
+  position: relative;
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  vertical-align: middle;
+}
+.realtime-live > span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--accent, #16a34a);
+}
+.realtime-live::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--accent, #16a34a);
+  animation: realtime-pulse 1.8s ease-out infinite;
+}
+@keyframes realtime-pulse {
+  0% { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+/* Hero da rede */
+.realtime-hero {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  text-align: right;
+  gap: 10px;
+  padding: 16px 18px 16px 22px;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 14px;
+  background: linear-gradient(135deg, #ffffff 0%, var(--accent-soft, #e9f9ef) 175%);
+}
+.realtime-hero::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: var(--accent, #16a34a);
+}
+.realtime-hero-value {
+  color: #0b3d24;
 }
 
-.realtime-network-main {
-  font-size: 1.5rem;
+.realtime-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.realtime-hero-label {
+  font-size: 0.74rem;
   font-weight: 700;
-}
-
-.realtime-network-prev {
-  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   color: var(--text-muted, #6b7280);
 }
 
-.realtime-network-var {
-  font-size: 0.9rem;
-  font-weight: 600;
+.realtime-hero-value {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.realtime-hero-foot {
+  font-size: 0.8rem;
+  color: var(--text-muted, #6b7280);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Barra de progresso (atingido vs ano passado) */
+.realtime-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-hover, #f1f5f9);
+  overflow: hidden;
+}
+
+.realtime-progress-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #15a34a, #38d07f);
+  transform-origin: left center;
+  transition: transform 0.3s ease;
+}
+
+/* Pílula de variação, reaproveitada no hero e nas lojas */
+.realtime-pill {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.realtime-pill.down {
+  color: var(--negative, #dc3545);
+  background: color-mix(in srgb, var(--negative, #dc3545) 12%, transparent);
+}
+
+.realtime-pill.up {
+  color: var(--positive, #0f9f6e);
+  background: color-mix(in srgb, var(--positive, #0f9f6e) 14%, transparent);
+}
+
+.realtime-pill.neutral {
+  color: var(--text-muted, #6b7280);
+  background: var(--surface-hover, #f1f5f9);
 }
 
 .realtime-stores {
@@ -74,17 +175,30 @@
 
 .realtime-store {
   border: 1px solid var(--border, #e5e7eb);
+  border-left: 4px solid var(--tone, var(--accent, #16a34a));
   border-radius: 10px;
   overflow: hidden;
   background: var(--surface, #fff);
 }
+/* Cor por loja (mesma paleta usada no restante do painel). */
+.realtime-store[data-store="307"] { --tone: rgb(var(--store-307-rgb)); }
+.realtime-store[data-store="212"] { --tone: rgb(var(--store-212-rgb)); }
+.realtime-store[data-store="600"] { --tone: rgb(var(--store-600-rgb)); }
+.realtime-store[data-store="120"] { --tone: rgb(var(--store-120-rgb)); }
+.realtime-store[data-store="033"] { --tone: rgb(var(--store-033-rgb)); }
+.realtime-store[data-store="018"] { --tone: rgb(var(--store-018-rgb)); }
 
 .realtime-store-row {
   width: 100%;
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) auto auto auto auto;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "chev name    current"
+    "chev track   track"
+    "chev foot    pill";
   align-items: center;
-  gap: 10px;
+  column-gap: 12px;
+  row-gap: 7px;
   padding: 12px 14px;
   background: none;
   border: 0;
@@ -92,13 +206,21 @@
   font: inherit;
   color: inherit;
   text-align: left;
+  touch-action: manipulation;
 }
 
 .realtime-store-row:hover {
   background: var(--surface-hover, #f9fafb);
 }
 
+.realtime-store-row:focus-visible {
+  outline: 2px solid var(--accent, #2563eb);
+  outline-offset: -2px;
+}
+
 .realtime-chevron {
+  grid-area: chev;
+  align-self: center;
   transition: transform 0.15s ease;
   color: var(--text-muted, #6b7280);
 }
@@ -108,6 +230,7 @@
 }
 
 .realtime-store-name {
+  grid-area: name;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -115,20 +238,44 @@
 }
 
 .realtime-store-current {
+  grid-area: current;
+  justify-self: end;
   font-weight: 700;
+  font-size: 1.05rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
-.realtime-store-prev,
-.realtime-store-pct {
-  font-size: 0.82rem;
+.realtime-store-row .realtime-pill {
+  grid-area: pill;
+  justify-self: end;
+}
+
+.realtime-store-track {
+  grid-area: track;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-hover, #f1f5f9);
+  overflow: hidden;
+}
+
+.realtime-store-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--tone, var(--accent, #16a34a));
+  transform-origin: left center;
+  transition: transform 0.3s ease;
+}
+
+.realtime-store-foot {
+  grid-area: foot;
+  font-size: 0.78rem;
   color: var(--text-muted, #6b7280);
   white-space: nowrap;
-}
-
-.realtime-store-var {
-  font-size: 0.85rem;
-  font-weight: 600;
-  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
 }
 
 .realtime-sectors {
@@ -142,6 +289,7 @@
 .realtime-sectors td {
   padding: 7px 14px;
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .realtime-sectors th:first-child,
@@ -168,13 +316,18 @@
 }
 
 @media (max-width: 640px) {
-  .realtime-store-row {
-    grid-template-columns: 18px minmax(0, 1fr) auto;
-    row-gap: 2px;
+  .realtime-hero-value {
+    font-size: 1.7rem;
   }
-  .realtime-store-prev,
-  .realtime-store-pct {
-    grid-column: 2 / -1;
-    text-align: left;
+  .realtime-store-current {
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .realtime-progress-fill,
+  .realtime-store-fill,
+  .realtime-chevron {
+    transition: none;
   }
 }

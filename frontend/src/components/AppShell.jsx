@@ -35,7 +35,7 @@ import primorLogoSquare from "../assets/primor-logo-square.png";
 import { useAuth } from "../auth/AuthProvider";
 import "../styles/new-features.css";
 import "../styles/sidebar-groups.css";
-import { groupForPath, groupVisibleNavigation } from "../utils/navigationSections.js";
+import { groupForPath, groupVisibleNavigation, splitReportSections } from "../utils/navigationSections.js";
 
 const NAV = [
   {
@@ -224,7 +224,7 @@ const NAV = [
 
 
 function SidebarNavItem({ item, onNavigate, nested = false }) {
-  const { to, label, initial, tone, icon: Icon } = item;
+  const { to, label, initial, tone, icon: Icon, isNew } = item;
   return (
     <NavLink
       to={to}
@@ -234,11 +234,12 @@ function SidebarNavItem({ item, onNavigate, nested = false }) {
           .filter(Boolean).join(" ")
       }
       title={label}
-      aria-label={label}
+      aria-label={isNew ? label + " (novo)" : label}
     >
       <span className={"nav-initial nav-initial-" + tone} aria-hidden="true">{initial}</span>
       <Icon className="nav-icon" size={18} aria-hidden="true" />
       <span className="nav-label">{label}</span>
+      {isNew ? <span className="feature-new-badge nav-item-new" aria-hidden="true">Novo</span> : null}
     </NavLink>
   );
 }
@@ -305,6 +306,7 @@ export default function AppShell({ children }) {
       : visibleNavigation;
 
   const sections = groupVisibleNavigation(navigation);
+  const reportSections = splitReportSections(sections.reports);
   const currentGroup = groupForPath(location.pathname);
   useEffect(() => {
     if (currentGroup === "reports") return;
@@ -436,14 +438,14 @@ export default function AppShell({ children }) {
 
 
         <nav className="nav-list" aria-label="Navegação principal">
-          {sections.reports.length ? (
-            <div className="nav-section nav-section-reports">
-              <span className="nav-section-title">RELATÓRIOS</span>
-              {sections.reports.map((item) => (
+          {reportSections.map((section) => (
+            <div className="nav-section nav-section-reports" key={section.key}>
+              <span className="nav-section-title">{section.title}</span>
+              {section.items.map((item) => (
                 <SidebarNavItem key={item.to} item={item} onNavigate={() => setOpen(false)} />
               ))}
             </div>
-          ) : null}
+          ))}
           {[
             { key: "intelligence", label: "Inteligência", icon: Layers3 },
             { key: "management", label: "Gestão", icon: ClipboardCheck },

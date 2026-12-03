@@ -115,19 +115,34 @@ export default function CurvaAbcPage() {
             <span className="abc-sub">Concentração de venda e produtos que pararam de girar</span>
           </div>
         </div>
-        <div className="abc-controls">
-          <select className="abc-select" aria-label="Loja" value={store} onChange={(e) => setStore(e.target.value)}>
+      </header>
+
+      <div className="abc-toolbar">
+        <div className="abc-field">
+          <span className="abc-field-label">Loja</span>
+          <div className="abc-stores" role="group" aria-label="Selecionar loja">
             {STORES.map(([code, nome]) => (
-              <option key={code} value={code}>{nome}</option>
+              <button
+                key={code}
+                type="button"
+                className={"abc-store-pill" + (store === code ? " active" : "")}
+                aria-pressed={store === code}
+                onClick={() => setStore(code)}
+              >
+                {nome}
+              </button>
             ))}
-          </select>
+          </div>
+        </div>
+        <div className="abc-field abc-field-month">
+          <span className="abc-field-label">Mês</span>
           <select className="abc-select" aria-label="Mês" value={mes} onChange={(e) => setMesSel(e.target.value)}>
             {meses.map((m) => (
               <option key={m} value={m}>{labelMes(m)}</option>
             ))}
           </select>
         </div>
-      </header>
+      </div>
 
       <div className="abc-tabs" role="tablist" aria-label="Visões">
         <button

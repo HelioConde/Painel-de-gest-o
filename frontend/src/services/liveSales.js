@@ -4,7 +4,9 @@ import { supabase, supabaseConfigured } from '../lib/supabase'
 const DAILY_STORE = 'superus_sales_daily_store'
 const DAILY_SECTOR = 'superus_sales_daily_sector'
 const MONTHLY_PRODUCT = 'superus_sales_monthly_product'
-const MONTHLY_SECTOR = 'superus_sales_monthly_sector'
+// Matview (refresh pela sync mensal): consulta ~2ms em vez de ~10,4s da view,
+// que estourava o statement_timeout. Mesma agregação da superus_sales_monthly_sector.
+const MONTHLY_SECTOR = 'superus_sales_monthly_sector_mv'
 
 function ensureConfigured() {
   if (!supabaseConfigured) throw new Error('SUPABASE_NOT_CONFIGURED')
@@ -81,7 +83,8 @@ export async function getMonthlySector({ stores, months }) {
 // Curva ABC / Sem giro: leem as views agregadas no servidor.
 const PRODUCT_ABC = 'superus_product_abc'
 const PRODUCT_ABC_RESUMO = 'superus_product_abc_resumo'
-const SEM_GIRO = 'superus_sem_giro'
+// Materialized view (refresh por pg_cron): consulta ~3ms em vez de ~1,6s da view.
+const SEM_GIRO = 'superus_sem_giro_mv'
 
 export async function getProductAbcResumo({ store, month }) {
   ensureConfigured()

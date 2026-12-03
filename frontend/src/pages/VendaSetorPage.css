@@ -202,14 +202,46 @@
   .vs-colhead {
     display: none;
   }
+  /* Card em vez de 6 colunas espremidas: nome + venda no topo, e abaixo os
+     números com rótulo (sem isso viram 3 valores soltos sem saber qual é qual). */
   .vs-row {
     grid-template-columns: 18px minmax(0, 1fr) auto;
-    row-gap: 2px;
+    grid-template-areas:
+      "chev name cur"
+      "chev prev var"
+      "chev part part";
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 4px;
   }
-  .vs-prev,
-  .vs-part,
+  .vs-chevron { grid-area: chev; }
+  .vs-name    { grid-area: name; }
+  .vs-cur     { grid-area: cur; font-size: 1.05rem; }
+  .vs-prev    { grid-area: prev; text-align: left; }
+  .vs-var     { grid-area: var; justify-self: end; }
+  .vs-part    { grid-area: part; text-align: left; }
+
+  /* Rótulos fixos só no mobile: deixam claro o que cada número é. */
+  .vs-prev::before {
+    content: "Ano passado ";
+    color: var(--text-muted, #9aa4b2);
+  }
+  .vs-part::before {
+    content: "Particip. ";
+    color: var(--text-muted, #9aa4b2);
+  }
+
+  /* Variação vira pílula, igual à Venda em Tempo Real. */
   .vs-var {
-    grid-column: 2 / -1;
-    text-align: left;
+    font-size: 0.78rem;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+  .vs-var.vs-up {
+    background: color-mix(in srgb, var(--positive, #0f9f6e) 14%, transparent);
+  }
+  .vs-var.vs-down {
+    background: color-mix(in srgb, var(--negative, #dc3545) 12%, transparent);
   }
 }

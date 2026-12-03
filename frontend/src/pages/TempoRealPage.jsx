@@ -32,6 +32,22 @@ function withMovement(sectors) {
   );
 }
 
+// Fração 0–1 da barra de "atingido" (para transform: scaleX), tolerando null.
+function pctScale(attained) {
+  const n = Number(attained);
+  if (!Number.isFinite(n)) return 0;
+  return Math.max(0, Math.min(1, n / 100));
+}
+
+// Tom da variação: só fica negativo/positivo com valor real; null é neutro.
+function varTone(variation) {
+  const n = Number(variation);
+  if (!Number.isFinite(n)) return "neutral";
+  if (n > 0) return "up";
+  if (n < 0) return "down";
+  return "neutral";
+}
+
 export default function TempoRealPage() {
   const { data, loading, error, refresh } = useAsyncData(getRealtimeSnapshot, []);
   const [expanded, setExpanded] = useState(() => new Set());
@@ -96,24 +112,43 @@ export default function TempoRealPage() {
             </span>
           </div>
         </div>
-        {network && (
-          <div className="realtime-network">
-            <span className="realtime-network-main">{money(network.current_value)}</span>
-            <span className="realtime-network-prev">
-              Ano passado: {money(network.previous_value)}
-              {network.attained_percent !== null ? ` · ${network.attained_percent}% atingido` : ""}
-            </span>
-            <span className="realtime-network-var">{percent(network.variation_percent)}</span>
-          </div>
-        )}
       </header>
+
+      {network && (
+        <section className="realtime-hero" aria-label="Venda da rede hoje" aria-live="polite">
+          <div className="realtime-hero-top">
+            <span className="realtime-hero-label">
+              <span className="realtime-live" aria-hidden="true"><span /></span>
+              Venda de hoje · rede
+            </span>
+            <span className={"realtime-pill " + varTone(network.variation_percent)}>
+              {percent(network.variation_percent)}
+            </span>
+          </div>
+          <span className="realtime-hero-value">{money(network.current_value)}</span>
+          <div
+            className="realtime-progress"
+            role="progressbar"
+            aria-valuenow={network.attained_percent ?? 0}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div className="realtime-progress-fill" style={{ transform: `scaleX(${pctScale(network.attained_percent)})` }} />
+          </div>
+          <span className="realtime-hero-foot">
+            {network.attained_percent !== null ? `${network.attained_percent}% da venda do ano passado` : "Sem base do ano passado"}
+            {" · "}
+            {money(network.previous_value)}
+          </span>
+        </section>
+      )}
 
       <ul className="realtime-stores" aria-label="Vendas por loja em tempo real">
         {rows.map((store) => {
           const open = expanded.has(store.store_code);
           const sectors = withMovement(store.sectors);
           return (
-            <li key={store.store_code} className="realtime-store">
+            <li key={store.store_code} className="realtime-store" data-store={store.store_code}>
               <button
                 type="button"
                 className="realtime-store-row"
@@ -129,11 +164,17 @@ export default function TempoRealPage() {
                   {store.store_code} · {store.store_name}
                 </span>
                 <span className="realtime-store-current">{money(store.current_value)}</span>
-                <span className="realtime-store-prev">{money(store.previous_value)}</span>
-                <span className="realtime-store-pct">
-                  {store.attained_percent !== null ? `${store.attained_percent}%` : "—"}
+                <span className={"realtime-pill " + varTone(store.variation_percent)}>
+                  {percent(store.variation_percent)}
                 </span>
-                <span className="realtime-store-var">{percent(store.variation_percent)}</span>
+                <div className="realtime-store-track" aria-hidden="true">
+                  <div className="realtime-store-fill" style={{ transform: `scaleX(${pctScale(store.attained_percent)})` }} />
+                </div>
+                <span className="realtime-store-foot">
+                  {store.attained_percent !== null ? `${store.attained_percent}% do ano passado` : "sem base"}
+                  {" · "}
+                  {money(store.previous_value)}
+                </span>
               </button>
               {open && (
                 <table className="realtime-sectors">

@@ -16,13 +16,22 @@
   --surface-soft: #f8fafc;
   --line: #e5eaf2;
   --muted: #667085;
-  --primary: #2563eb;
-  --primary-soft: #eff6ff;
+  --primary: #16a34a;
+  --primary-soft: #e9f9ef;
   --positive: #0f9f6e;
   --positive-soft: #ecfdf5;
   --negative: #dc3545;
   --negative-soft: #fff1f2;
   --shadow: 0 14px 35px rgba(15, 23, 42, 0.06);
+  /* Identidade Primor: acento verde da marca. As telas novas (Tempo Real,
+     Venda por Setor, Ticket, Curva ABC, Efetividade) usavam var(--accent, azul)
+     só pelo fallback; agora o acento é verde de verdade e único. Os demais
+     tokens abaixo apenas oficializam os cinzas que já vinham do fallback. */
+  --accent: #16a34a;
+  --accent-soft: #e9f9ef;
+  --border: var(--line);
+  --text-muted: var(--muted);
+  --surface-hover: var(--surface-soft);
 }
 
 * {
@@ -78,10 +87,10 @@ button {
   width: 38px;
   height: 38px;
   border-radius: 11px;
-  background: #2563eb;
+  background: #16a34a;
   display: grid;
   place-items: center;
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+  box-shadow: 0 8px 20px rgba(22, 163, 74, 0.35);
 }
 
 .brand strong {
@@ -132,8 +141,8 @@ button {
 
 .nav-item.active {
   color: #fff;
-  background: rgba(37, 99, 235, 0.22);
-  box-shadow: inset 3px 0 #60a5fa;
+  background: rgba(22, 163, 74, 0.22);
+  box-shadow: inset 3px 0 #4ade80;
 }
 
 .sidebar-footer {
@@ -297,8 +306,8 @@ button {
 }
 
 .store-selector select:focus {
-  border-color: #93b4ef;
-  box-shadow: 0 0 0 3px #eff6ff;
+  border-color: #86d3a4;
+  box-shadow: 0 0 0 3px #e9f9ef;
 }
 
 .snapshot-stats {
@@ -371,12 +380,12 @@ button {
 }
 
 .metric-card.metric-primary {
-  border-color: #dbeafe;
-  background: linear-gradient(145deg, #fff 0%, #f7fbff 100%);
+  border-color: #cdeeda;
+  background: linear-gradient(145deg, #fff 0%, #f5fdf8 100%);
 }
 
 .metric-card.metric-primary strong {
-  color: #1d4ed8;
+  color: #15803d;
 }
 
 .metric-card.positive strong,
@@ -621,7 +630,7 @@ button {
   margin-top: 6px;
   border: 0;
   border-radius: 8px;
-  background: #2563eb;
+  background: #16a34a;
   color: #fff;
   padding: 9px 13px;
   font-size: 11px;
@@ -2894,9 +2903,9 @@ button {
   background: linear-gradient(
     90deg,
     transparent,
-    #60a5fa 30%,
-    #2563eb 50%,
-    #60a5fa 70%,
+    #4ade80 30%,
+    #16a34a 50%,
+    #4ade80 70%,
     transparent
   );
   opacity: 0.75;
@@ -2914,8 +2923,8 @@ button {
 .dashboard-title-accent i {
   display: block;
   border-radius: 999px;
-  background: #2563eb;
-  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+  background: #16a34a;
+  box-shadow: 0 3px 10px rgba(22, 163, 74, 0.22);
 }
 
 .dashboard-title-accent i:nth-child(1),
@@ -3143,8 +3152,8 @@ button {
   width: 4px;
   height: 16px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #60a5fa, #2563eb);
-  box-shadow: 0 4px 8px rgba(37, 99, 235, 0.2);
+  background: linear-gradient(180deg, #4ade80, #16a34a);
+  box-shadow: 0 4px 8px rgba(22, 163, 74, 0.2);
 }
 
 .table-carousel-footer {
@@ -4909,7 +4918,7 @@ button:focus-visible,
 a:focus-visible,
 select:focus-visible,
 input:focus-visible {
-  outline: 2px solid #60a5fa;
+  outline: 2px solid #16a34a;
   outline-offset: 2px;
 }
 
@@ -13880,13 +13889,18 @@ input:focus-visible {
   .page.tabloid-page .tabloid-matrix-head {
     display: none;
   }
-  .page.tabloid-page .tabloid-expand,
   .page.tabloid-page .tabloid-variants-matrix > .tabloid-matrix-row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     min-width: 0;
   }
+  /* A linha interna (.tabloid-matrix-row) já vira grid de 2 colunas no mobile;
+     a .tabloid-expand precisa ser bloco de largura total. Como grid de 2
+     colunas, a linha caía só na 1ª metade e sobrava metade vazia à direita
+     (o chevron é position:absolute, não ocupa célula). */
   .page.tabloid-page .tabloid-expand {
+    display: block;
+    min-width: 0;
     padding: 0;
   }
   .page.tabloid-page .tabloid-expand > svg {
@@ -14116,9 +14130,9 @@ input:focus-visible {
 }
 
 .pwa-install-primary {
-  border: 1px solid #2563eb;
+  border: 1px solid #16a34a;
   color: #ffffff;
-  background: #2563eb;
+  background: #16a34a;
 }
 
 .pwa-install-primary:hover {
@@ -14196,4 +14210,104 @@ input:focus-visible {
     align-content: start;
     grid-auto-rows: max-content;
   }
+}
+
+/* =========================================================
+   Mobile ≤560px — tabela de setores (Venda Diária / Mensal / Fechamento)
+   Sem isso, .hierarchy-values tem colunas fixas (~300px) e Diferença e
+   Variação saíam fora da tela (o container é carrossel, sem scroll
+   horizontal). Aqui o nome fica na 1ª linha e os 4 valores descem para a
+   2ª, fluidos e rotulados só na linha do setor (grupos/subgrupos alinham
+   nas mesmas colunas logo abaixo). Seletor com 3 classes + por último no
+   arquivo para vencer as redefinições em camadas acima.
+   ========================================================= */
+@media screen and (max-width: 560px) {
+  .page-monthly .sales-compact-table .hierarchy-row,
+  .page-daily .sales-compact-table .hierarchy-row {
+    flex-wrap: wrap;
+    row-gap: 7px;
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+  .page-monthly .sales-compact-table .hierarchy-values,
+  .page-daily .sales-compact-table .hierarchy-values {
+    margin-left: 0;
+    width: 100%;
+    grid-template-columns: repeat(3, 1fr) auto;
+    gap: 6px;
+    column-gap: 8px;
+  }
+  .page-monthly .sales-compact-table .hierarchy-values > *,
+  .page-daily .sales-compact-table .hierarchy-values > * {
+    text-align: left;
+  }
+  /* Rótulos só na linha do setor; servem de cabeçalho p/ grupos/subgrupos. */
+  .page-monthly .sales-compact-table .sector-row .hierarchy-values > *::before,
+  .page-daily .sales-compact-table .sector-row .hierarchy-values > *::before {
+    display: block;
+    font-size: 7.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #98a2b3;
+    margin-bottom: 1px;
+  }
+  .page-monthly .sales-compact-table .sector-row .hierarchy-values > strong::before,
+  .page-daily .sales-compact-table .sector-row .hierarchy-values > strong::before { content: "Atual"; }
+  .page-monthly .sales-compact-table .sector-row .hierarchy-values > span:not(.hierarchy-difference)::before,
+  .page-daily .sales-compact-table .sector-row .hierarchy-values > span:not(.hierarchy-difference)::before { content: "Anterior"; }
+  .page-monthly .sales-compact-table .sector-row .hierarchy-values > .hierarchy-difference::before,
+  .page-daily .sales-compact-table .sector-row .hierarchy-values > .hierarchy-difference::before { content: "Diferença"; }
+  .page-monthly .sales-compact-table .sector-row .hierarchy-values > em::before,
+  .page-daily .sales-compact-table .sector-row .hierarchy-values > em::before { content: "Variação"; }
+}
+
+/* =========================================================
+   Mobile ≤560px — Perdas por setor (mesmo problema: .loss-hierarchy-values
+   tinha 4 colunas fixas ~406px e Dif./Var. saíam fora da tela). Nome na 1ª
+   linha; valores descem para a 2ª, fluidos e rotulados na linha do setor
+   (legenda do cabeçalho escondida, pois cada setor já se rotula).
+   ========================================================= */
+@media screen and (max-width: 560px) {
+  .losses-page .loss-table-legend {
+    display: none;
+  }
+  .losses-page .loss-hierarchy-row,
+  .losses-page .loss-product-row {
+    flex-wrap: wrap;
+    row-gap: 7px;
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+  .losses-page .loss-hierarchy-values {
+    margin-left: 0;
+    width: 100%;
+    grid-template-columns: repeat(3, 1fr) auto;
+    gap: 6px;
+    column-gap: 8px;
+  }
+  .losses-page .loss-product-values {
+    margin-left: 0;
+    width: 100%;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .losses-page .loss-hierarchy-values > *,
+  .losses-page .loss-product-values > * {
+    text-align: left;
+  }
+  /* Rótulos só na linha do setor; servem de cabeçalho p/ MIPs e produtos. */
+  .losses-page .loss-sector-row .loss-hierarchy-values > *::before {
+    display: block;
+    font-size: 7.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #b0a79c;
+    margin-bottom: 1px;
+  }
+  .losses-page .loss-sector-row .loss-hierarchy-values > strong::before { content: "Atual"; }
+  .losses-page .loss-sector-row .loss-hierarchy-values > span::before { content: "Anterior"; }
+  .losses-page .loss-sector-row .loss-hierarchy-values > em:nth-of-type(1)::before { content: "Dif."; }
+  .losses-page .loss-sector-row .loss-hierarchy-values > em:nth-of-type(2)::before { content: "Var."; }
 }
