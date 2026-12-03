@@ -9,6 +9,7 @@ const TempoRealPage = lazy(() => import('./pages/TempoRealPage'))
 const VendaSetorPage = lazy(() => import('./pages/VendaSetorPage'))
 const TicketMedioPage = lazy(() => import('./pages/TicketMedioPage'))
 const CurvaAbcPage = lazy(() => import('./pages/CurvaAbcPage'))
+const TabloidEfetividadePage = lazy(() => import('./pages/TabloidEfetividadePage'))
 const LossesPage = lazy(() => import('./pages/LossesPage'))
 const StoreIntelligencePage = lazy(() => import('./pages/StoreIntelligencePage'))
 const OpportunityRadarPage = lazy(() => import('./pages/OpportunityRadarPage'))
@@ -61,6 +62,7 @@ export default function App() {
           <Route path="/venda-setor" element={<ProtectedRoute permission="vendaSetor"><VendaSetorPage /></ProtectedRoute>} />
           <Route path="/ticket-medio" element={<ProtectedRoute permission="ticketMedio"><TicketMedioPage /></ProtectedRoute>} />
           <Route path="/curva-abc" element={<ProtectedRoute permission="curvaAbc"><CurvaAbcPage /></ProtectedRoute>} />
+          <Route path="/tabloide-efetividade" element={<ProtectedRoute permission="tabloideEfetividade"><TabloidEfetividadePage /></ProtectedRoute>} />
           <Route path="/perdas" element={<ProtectedRoute permission="perdas"><LossesPage /></ProtectedRoute>} />
           <Route path="/radar" element={<ProtectedRoute permission="radarOportunidades"><OpportunityRadarPage /></ProtectedRoute>} />
           <Route path="/consultor-vendas" element={<ProtectedRoute permission="consultorVendas"><ConsultorVendasPage /></ProtectedRoute>} />

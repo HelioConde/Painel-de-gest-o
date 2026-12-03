@@ -22,6 +22,7 @@ export const PERMISSIONS = {
     cartazes: true,
     cartazesAdmin: true,
     tabloide: true,
+    tabloideEfetividade: true,
     configuracoes: false,
   },
   prevencao: {
@@ -47,6 +48,7 @@ export const PERMISSIONS = {
     cartazes: false,
     cartazesAdmin: false,
     tabloide: false,
+    tabloideEfetividade: false,
     configuracoes: false,
   },
   admin: {
@@ -72,6 +74,7 @@ export const PERMISSIONS = {
     cartazes: true,
     cartazesAdmin: true,
     tabloide: true,
+    tabloideEfetividade: true,
     configuracoes: true,
   },
   atendimento: {
@@ -97,6 +100,7 @@ export const PERMISSIONS = {
     cartazes: true,
     cartazesAdmin: false,
     tabloide: false,
+    tabloideEfetividade: false,
     configuracoes: false,
   },
 }
@@ -124,6 +128,7 @@ const ROUTE_PERMISSIONS = [
   { path: '/venda-setor', permission: 'vendaSetor' },
   { path: '/ticket-medio', permission: 'ticketMedio' },
   { path: '/curva-abc', permission: 'curvaAbc' },
+  { path: '/tabloide-efetividade', permission: 'tabloideEfetividade' },
 ]
 
 export function hasPermission(role, permission) {

@@ -1,4 +1,5 @@
 import {
+  BadgePercent,
   BarChart3,
   Bot,
   Boxes,
@@ -105,6 +106,15 @@ const NAV = [
     tone: "monthly",
     icon: ShoppingCart,
     permission: "tabloide",
+  },
+  {
+    to: "/tabloide-efetividade",
+    label: "Efetividade de Tabloide",
+    isNew: true,
+    initial: "ET",
+    tone: "monthly",
+    icon: BadgePercent,
+    permission: "tabloideEfetividade",
   },
   {
     to: "/perdas",
