@@ -41,26 +41,80 @@
   color: var(--text-muted, #6b7280);
 }
 
-.realtime-network {
+/* Hero da rede */
+.realtime-hero {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  text-align: right;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 14px;
+  background: var(--surface, #fff);
 }
 
-.realtime-network-main {
-  font-size: 1.5rem;
+.realtime-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.realtime-hero-label {
+  font-size: 0.74rem;
   font-weight: 700;
-}
-
-.realtime-network-prev {
-  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   color: var(--text-muted, #6b7280);
 }
 
-.realtime-network-var {
-  font-size: 0.9rem;
-  font-weight: 600;
+.realtime-hero-value {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.realtime-hero-foot {
+  font-size: 0.8rem;
+  color: var(--text-muted, #6b7280);
+}
+
+/* Barra de progresso (atingido vs ano passado) */
+.realtime-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-hover, #f1f5f9);
+  overflow: hidden;
+}
+
+.realtime-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent, #2563eb);
+  transition: width 0.3s ease;
+}
+
+/* Pílula de variação, reaproveitada no hero e nas lojas */
+.realtime-pill {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.realtime-pill.down {
+  color: var(--negative, #dc3545);
+  background: color-mix(in srgb, var(--negative, #dc3545) 12%, transparent);
+}
+
+.realtime-pill.up {
+  color: var(--positive, #0f9f6e);
+  background: color-mix(in srgb, var(--positive, #0f9f6e) 14%, transparent);
+}
+
+.realtime-pill.neutral {
+  color: var(--text-muted, #6b7280);
+  background: var(--surface-hover, #f1f5f9);
 }
 
 .realtime-stores {
@@ -82,9 +136,14 @@
 .realtime-store-row {
   width: 100%;
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) auto auto auto auto;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "chev name    current"
+    "chev track   track"
+    "chev foot    pill";
   align-items: center;
-  gap: 10px;
+  column-gap: 12px;
+  row-gap: 7px;
   padding: 12px 14px;
   background: none;
   border: 0;
@@ -99,6 +158,8 @@
 }
 
 .realtime-chevron {
+  grid-area: chev;
+  align-self: center;
   transition: transform 0.15s ease;
   color: var(--text-muted, #6b7280);
 }
@@ -108,6 +169,7 @@
 }
 
 .realtime-store-name {
+  grid-area: name;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -115,20 +177,40 @@
 }
 
 .realtime-store-current {
+  grid-area: current;
+  justify-self: end;
   font-weight: 700;
+  font-size: 1.05rem;
+  white-space: nowrap;
 }
 
-.realtime-store-prev,
-.realtime-store-pct {
-  font-size: 0.82rem;
+.realtime-store-row .realtime-pill {
+  grid-area: pill;
+  justify-self: end;
+}
+
+.realtime-store-track {
+  grid-area: track;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-hover, #f1f5f9);
+  overflow: hidden;
+}
+
+.realtime-store-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent, #2563eb);
+  transition: width 0.3s ease;
+}
+
+.realtime-store-foot {
+  grid-area: foot;
+  font-size: 0.78rem;
   color: var(--text-muted, #6b7280);
   white-space: nowrap;
-}
-
-.realtime-store-var {
-  font-size: 0.85rem;
-  font-weight: 600;
-  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .realtime-sectors {
@@ -168,13 +250,10 @@
 }
 
 @media (max-width: 640px) {
-  .realtime-store-row {
-    grid-template-columns: 18px minmax(0, 1fr) auto;
-    row-gap: 2px;
+  .realtime-hero-value {
+    font-size: 1.7rem;
   }
-  .realtime-store-prev,
-  .realtime-store-pct {
-    grid-column: 2 / -1;
-    text-align: left;
+  .realtime-store-current {
+    font-size: 1rem;
   }
 }
