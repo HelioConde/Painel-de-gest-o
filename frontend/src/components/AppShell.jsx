@@ -10,6 +10,7 @@ import {
   Layers3,
   Menu,
   Radio,
+  Receipt,
   Settings,
   ShoppingCart,
   Store,
@@ -76,6 +77,15 @@ const NAV = [
     tone: "monthly",
     icon: Store,
     permission: "vendaSetor",
+  },
+  {
+    to: "/ticket-medio",
+    label: "Ticket Médio",
+    isNew: true,
+    initial: "TM",
+    tone: "daily",
+    icon: Receipt,
+    permission: "ticketMedio",
   },
   {
     to: "/tabloide",
