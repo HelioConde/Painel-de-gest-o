@@ -117,7 +117,10 @@ export default function TempoRealPage() {
       {network && (
         <section className="realtime-hero" aria-label="Venda da rede hoje" aria-live="polite">
           <div className="realtime-hero-top">
-            <span className="realtime-hero-label">Venda de hoje · rede</span>
+            <span className="realtime-hero-label">
+              <span className="realtime-live" aria-hidden="true"><span /></span>
+              Venda de hoje · rede
+            </span>
             <span className={"realtime-pill " + varTone(network.variation_percent)}>
               {percent(network.variation_percent)}
             </span>
@@ -145,7 +148,7 @@ export default function TempoRealPage() {
           const open = expanded.has(store.store_code);
           const sectors = withMovement(store.sectors);
           return (
-            <li key={store.store_code} className="realtime-store">
+            <li key={store.store_code} className="realtime-store" data-store={store.store_code}>
               <button
                 type="button"
                 className="realtime-store-row"

@@ -41,15 +41,57 @@
   color: var(--text-muted, #6b7280);
 }
 
+/* Ponto "ao vivo" pulsante no cabeçalho do hero */
+.realtime-live {
+  position: relative;
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  vertical-align: middle;
+}
+.realtime-live > span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--accent, #16a34a);
+}
+.realtime-live::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--accent, #16a34a);
+  animation: realtime-pulse 1.8s ease-out infinite;
+}
+@keyframes realtime-pulse {
+  0% { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
 /* Hero da rede */
 .realtime-hero {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 16px 18px;
+  padding: 16px 18px 16px 22px;
   border: 1px solid var(--border, #e5e7eb);
   border-radius: 14px;
-  background: var(--surface, #fff);
+  background: linear-gradient(135deg, #ffffff 0%, var(--accent-soft, #e9f9ef) 175%);
+}
+.realtime-hero::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: var(--accent, #16a34a);
+}
+.realtime-hero-value {
+  color: #0b3d24;
 }
 
 .realtime-hero-top {
@@ -92,7 +134,7 @@
   height: 100%;
   width: 100%;
   border-radius: 999px;
-  background: var(--accent, #2563eb);
+  background: linear-gradient(90deg, #15a34a, #38d07f);
   transform-origin: left center;
   transition: transform 0.3s ease;
 }
@@ -133,10 +175,18 @@
 
 .realtime-store {
   border: 1px solid var(--border, #e5e7eb);
+  border-left: 4px solid var(--tone, var(--accent, #16a34a));
   border-radius: 10px;
   overflow: hidden;
   background: var(--surface, #fff);
 }
+/* Cor por loja (mesma paleta usada no restante do painel). */
+.realtime-store[data-store="307"] { --tone: rgb(var(--store-307-rgb)); }
+.realtime-store[data-store="212"] { --tone: rgb(var(--store-212-rgb)); }
+.realtime-store[data-store="600"] { --tone: rgb(var(--store-600-rgb)); }
+.realtime-store[data-store="120"] { --tone: rgb(var(--store-120-rgb)); }
+.realtime-store[data-store="033"] { --tone: rgb(var(--store-033-rgb)); }
+.realtime-store[data-store="018"] { --tone: rgb(var(--store-018-rgb)); }
 
 .realtime-store-row {
   width: 100%;
@@ -213,7 +263,7 @@
   height: 100%;
   width: 100%;
   border-radius: 999px;
-  background: var(--accent, #2563eb);
+  background: var(--tone, var(--accent, #16a34a));
   transform-origin: left center;
   transition: transform 0.3s ease;
 }
