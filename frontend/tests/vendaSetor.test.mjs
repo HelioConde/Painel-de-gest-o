@@ -55,6 +55,38 @@ test('rollupSetores: oculta fantasma, soma rede, ordena e protege nulos', () => 
   assert.ok(Math.abs(totalPart - 100) < 1e-9)
 })
 
+test('rollupSetores: ano anterior ausente vira null (≠ zero real)', () => {
+  // Sem nenhuma linha do mês anterior → "não há dado", não "vendeu zero".
+  const semAnterior = rollupSetores(
+    [{ store_code: '307', sector_name: 'ACOUGUE', month_start: MES_ATUAL, gross_sales: 100 }],
+    { mesAtual: MES_ATUAL, mesAnterior: MES_ANT },
+  )
+  assert.equal(semAnterior.setores[0].anterior, null)
+  assert.equal(semAnterior.setores[0].lojas[0].anterior, null)
+  assert.equal(semAnterior.rede.anterior, null)
+  assert.equal(semAnterior.setores[0].variacao, null)
+
+  // Uma linha do ano anterior valendo 0 é um zero real → fica 0, não null.
+  const zeroReal = rollupSetores(
+    [
+      { store_code: '307', sector_name: 'ACOUGUE', month_start: MES_ATUAL, gross_sales: 100 },
+      { store_code: '307', sector_name: 'ACOUGUE', month_start: MES_ANT, gross_sales: 0 },
+    ],
+    { mesAtual: MES_ATUAL, mesAnterior: MES_ANT },
+  )
+  assert.equal(zeroReal.setores[0].anterior, 0)
+})
+
+test('rollupSetores: fantasma oculto mesmo com acento/caixa/espaço', () => {
+  const rows = [
+    { store_code: '307', sector_name: ' peixaria ', month_start: MES_ATUAL, gross_sales: 5 },
+    { store_code: '307', sector_name: 'SERVIÇO', month_start: MES_ATUAL, gross_sales: 9 },
+    { store_code: '307', sector_name: 'ACOUGUE', month_start: MES_ATUAL, gross_sales: 50 },
+  ]
+  const r = rollupSetores(rows, { mesAtual: MES_ATUAL, mesAnterior: MES_ANT })
+  assert.deepEqual(r.setores.map((s) => s.sector_name), ['ACOUGUE'])
+})
+
 test('rollupSetores: tudo zero não quebra', () => {
   const z = rollupSetores(
     [{ store_code: '307', sector_name: 'ACOUGUE', month_start: MES_ATUAL, gross_sales: 0 }],
