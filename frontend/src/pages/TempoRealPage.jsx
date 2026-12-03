@@ -32,11 +32,11 @@ function withMovement(sectors) {
   );
 }
 
-// Largura da barra de "atingido" (0–100%), tolerando null.
-function pctWidth(attained) {
+// Fração 0–1 da barra de "atingido" (para transform: scaleX), tolerando null.
+function pctScale(attained) {
   const n = Number(attained);
-  if (!Number.isFinite(n)) return "0%";
-  return `${Math.max(0, Math.min(100, n))}%`;
+  if (!Number.isFinite(n)) return 0;
+  return Math.max(0, Math.min(1, n / 100));
 }
 
 // Tom da variação: só fica negativo/positivo com valor real; null é neutro.
@@ -115,7 +115,7 @@ export default function TempoRealPage() {
       </header>
 
       {network && (
-        <section className="realtime-hero" aria-label="Venda da rede hoje">
+        <section className="realtime-hero" aria-label="Venda da rede hoje" aria-live="polite">
           <div className="realtime-hero-top">
             <span className="realtime-hero-label">Venda de hoje · rede</span>
             <span className={"realtime-pill " + varTone(network.variation_percent)}>
@@ -130,7 +130,7 @@ export default function TempoRealPage() {
             aria-valuemin={0}
             aria-valuemax={100}
           >
-            <div className="realtime-progress-fill" style={{ width: pctWidth(network.attained_percent) }} />
+            <div className="realtime-progress-fill" style={{ transform: `scaleX(${pctScale(network.attained_percent)})` }} />
           </div>
           <span className="realtime-hero-foot">
             {network.attained_percent !== null ? `${network.attained_percent}% da venda do ano passado` : "Sem base do ano passado"}
@@ -165,7 +165,7 @@ export default function TempoRealPage() {
                   {percent(store.variation_percent)}
                 </span>
                 <div className="realtime-store-track" aria-hidden="true">
-                  <div className="realtime-store-fill" style={{ width: pctWidth(store.attained_percent) }} />
+                  <div className="realtime-store-fill" style={{ transform: `scaleX(${pctScale(store.attained_percent)})` }} />
                 </div>
                 <span className="realtime-store-foot">
                   {store.attained_percent !== null ? `${store.attained_percent}% do ano passado` : "sem base"}

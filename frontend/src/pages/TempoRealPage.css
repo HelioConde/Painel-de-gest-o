@@ -71,11 +71,13 @@
   font-size: 2rem;
   font-weight: 800;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .realtime-hero-foot {
   font-size: 0.8rem;
   color: var(--text-muted, #6b7280);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Barra de progresso (atingido vs ano passado) */
@@ -88,9 +90,11 @@
 
 .realtime-progress-fill {
   height: 100%;
+  width: 100%;
   border-radius: 999px;
   background: var(--accent, #2563eb);
-  transition: width 0.3s ease;
+  transform-origin: left center;
+  transition: transform 0.3s ease;
 }
 
 /* Pílula de variação, reaproveitada no hero e nas lojas */
@@ -100,6 +104,7 @@
   padding: 2px 9px;
   border-radius: 999px;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .realtime-pill.down {
@@ -151,10 +156,16 @@
   font: inherit;
   color: inherit;
   text-align: left;
+  touch-action: manipulation;
 }
 
 .realtime-store-row:hover {
   background: var(--surface-hover, #f9fafb);
+}
+
+.realtime-store-row:focus-visible {
+  outline: 2px solid var(--accent, #2563eb);
+  outline-offset: -2px;
 }
 
 .realtime-chevron {
@@ -182,6 +193,7 @@
   font-weight: 700;
   font-size: 1.05rem;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .realtime-store-row .realtime-pill {
@@ -199,9 +211,11 @@
 
 .realtime-store-fill {
   height: 100%;
+  width: 100%;
   border-radius: 999px;
   background: var(--accent, #2563eb);
-  transition: width 0.3s ease;
+  transform-origin: left center;
+  transition: transform 0.3s ease;
 }
 
 .realtime-store-foot {
@@ -211,6 +225,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
 }
 
 .realtime-sectors {
@@ -224,6 +239,7 @@
 .realtime-sectors td {
   padding: 7px 14px;
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .realtime-sectors th:first-child,
@@ -255,5 +271,13 @@
   }
   .realtime-store-current {
     font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .realtime-progress-fill,
+  .realtime-store-fill,
+  .realtime-chevron {
+    transition: none;
   }
 }
