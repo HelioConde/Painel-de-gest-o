@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import PosterInputActionsMenu from '../components/posters/PosterInputActionsMenu'
+import ProductSearchBox from '../components/posters/ProductSearchBox'
+import CartazLojaPicker from '../components/posters/CartazLojaPicker'
 import PosterPreview from '../components/posters/PosterPreview'
 import PosterPrintDialog from '../components/posters/PosterPrintDialog'
 import PosterFormatPickerModal from '../components/posters/PosterFormatPickerModal'
@@ -15,6 +17,8 @@ import {
 } from '../config/posterFormats'
 import { getDefaultTemplateForFormat } from '../config/posterTemplates'
 import { countProductLines, parseProducts } from '../utils/posterParser'
+import { appendProductLine, productToLine } from '../utils/posterSearch'
+import { getLojaSalva, salvarLoja } from '../utils/cartazLoja'
 import { deletePosterJob, listPosterJobs, savePosterJob } from '../utils/posterHistoryStorage'
 import { loadPosterTemplate } from '../utils/posterTemplateStorage'
 import { createPosterLayouts } from '../poster-engine/layoutPlan'
@@ -120,6 +124,9 @@ export default function CartazesPage() {
   const [importError, setImportError] = useState('')
   const [previewDialogOpen, setPreviewDialogOpen] = useState(false)
   const [printOnlyCurrentPage, setPrintOnlyCurrentPage] = useState(false)
+  const [loja, setLoja] = useState(() => getLojaSalva())
+  const [lojaPickerOpen, setLojaPickerOpen] = useState(false)
+  const [lojaPickerRequired, setLojaPickerRequired] = useState(false)
 
   useEffect(() => {
     const modalOpen = formatPickerOpen || previewDialogOpen || printDialogOpen
@@ -229,6 +236,26 @@ export default function CartazesPage() {
   }
 
   const generatePosters = () => applyProductSource(sourceText)
+
+  // Busca no servidor da loja: acrescenta a linha "nome preço" ao texto atual
+  // (o preço promocional, se houver, já vem resolvido do servidor). A pessoa
+  // revisa e clica em Gerar cartazes como de costume.
+  const handlePickProduct = (item) => {
+    setSourceText((atual) => appendProductLine(atual, productToLine(item)))
+    window.requestAnimationFrame(() => {
+      const el = sourceTextareaRef.current
+      if (el) { el.focus(); el.selectionStart = el.value.length; el.selectionEnd = el.value.length }
+    })
+  }
+
+  const handleChooseLoja = (nova) => {
+    setLoja(nova)
+    salvarLoja(nova)
+    setLojaPickerOpen(false)
+    setLojaPickerRequired(false)
+  }
+
+  const abrirSeletorLoja = () => { setLojaPickerRequired(false); setLojaPickerOpen(true) }
 
   const clearProductList = () => {
     setSourceText('')
@@ -363,6 +390,8 @@ export default function CartazesPage() {
       })))
     }
     setFormatPickerOpen(false)
+    // 1ª vez: sem loja escolhida, pede a loja (o preço vem dela).
+    if (!loja) { setLojaPickerRequired(true); setLojaPickerOpen(true) }
   }
 
   const printPosters = (confirmedConfig) => {
@@ -412,6 +441,7 @@ export default function CartazesPage() {
           <button type="button" className={activeSection === 'history' ? 'active' : ''} onClick={() => { setHistoryItems(listPosterJobs()); setActiveSection('history') }}><History size={16} /> Histórico</button>
           {hasPermission('cartazesAdmin') ? <button type="button" onClick={() => navigate('/cartazes/admin-layout')}><Settings size={16} /> Configurações</button> : null}
           <button type="button" className="poster-format-chip" onClick={() => setFormatPickerOpen(true)}>{hasFormat ? formatConfig.label : 'Escolher formato'} <span>· Alterar formato</span></button>
+          <button type="button" className="poster-format-chip poster-loja-chip" onClick={abrirSeletorLoja}>{loja ? `Loja: ${loja.nome}` : 'Definir loja'} <span>· {loja ? 'Alterar' : 'Preço da busca'}</span></button>
         </nav>
 
         {fontAvailable === false ? <div className="poster-font-error" role="alert">Fonte Burbank Big Cd Bk não encontrada.</div> : null}
@@ -426,6 +456,14 @@ export default function CartazesPage() {
                   <p>Uma linha por produto. Nós separamos descrição, complemento, gramatura e preço para você revisar.</p>
                 </div>
                 <span className="poster-current-format">{hasFormat ? `Formato: ${formatConfig.label}` : 'Escolha um formato'}</span>
+              </div>
+
+              <div className="poster-search-block">
+                <span className="poster-input-subtitle">Buscar no sistema da loja</span>
+                <ProductSearchBox loja={loja?.codigo} disabled={!loja} onPick={handlePickProduct} />
+                {loja
+                  ? <span className="poster-search-foot">Preço da loja <b>{loja.nome}</b> · o produto escolhido vira uma linha abaixo para revisar.</span>
+                  : <button type="button" className="poster-search-foot poster-search-foot-link" onClick={abrirSeletorLoja}>Escolha a loja para buscar preços.</button>}
               </div>
 
               {formatId === 'SRA3' ? (
@@ -637,6 +675,13 @@ export default function CartazesPage() {
         onClose={closeFormatPicker}
         onSelect={selectFormat}
         required={!hasFormat}
+      />
+      <CartazLojaPicker
+        open={lojaPickerOpen}
+        current={loja}
+        required={lojaPickerRequired}
+        onChoose={handleChooseLoja}
+        onClose={() => setLojaPickerOpen(false)}
       />
       {previewDialogOpen ? createPortal(
         <div className="poster-modal-backdrop poster-preview-dialog-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setPreviewDialogOpen(false)}>
