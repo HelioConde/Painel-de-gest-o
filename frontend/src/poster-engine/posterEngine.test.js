@@ -177,16 +177,18 @@ test('gramatura gruda no complemento mesmo acima de 14 caracteres quando cabe na
   assert.equal(plan.content.lines.find((line) => line.field === 'complement')?.text, 'DEZ TRADICIONAL - 300G')
 })
 
-test('mantém gramatura separada quando complemento é extenso ou falta largura física', () => {
+test('gramatura gruda mesmo em complemento longo; só separa quando falta largura física', () => {
   const template = createTestTemplate()
   const base = {
     description: 'PANETTONE', subdescription: 'FESTTONE',
     complement: 'RECHEIO DE CHOCOLATE EXTRA CREMOSO', unit: '400G', price: '15,99',
   }
+  // Complemento longo ainda gruda a gramatura (nunca fica solta) se couber na largura.
   const longPlan = createPosterLayout({ product: base, template, format: POSTER_FORMATS.A4, measure: estimateTextMeasure })
-  assert.equal(longPlan.content.lines.at(-2).text, base.complement)
-  assert.equal(longPlan.content.lines.at(-1).text, '400G')
+  assert.ok(!longPlan.content.lines.some((line) => line.field === 'unit'))
+  assert.equal(longPlan.content.lines.at(-1).text, 'RECHEIO DE CHOCOLATE EXTRA CREMOSO - 400G')
 
+  // Em placa estreita de verdade não há largura: aí sim a gramatura cai em linha própria.
   const narrowTemplate = { ...template, contentBox: { ...template.contentBox, width: 25 } }
   const narrowPlan = createPosterLayout({
     product: { ...base, complement: 'CHOCOLATE' },

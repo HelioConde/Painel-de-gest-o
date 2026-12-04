@@ -5,8 +5,6 @@ import { estimateTextMeasure } from './textMeasure.js'
 const CONTENT_FIELDS = ['description', 'subdescription', 'complement', 'unit']
 const GROWTH_FIELDS = ['description', 'subdescription']
 const EPSILON = 0.01
-// Teto de caracteres do campo-âncora para a gramatura grudar na mesma linha.
-const MAX_INLINE_UNIT_CHARS = 24
 
 const ACCENT_PATTERN = /[À-ÖØ-öø-ÿ\u0300-\u036f]/
 const GENERIC_DESCRIPTION_PATTERN = /^(?:CREME DENTAL|CREME PARA PENTEAR|AZEITE DE OLIVA|BISCOITO RECHEADO|LIMPADOR PERFUMADO|DESODORANTE AEROSSOL|SUPLEMENTO HIDROTÔNICO|WHEY PROTEIN|FARINHA DE ARROZ|SUCO MISTO|BATATA PALHA|MILHO VERDE)$/i
@@ -235,10 +233,10 @@ function createContentLines(product, template, contentBox, measure) {
     ? styleForContentField(anchorField, anchorText, product, template.textStyles[anchorField])
     : null
   const inlineText = `${anchorText} - ${unit}`
-  // Até ~24 caracteres a gramatura gruda; acima disso o nome é longo demais e a
-  // gramatura fica em linha própria pra não espremer o texto.
+  // A gramatura gruda sempre que couber na largura física na fonte máxima. Só
+  // fica em linha própria quando não cabe de jeito nenhum (placa muito estreita).
   const inlineUnit = Boolean(
-    anchorField && unit && anchorText.length <= MAX_INLINE_UNIT_CHARS
+    anchorField && unit
     && measure(inlineText, { ...anchorStyle, fontSizeMm: effectiveMax(anchorStyle) }).widthMm <= copyWidth + EPSILON,
   )
 
