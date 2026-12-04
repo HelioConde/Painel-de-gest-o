@@ -21,3 +21,10 @@ export function appendProductLine(sourceText, line) {
   const base = String(sourceText || '').replace(/\s+$/, '')
   return base ? `${base}\n${line}` : line
 }
+
+// Promoção na frente (ordenação estável): quem está em promoção vem primeiro,
+// mantendo a ordem relativa que o servidor já mandou (alfabética) dentro de
+// cada grupo. Ajuda a identificar quais produtos precisam de placa.
+export function ordenarPromoPrimeiro(itens) {
+  return [...(itens || [])].sort((a, b) => Number(b?.precoPromocional != null) - Number(a?.precoPromocional != null))
+}

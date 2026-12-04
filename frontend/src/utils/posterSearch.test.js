@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { appendProductLine, formatPriceBR, productToLine } from './posterSearch.js'
+import { appendProductLine, formatPriceBR, ordenarPromoPrimeiro, productToLine } from './posterSearch.js'
 
 test('formatPriceBR: número vira preço pt-BR com 2 casas; sem preço vira vazio', () => {
   assert.equal(formatPriceBR(5.99), '5,99')
@@ -22,6 +22,17 @@ test('productToLine: produto sem preço cadastrado vira só o nome (sem espaço 
     productToLine({ nome: 'Acém Bovino kg', precoFinal: null }),
     'Acém Bovino kg',
   )
+})
+
+test('ordenarPromoPrimeiro: promoções primeiro, mantendo a ordem relativa', () => {
+  const itens = [
+    { nome: 'A', precoPromocional: null },
+    { nome: 'B', precoPromocional: 4.5 },
+    { nome: 'C', precoPromocional: null },
+    { nome: 'D', precoPromocional: 2.0 },
+  ]
+  assert.deepEqual(ordenarPromoPrimeiro(itens).map((i) => i.nome), ['B', 'D', 'A', 'C'])
+  assert.deepEqual(ordenarPromoPrimeiro([]), [])
 })
 
 test('appendProductLine: acrescenta numa nova linha, sem linha em branco no começo', () => {
