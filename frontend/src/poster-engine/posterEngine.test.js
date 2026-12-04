@@ -146,6 +146,37 @@ test('junta complemento curto e gramatura na mesma linha, inclusive em formatos 
   assert.equal(product.unit, '400G')
 })
 
+test('gramatura gruda na subdescrição quando não há complemento (nunca fica solta)', () => {
+  const template = createTestTemplate()
+  const product = {
+    description: 'AMACIANTE', subdescription: 'DOWNY', complement: '', unit: '500ML', price: '9,99',
+  }
+  const plan = createPosterLayout({ product, template, format: POSTER_FORMATS.A4, measure: estimateTextMeasure })
+  assert.ok(!plan.content.lines.some((line) => line.field === 'unit'))
+  assert.equal(plan.content.lines.find((line) => line.field === 'subdescription')?.text, 'DOWNY - 500ML')
+})
+
+test('gramatura gruda na descrição quando é o único campo (nunca fica solta)', () => {
+  const template = createTestTemplate()
+  const product = parseProductLine('Pão Francês kg 10,90')
+  assert.deepEqual([product.description, product.subdescription, product.complement, product.unit],
+    ['PÃO FRANCÊS', '', '', 'KG'])
+  const plan = createPosterLayout({ product, template, format: POSTER_FORMATS.A4, measure: estimateTextMeasure })
+  assert.ok(!plan.content.lines.some((line) => line.field === 'unit'))
+  assert.equal(plan.content.lines.find((line) => line.field === 'description')?.text, 'PÃO FRANCÊS - KG')
+})
+
+test('gramatura gruda no complemento mesmo acima de 14 caracteres quando cabe na largura', () => {
+  const template = createTestTemplate()
+  template.contentBox = { ...template.contentBox, width: 120 }
+  const product = {
+    description: 'MOLHO', subdescription: 'TOMATE', complement: 'DEZ TRADICIONAL', unit: '300G', price: '0,99',
+  }
+  const plan = createPosterLayout({ product, template, format: POSTER_FORMATS.A4, measure: estimateTextMeasure })
+  assert.ok(!plan.content.lines.some((line) => line.field === 'unit'))
+  assert.equal(plan.content.lines.find((line) => line.field === 'complement')?.text, 'DEZ TRADICIONAL - 300G')
+})
+
 test('mantém gramatura separada quando complemento é extenso ou falta largura física', () => {
   const template = createTestTemplate()
   const base = {

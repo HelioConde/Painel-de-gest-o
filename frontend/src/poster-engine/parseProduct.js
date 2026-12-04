@@ -6,6 +6,11 @@ const UNIT_NAME_PATTERN = '(?:kg|g|mg|l|ml|cl|un|und|pct|pack|kit)'
 const UNIT_CHUNK_PATTERN = `(?:\\d+(?:[.,]\\d+)?\\s*)?${UNIT_NAME_PATTERN}(?:\\s*\\([^)]*\\))?`
 const UNIT_PATTERN = new RegExp(`^(?:${UNIT_CHUNK_PATTERN})(?:\\s*\\+\\s*(?:${UNIT_CHUNK_PATTERN}))*$`, 'i')
 const TRAILING_UNIT_PATTERN = new RegExp(`(?:^|[\\s,;|\\t])((?:${UNIT_CHUNK_PATTERN})(?:\\s*\\+\\s*(?:${UNIT_CHUNK_PATTERN}))*)\\s*$`, 'i')
+// Gramatura NO MEIO da linha: só casa chunk com número ("1kg", "10,1kg", "500ml"),
+// nunca uma letra solta, pra não roubar pedaço do nome. Usada quando a gramatura
+// não está no fim (ex. "Feijão Kicaldo 1kg Carioca").
+const NUMERIC_UNIT_CHUNK = `\\d+(?:[.,]\\d+)?\\s*${UNIT_NAME_PATTERN}(?:\\s*\\([^)]*\\))?`
+const INLINE_UNIT_PATTERN = new RegExp(`(?:^|[\\s,;|\\t])((?:${NUMERIC_UNIT_CHUNK})(?:\\s*\\+\\s*(?:${NUMERIC_UNIT_CHUNK}))*)(?=$|[\\s,;|\\t])`, 'i')
 
 const COMPOUND_DESCRIPTIONS = [
   ['SUPLEMENTO', 'HIDROTONICO'],
@@ -180,6 +185,23 @@ function extractTrailingUnit(line) {
   }
 }
 
+function extractInlineUnit(line) {
+  const str = String(line || '')
+  const match = str.match(INLINE_UNIT_PATTERN)
+  if (!match) return { text: cleanPart(str), unit: '' }
+  const start = match.index + (match[0].length - match[1].length)
+  const before = str.slice(0, start)
+  const after = str.slice(start + match[1].length)
+  return { text: cleanPart(`${before} ${after}`), unit: cleanPart(match[1]) }
+}
+
+// Tira a gramatura: primeiro no fim (regra original), senão no meio da linha.
+function extractUnit(text) {
+  const trailing = extractTrailingUnit(text)
+  if (trailing.unit) return trailing
+  return extractInlineUnit(text)
+}
+
 function parseStructuredProduct(normalizedLine) {
   const withoutPrice = extractTrailingPrice(normalizedLine)
   const withoutUnit = extractTrailingUnit(withoutPrice.text)
@@ -204,7 +226,7 @@ export function parseProductLine(line, index = 0) {
 
   const parsed = structured || (() => {
     const withoutPrice = extractTrailingPrice(normalizedLine)
-    const withoutUnit = extractTrailingUnit(withoutPrice.text)
+    const withoutUnit = extractUnit(withoutPrice.text)
     const fields = splitProductName(withoutUnit.text)
     return {
       ...fields,

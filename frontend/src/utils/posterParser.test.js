@@ -54,6 +54,20 @@ test('entrada com vírgulas inválida volta ao parser automático', () => {
   assert.equal(product.unit, '500G')
 })
 
+test('tira a gramatura do meio da linha (não só quando está no fim antes do preço)', () => {
+  // "1kg" está no meio ("1kg Carioca"); ainda assim tem que ir pra gramatura.
+  const [feijao] = parseProducts('Feijao Kicaldo 1kg Carioca 7,89')
+  assert.equal(feijao.unit, '1KG')
+  assert.equal(feijao.price, '7,89')
+  assert.equal(feijao.description, 'FEIJAO')
+  assert.equal(feijao.subdescription, 'KICALDO')
+  assert.equal(feijao.complement, 'CARIOCA')
+  // gramatura com vírgula no meio também ("10,1kg")
+  const [racao] = parseProducts('Racao Folks 10,1kg Original Adulto Carne 59,90')
+  assert.equal(racao.unit, '10,1KG')
+  assert.equal(racao.price, '59,90')
+})
+
 test('calcula folhas sem confundir produtos e cartazes', () => {
   assert.equal(getPageCount(4, POSTER_FORMATS.A4X4), 1)
   assert.equal(getPageCount(5, POSTER_FORMATS.A4X4), 2)

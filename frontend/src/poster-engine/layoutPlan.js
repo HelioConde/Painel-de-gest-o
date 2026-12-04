@@ -5,6 +5,8 @@ import { estimateTextMeasure } from './textMeasure.js'
 const CONTENT_FIELDS = ['description', 'subdescription', 'complement', 'unit']
 const GROWTH_FIELDS = ['description', 'subdescription']
 const EPSILON = 0.01
+// Teto de caracteres do campo-âncora para a gramatura grudar na mesma linha.
+const MAX_INLINE_UNIT_CHARS = 24
 
 const ACCENT_PATTERN = /[À-ÖØ-öø-ÿ\u0300-\u036f]/
 const GENERIC_DESCRIPTION_PATTERN = /^(?:CREME DENTAL|CREME PARA PENTEAR|AZEITE DE OLIVA|BISCOITO RECHEADO|LIMPADOR PERFUMADO|DESODORANTE AEROSSOL|SUPLEMENTO HIDROTÔNICO|WHEY PROTEIN|FARINHA DE ARROZ|SUCO MISTO|BATATA PALHA|MILHO VERDE)$/i
@@ -222,20 +224,29 @@ function createContentLines(product, template, contentBox, measure) {
   // Complementos curtos podem dividir a linha com a gramatura. A decisão
   // usa a largura física na fonte configurada, sem espremer o texto para caber.
   // Assim, preview e impressão recebem exatamente o mesmo planejamento.
-  const complement = String(product.complement || '').trim()
+  // A gramatura nunca fica numa linha solta: ela gruda com " - " no ÚLTIMO campo
+  // com texto (complemento; se vazio, subdescrição; se vazio, descrição), desde
+  // que caiba na largura física na fonte máxima. Só fica separada se não couber.
   const unit = String(product.unit || '').trim()
-  const inlineText = `${complement} - ${unit}`
-  const complementStyle = styleForContentField('complement', complement, product, template.textStyles.complement)
+  const anchorField = ['complement', 'subdescription', 'description']
+    .find((field) => String(product[field] || '').trim())
+  const anchorText = anchorField ? String(product[anchorField]).trim() : ''
+  const anchorStyle = anchorField
+    ? styleForContentField(anchorField, anchorText, product, template.textStyles[anchorField])
+    : null
+  const inlineText = `${anchorText} - ${unit}`
+  // Até ~24 caracteres a gramatura gruda; acima disso o nome é longo demais e a
+  // gramatura fica em linha própria pra não espremer o texto.
   const inlineUnit = Boolean(
-    complement && unit && complement.length <= 14
-    && measure(inlineText, { ...complementStyle, fontSizeMm: effectiveMax(complementStyle) }).widthMm <= copyWidth + EPSILON,
+    anchorField && unit && anchorText.length <= MAX_INLINE_UNIT_CHARS
+    && measure(inlineText, { ...anchorStyle, fontSizeMm: effectiveMax(anchorStyle) }).widthMm <= copyWidth + EPSILON,
   )
 
   const sourceLines = CONTENT_FIELDS
     .filter((field) => product[field] && !(field === 'unit' && inlineUnit))
     .map((field) => ({
       field,
-      text: field === 'complement' && inlineUnit ? inlineText : product[field],
+      text: field === anchorField && inlineUnit ? inlineText : product[field],
       style: styleForContentField(field, product[field], product, template.textStyles[field]),
       maxWidthMm: field === 'unit' ? contentBox.width : copyWidth,
     }))
