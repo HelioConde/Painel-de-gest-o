@@ -1392,3 +1392,35 @@
 .poster-sra3-format-hint { display: grid; gap: 4px; margin: 8px 0 13px; padding: 10px 12px; border: 1px solid #c7d8ed; border-radius: 8px; background: #f6faff; color: #314b69; font-size: 11px; line-height: 1.45; }
 .poster-sra3-format-hint strong { font-size: 12px; color: #1c4d7f; }
 .poster-sra3-format-hint b { color: #173d66; }
+
+/* ---- Busca de produto no sistema da loja (autocomplete) ---- */
+.poster-loja-chip { margin-left: 0 !important; }
+.poster-search-block { display: flex; flex-direction: column; gap: 6px; margin: 2px 0 12px; }
+.poster-search { position: relative; }
+.poster-search-field { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border: 1px solid #dce5ef; border-radius: 10px; background: #f8fbff; color: #7a8494; }
+.poster-search-field:focus-within { border-color: #86d3a4; background: #fff; box-shadow: 0 0 0 3px rgba(22,163,74,.12); }
+.poster-search-field.is-disabled { opacity: .6; }
+.poster-search-field input { flex: 1; min-width: 0; border: 0; background: transparent; color: #25324a; font-size: 13px; font-weight: 600; }
+.poster-search-field input::placeholder { color: #9aa4b2; font-weight: 500; }
+.poster-search-field input:focus { outline: none; }
+.poster-search-spin { color: #16a34a; animation: poster-search-rotate 1s linear infinite; }
+@keyframes poster-search-rotate { to { transform: rotate(360deg); } }
+.poster-search-hint { color: #8792a5; font-size: 10px; font-weight: 700; }
+.poster-search-results { position: absolute; z-index: 40; top: calc(100% + 4px); left: 0; right: 0; max-height: 280px; overflow-y: auto; margin: 0; padding: 4px; list-style: none; border: 1px solid #dfe5ee; border-radius: 10px; background: #fff; box-shadow: 0 18px 44px rgba(15,23,42,.18); }
+.poster-search-results li { list-style: none; }
+.poster-search-results li button { width: 100%; display: block; padding: 9px 10px; border: 0; border-radius: 7px; background: transparent; color: #25324a; font-size: 12.5px; font-weight: 650; text-align: left; cursor: pointer; }
+.poster-search-results li button:hover, .poster-search-results li button.ativo { background: #e9f9ef; color: #146c37; }
+.poster-search-msg { padding: 11px 10px; color: #64748b; font-size: 12px; font-weight: 600; }
+.poster-search-foot { color: #7a8494; font-size: 10.5px; font-weight: 600; }
+.poster-search-foot b { color: #146c37; font-weight: 850; }
+.poster-search-foot-link { border: 0; background: transparent; padding: 0; color: #16a34a; font-weight: 800; text-align: left; cursor: pointer; }
+
+/* ---- Seletor de loja das placas ---- */
+.poster-loja-modal { width: min(420px, 100%); }
+.poster-loja-help { margin: 0; padding: 14px 18px 4px; color: #64748b; font-size: 12px; font-weight: 600; }
+.poster-loja-loading { padding: 14px 18px 18px; color: #64748b; font-size: 12px; font-weight: 600; }
+.poster-loja-list { margin: 0; padding: 10px 14px 16px; list-style: none; display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow-y: auto; }
+.poster-loja-list li { list-style: none; }
+.poster-loja-list li button { width: 100%; display: block; padding: 11px 12px; border: 1px solid #dce5ef; border-radius: 9px; background: #f8fbff; color: #25324a; font-size: 13px; font-weight: 750; text-align: left; cursor: pointer; }
+.poster-loja-list li button:hover { border-color: #86d3a4; background: #e9f9ef; }
+.poster-loja-list li button.ativo { border-color: #16a34a; background: #e9f9ef; color: #146c37; }
