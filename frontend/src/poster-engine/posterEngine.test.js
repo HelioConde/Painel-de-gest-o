@@ -146,16 +146,49 @@ test('junta complemento curto e gramatura na mesma linha, inclusive em formatos 
   assert.equal(product.unit, '400G')
 })
 
-test('mantém gramatura separada quando complemento é extenso ou falta largura física', () => {
+test('gramatura gruda na subdescrição quando não há complemento (nunca fica solta)', () => {
+  const template = createTestTemplate()
+  const product = {
+    description: 'AMACIANTE', subdescription: 'DOWNY', complement: '', unit: '500ML', price: '9,99',
+  }
+  const plan = createPosterLayout({ product, template, format: POSTER_FORMATS.A4, measure: estimateTextMeasure })
+  assert.ok(!plan.content.lines.some((line) => line.field === 'unit'))
+  assert.equal(plan.content.lines.find((line) => line.field === 'subdescription')?.text, 'DOWNY - 500ML')
+})
+
+test('gramatura gruda na descrição quando é o único campo (nunca fica solta)', () => {
+  const template = createTestTemplate()
+  const product = parseProductLine('Pão Francês kg 10,90')
+  assert.deepEqual([product.description, product.subdescription, product.complement, product.unit],
+    ['PÃO FRANCÊS', '', '', 'KG'])
+  const plan = createPosterLayout({ product, template, format: POSTER_FORMATS.A4, measure: estimateTextMeasure })
+  assert.ok(!plan.content.lines.some((line) => line.field === 'unit'))
+  assert.equal(plan.content.lines.find((line) => line.field === 'description')?.text, 'PÃO FRANCÊS - KG')
+})
+
+test('gramatura gruda no complemento mesmo acima de 14 caracteres quando cabe na largura', () => {
+  const template = createTestTemplate()
+  template.contentBox = { ...template.contentBox, width: 120 }
+  const product = {
+    description: 'MOLHO', subdescription: 'TOMATE', complement: 'DEZ TRADICIONAL', unit: '300G', price: '0,99',
+  }
+  const plan = createPosterLayout({ product, template, format: POSTER_FORMATS.A4, measure: estimateTextMeasure })
+  assert.ok(!plan.content.lines.some((line) => line.field === 'unit'))
+  assert.equal(plan.content.lines.find((line) => line.field === 'complement')?.text, 'DEZ TRADICIONAL - 300G')
+})
+
+test('gramatura gruda mesmo em complemento longo; só separa quando falta largura física', () => {
   const template = createTestTemplate()
   const base = {
     description: 'PANETTONE', subdescription: 'FESTTONE',
     complement: 'RECHEIO DE CHOCOLATE EXTRA CREMOSO', unit: '400G', price: '15,99',
   }
+  // Complemento longo ainda gruda a gramatura (nunca fica solta) se couber na largura.
   const longPlan = createPosterLayout({ product: base, template, format: POSTER_FORMATS.A4, measure: estimateTextMeasure })
-  assert.equal(longPlan.content.lines.at(-2).text, base.complement)
-  assert.equal(longPlan.content.lines.at(-1).text, '400G')
+  assert.ok(!longPlan.content.lines.some((line) => line.field === 'unit'))
+  assert.equal(longPlan.content.lines.at(-1).text, 'RECHEIO DE CHOCOLATE EXTRA CREMOSO - 400G')
 
+  // Em placa estreita de verdade não há largura: aí sim a gramatura cai em linha própria.
   const narrowTemplate = { ...template, contentBox: { ...template.contentBox, width: 25 } }
   const narrowPlan = createPosterLayout({
     product: { ...base, complement: 'CHOCOLATE' },

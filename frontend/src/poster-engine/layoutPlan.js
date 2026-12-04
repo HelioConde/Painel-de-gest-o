@@ -222,20 +222,29 @@ function createContentLines(product, template, contentBox, measure) {
   // Complementos curtos podem dividir a linha com a gramatura. A decisão
   // usa a largura física na fonte configurada, sem espremer o texto para caber.
   // Assim, preview e impressão recebem exatamente o mesmo planejamento.
-  const complement = String(product.complement || '').trim()
+  // A gramatura nunca fica numa linha solta: ela gruda com " - " no ÚLTIMO campo
+  // com texto (complemento; se vazio, subdescrição; se vazio, descrição), desde
+  // que caiba na largura física na fonte máxima. Só fica separada se não couber.
   const unit = String(product.unit || '').trim()
-  const inlineText = `${complement} - ${unit}`
-  const complementStyle = styleForContentField('complement', complement, product, template.textStyles.complement)
+  const anchorField = ['complement', 'subdescription', 'description']
+    .find((field) => String(product[field] || '').trim())
+  const anchorText = anchorField ? String(product[anchorField]).trim() : ''
+  const anchorStyle = anchorField
+    ? styleForContentField(anchorField, anchorText, product, template.textStyles[anchorField])
+    : null
+  const inlineText = `${anchorText} - ${unit}`
+  // A gramatura gruda sempre que couber na largura física na fonte máxima. Só
+  // fica em linha própria quando não cabe de jeito nenhum (placa muito estreita).
   const inlineUnit = Boolean(
-    complement && unit && complement.length <= 14
-    && measure(inlineText, { ...complementStyle, fontSizeMm: effectiveMax(complementStyle) }).widthMm <= copyWidth + EPSILON,
+    anchorField && unit
+    && measure(inlineText, { ...anchorStyle, fontSizeMm: effectiveMax(anchorStyle) }).widthMm <= copyWidth + EPSILON,
   )
 
   const sourceLines = CONTENT_FIELDS
     .filter((field) => product[field] && !(field === 'unit' && inlineUnit))
     .map((field) => ({
       field,
-      text: field === 'complement' && inlineUnit ? inlineText : product[field],
+      text: field === anchorField && inlineUnit ? inlineText : product[field],
       style: styleForContentField(field, product[field], product, template.textStyles[field]),
       maxWidthMm: field === 'unit' ? contentBox.width : copyWidth,
     }))
