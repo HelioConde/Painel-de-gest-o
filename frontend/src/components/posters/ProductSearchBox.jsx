@@ -1,6 +1,7 @@
 import { Loader2, Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { buscarProdutos } from '../../lib/coletor'
+import { ordenarPromoPrimeiro } from '../../utils/posterSearch'
 
 const MIN_LETRAS = 4
 const DEBOUNCE_MS = 300
@@ -29,7 +30,7 @@ export default function ProductSearchBox({ loja, onPick, disabled }) {
       abortRef.current = ac
       setCarregando(true); setErro('')
       try {
-        const res = await buscarProdutos(t, loja, { signal: ac.signal })
+        const res = ordenarPromoPrimeiro(await buscarProdutos(t, loja, { signal: ac.signal }))
         setItens(res); setAberto(true); setAtivo(res.length ? 0 : -1)
       } catch (e) {
         if (e.name !== 'AbortError') {
@@ -97,7 +98,10 @@ export default function ProductSearchBox({ loja, onPick, disabled }) {
                 onMouseEnter={() => setAtivo(i)}
                 onClick={() => escolher(item)}
               >
-                {item.nome}
+                <span className="poster-search-nome">{item.nome}</span>
+                {item.precoPromocional != null ? (
+                  <span className="poster-search-promo">Promoção{item.promoFim ? ` · até ${item.promoFim}` : ''}</span>
+                ) : null}
               </button>
             </li>
           )) : (
