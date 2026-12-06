@@ -1,10 +1,11 @@
-import { Store, ChevronDown } from "lucide-react";
+import { Store, ChevronDown, AlertTriangle } from "lucide-react";
 import { useState } from "react";
 import { EmptyState, ErrorState, LoadingState } from "../components/States";
 import useAsyncData from "../hooks/useAsyncData";
 import { getMonthlySector, getMonthlySectorRange } from "../services/liveSales";
 import { money, percent } from "../utils/formatters";
 import { rollupSetores } from "../utils/vendaSetor";
+import { detectAnomalias } from "../utils/anomalias";
 import "./VendaSetorPage.css";
 
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
@@ -81,6 +82,7 @@ export default function VendaSetorPage() {
 
   const { meses, mesAtual, mesAnterior, rollup } = data;
   const { rede, setores } = rollup;
+  const anomalias = detectAnomalias(rollup);
 
   function toggle(nome) {
     setExpanded((prev) => {
@@ -121,6 +123,25 @@ export default function VendaSetorPage() {
           </div>
         </div>
       </header>
+
+      {anomalias.length > 0 && (
+        <section className="vs-anomalias" aria-label="Alertas de anomalia">
+          <div className="vs-anomalias-head">
+            <AlertTriangle size={16} aria-hidden="true" />
+            <span>Anomalias do mês — setores que destoam da rede ({percent(rede.variacao)})</span>
+          </div>
+          <ul>
+            {anomalias.slice(0, 4).map((a) => (
+              <li key={a.sector_name} className={"vs-anom vs-anom--" + a.severidade}>
+                <span className="vs-anom-dir" aria-hidden="true">{a.direcao === "queda" ? "▼" : "▲"}</span>
+                <strong className="vs-anom-name">{a.sector_name}</strong>
+                <span className={"vs-anom-var " + classeVar(a.variacao)}>{percent(a.variacao)}</span>
+                <span className="vs-anom-impacto">{money(a.impacto)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="vs-colhead" aria-hidden="true">
         <span />
