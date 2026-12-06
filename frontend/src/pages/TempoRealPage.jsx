@@ -148,7 +148,7 @@ export default function TempoRealPage() {
           const open = expanded.has(store.store_code);
           const sectors = withMovement(store.sectors);
           return (
-            <li key={store.store_code} className="realtime-store" data-store={store.store_code}>
+            <li key={store.store_code} className={"realtime-store" + (open ? " is-open" : "")} data-store={store.store_code}>
               <button
                 type="button"
                 className="realtime-store-row"
