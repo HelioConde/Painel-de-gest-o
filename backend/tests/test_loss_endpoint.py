@@ -152,6 +152,19 @@ def test_handle_live_loss_request_loja_invalida_400():
     assert exc.value.code == 'INVALID_STORE'
 
 
+def test_route_matches_tolera_prefixo_do_funnel():
+    from src.live.loss_server import route_matches
+
+    # Direto no localhost, e montado em sub-path pelo Funnel (com/sem strip).
+    for p in ('/api/perdas/live', '/perdas/api/perdas/live', '/live'):
+        assert route_matches(p, 'live')
+    assert route_matches('/api/perdas/health', 'health')
+    assert route_matches('/perdas/api/perdas/live?x=1', 'live')
+    # Não casa o que não é a rota.
+    assert not route_matches('/api/perdas/live', 'health')
+    assert not route_matches('/outra', 'live')
+
+
 def test_resolve_allowed_origin_libera_localhost_e_origem_configurada():
     from src.live.loss_server import resolve_allowed_origin
 

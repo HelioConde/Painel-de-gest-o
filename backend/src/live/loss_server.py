@@ -44,6 +44,15 @@ def _response(handler: BaseHTTPRequestHandler, status: int, payload: dict[str, A
     handler.wfile.write(body)
 
 
+def route_matches(path: str, name: str) -> bool:
+    """Casa a rota pelo sufixo, tolerante ao prefixo que o Funnel possa (ou não) tirar.
+
+    Ex.: name='live' casa '/api/perdas/live', '/perdas/api/perdas/live' e '/live'.
+    """
+    clean = (path or '').split('?', 1)[0].rstrip('/')
+    return clean.endswith(f'/api/perdas/{name}') or clean.endswith(f'/{name}') or clean == f'/{name}'
+
+
 def _bearer(handler: BaseHTTPRequestHandler) -> str | None:
     raw = handler.headers.get('Authorization') or ''
     if raw.lower().startswith('bearer '):
@@ -65,13 +74,13 @@ def run_loss_live_server(
             _response(self, 204, {}, origins)
 
         def do_GET(self) -> None:  # noqa: N802
-            if self.path == '/api/perdas/health':
+            if route_matches(self.path, 'health'):
                 _response(self, 200, {'configured': bool(token)}, origins)
             else:
                 _response(self, 404, {'error': 'NOT_FOUND'}, origins)
 
         def do_POST(self) -> None:  # noqa: N802
-            if self.path != '/api/perdas/live':
+            if not route_matches(self.path, 'live'):
                 _response(self, 404, {'error': 'NOT_FOUND'}, origins)
                 return
             try:
