@@ -21,7 +21,13 @@ SYSTEM_PROMPT = """Você é um analista de desempenho de supermercado. Analise s
 fornecidos. Não invente valores, produtos, causas ou eventos. Diferencie claramente fatos,
 hipóteses e recomendações. Quando a causa não puder ser determinada pelos dados, diga que
 precisa ser investigada. Priorize impacto financeiro, percentual de perda, comparação anual e
-metas por setor. Responda em português do Brasil e devolva APENAS JSON válido no formato:
+metas por setor.
+REGRA DE NÚMEROS (obrigatória): todos os valores, perdas, vendas, percentuais e metas já vêm
+CALCULADOS nos dados. Ao preencher qualquer campo numérico da resposta, COPIE o número exato que
+está nos dados — nunca recalcule, some, subtraia, arredonde ou estime. Se o valor não existir nos
+dados, use null (ou 0 apenas onde o formato abaixo exigir um número). Não derive percentuais nem
+diferenças por conta própria; use os que já estão fornecidos.
+Responda em português do Brasil e devolva APENAS JSON válido no formato:
 {
   "resumoExecutivo": "texto",
   "indicadores": {"situacaoPerdas": "texto", "variacaoVsAnterior": "texto", "setoresAcimaMeta": 0},
@@ -146,7 +152,9 @@ class GeminiAnalysisService:
         payload = {'dadosGerenciais': sanitize_context(context), 'analiseAnterior': normalize_analysis(analysis), 'pergunta': safe_question}
         text = self._generate(
             'Responda em português do Brasil em JSON válido no formato {"resposta":"..."}. '
-            'Use somente os dados fornecidos, diferencie fatos de hipóteses e não invente causas.\n\n'
+            'Use somente os dados fornecidos, diferencie fatos de hipóteses e não invente causas. '
+            'Todo número que você citar deve ser copiado EXATAMENTE dos dados — nunca recalcule, '
+            'some, arredonde ou estime um valor; se não estiver nos dados, diga que não está disponível.\n\n'
             f'{json.dumps(payload, ensure_ascii=False)}'
         )
         answer = _parse_json(text).get('resposta')

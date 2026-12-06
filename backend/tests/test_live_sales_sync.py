@@ -94,6 +94,35 @@ def test_repositorio_usa_tabelas_e_conflitos_certos():
     assert client.calls[2]['on_conflict'] == 'store_code,month_start,product_code'
 
 
+class FakeRpcClient(FakeClient):
+    def rpc(self, fn, params=None):
+        self.calls.append({'rpc': fn, 'params': params})
+        return None
+
+
+def test_refresh_matviews_chama_rpc_de_refresh():
+    client = FakeRpcClient()
+    repo = sync.LiveSalesRepository(Settings(), client=client)
+    repo.refresh_matviews()
+    assert client.calls == [{'rpc': 'refresh_insights_matviews', 'params': None}]
+
+
+def test_client_rpc_posta_no_endpoint_rpc():
+    from src.supabase.client import SupabaseRestClient
+
+    captured: dict[str, Any] = {}
+
+    class StubClient(SupabaseRestClient):
+        def request(self, method, table, **kwargs):
+            captured.update({'method': method, 'table': table, **kwargs})
+            return []
+
+    StubClient(url='https://x.supabase.co', key='sb_secret_testekey123').rpc('refresh_insights_matviews')
+    assert captured['method'] == 'POST'
+    assert captured['table'] == 'rpc/refresh_insights_matviews'
+    assert captured['body'] == {}
+
+
 # --- Orquestração --------------------------------------------------------------
 
 class FakeOracle:
