@@ -53,6 +53,7 @@ class Settings:
     supabase_sales_daily_store_table: str = 'superus_sales_daily_store'
     supabase_sales_daily_sector_table: str = 'superus_sales_daily_sector'
     supabase_sales_monthly_product_table: str = 'superus_sales_monthly_product'
+    supabase_sales_intraday_table: str = 'superus_sales_intraday'
     supabase_timeout: float = 30.0
     # Oracle do SUPERUS (somente leitura) para o consultor de vendas ao vivo.
     oracle_user: str | None = None
@@ -102,6 +103,9 @@ class Settings:
             ),
             supabase_sales_monthly_product_table=(
                 os.getenv('SUPABASE_SALES_MONTHLY_PRODUCT_TABLE') or 'superus_sales_monthly_product'
+            ),
+            supabase_sales_intraday_table=(
+                os.getenv('SUPABASE_SALES_INTRADAY_TABLE') or 'superus_sales_intraday'
             ),
             supabase_timeout=_float_env('SUPABASE_TIMEOUT', 30.0),
             oracle_user=(os.getenv('ORACLE_USER') or os.getenv('DB_USER') or None),
