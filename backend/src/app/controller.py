@@ -724,10 +724,21 @@ def run_realtime_command(today: date | None = None) -> int:
     """
     settings = initialize()
     reference = today or datetime.now(UTC).astimezone().date()
+    intraday_note = 'SKIPPED'
     try:
         with oracle_run_query(settings) as run_query:
             repository = SalesSnapshotRepository(settings)
             result = sync_realtime(run_query, repository, today=reference)
+            # Captura intraday (append-only) para a futura curva de previsão de
+            # fechamento. Resiliente: se a tabela ainda não existe no Supabase,
+            # a falha é registrada mas NÃO derruba o real-time.
+            try:
+                from src.supabase.intraday_sync import IntradayRepository, capture_intraday
+
+                cap = capture_intraday(run_query, IntradayRepository(settings), today=reference)
+                intraday_note = f"OK ({cap['captured']} loja(s))"
+            except Exception as error:  # noqa: BLE001
+                intraday_note = f'falhou ({type(error).__name__}: {error})'
     except ConfigurationError as error:
         print(f'config: {error}')
         return 2
@@ -737,6 +748,7 @@ def run_realtime_command(today: date | None = None) -> int:
         f"  atual={result['current_value']} anterior={result['previous_value']} "
         f"lojas={result['store_count']} key={result['snapshot_key']}"
     )
+    print(f'  intraday: {intraday_note}')
     return 0
 
 
