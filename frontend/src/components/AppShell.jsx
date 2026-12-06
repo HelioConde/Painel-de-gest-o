@@ -299,10 +299,13 @@ export default function AppShell({ children }) {
   const visibleNavigation = NAV.filter((item) =>
     hasPermission(item.permission),
   );
+  // Fechamento Mensal entra logo depois de Venda Mensal (ou na posição 3 se ela não estiver visível).
+  const monthlyIndex = visibleNavigation.findIndex((item) => item.to === "/mensal");
+  const closeAt = monthlyIndex >= 0 ? monthlyIndex + 1 : 3;
   const navigation =
     isMonthlyCloseWindow() && hasPermission("fechamentoMensal")
       ? [
-          ...visibleNavigation.slice(0, 3),
+          ...visibleNavigation.slice(0, closeAt),
           {
             to: "/fechamento-mensal",
             label: "Fechamento Mensal",
@@ -311,7 +314,7 @@ export default function AppShell({ children }) {
             icon: Star,
             permission: "fechamentoMensal",
           },
-          ...visibleNavigation.slice(3),
+          ...visibleNavigation.slice(closeAt),
         ]
       : visibleNavigation;
 
