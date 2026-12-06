@@ -125,6 +125,15 @@ const NAV = [
     permission: "perdas",
   },
   {
+    to: "/perdas-alertas",
+    label: "Alertas de Perda",
+    isNew: true,
+    initial: "AL",
+    tone: "losses",
+    icon: AlertTriangle,
+    permission: "perdas",
+  },
+  {
     to: "/comparativo",
     label: "Comparativo de Lojas",
     isNew: true,

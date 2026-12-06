@@ -119,6 +119,7 @@ const ROUTE_PERMISSIONS = [
   { path: '/saude-dados', permission: 'saudeDados' },
   { path: '/planos-acao', permission: 'planosAcao' },
   { path: '/historico-produtos', permission: 'historicoProdutos' },
+  { path: '/perdas-alertas', permission: 'perdas' },
   { path: '/perdas', permission: 'perdas' },
   { path: '/fechamento-mensal', permission: 'fechamentoMensal' },
   { path: '/mensal', permission: 'vendaMensal' },
