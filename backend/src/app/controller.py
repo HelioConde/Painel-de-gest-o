@@ -767,6 +767,7 @@ def run(argv: list[str] | None = None) -> int:
     parser.add_argument('--fim', type=parse_date)
     parser.add_argument('--stop-before-generate', action='store_true')
     parser.add_argument('--ai-api', action='store_true', help='Inicia a API local segura da Análise com IA.')
+    parser.add_argument('--serve-loss-live', action='store_true', help='Inicia a API ao vivo das Perdas (datas livres, via Funnel).')
     parser.add_argument('--import-tabloide', metavar='ARQUIVO', help='Importa um HTM Vendas Promoção/TABLOIDE.')
     parser.add_argument('--collect-tabloide', action='store_true', help='Coleta Vendas Promoção da campanha ativa no SUPERUS e importa no Supabase.')
     parser.add_argument('--tabloide-campaign-id', metavar='UUID', help='Campanha de tabloide para a importação.')
@@ -776,6 +777,12 @@ def run(argv: list[str] | None = None) -> int:
         from src.ai.server import run_ai_server
 
         run_ai_server()
+        return 0
+
+    if args.serve_loss_live:
+        from src.live.loss_server import run_loss_live_server
+
+        run_loss_live_server()
         return 0
 
     if args.import_tabloide:

@@ -61,6 +61,12 @@ class Settings:
     gemini_api_key: str | None = None
     gemini_model: str = 'gemini-2.0-flash'
     gemini_timeout: float = 35.0
+    # Endpoint ao vivo das Perdas (exposto via Tailscale Funnel). Token obrigatório
+    # para servir; origens liberadas no CORS (vírgula-separado) além do localhost.
+    loss_live_token: str | None = None
+    loss_live_allowed_origins: str | None = None
+    loss_live_host: str = '127.0.0.1'
+    loss_live_port: int = 8788
 
     @classmethod
     def from_environment(cls) -> 'Settings':
@@ -103,6 +109,10 @@ class Settings:
             gemini_api_key=os.getenv('GEMINI_API_KEY') or None,
             gemini_model=os.getenv('GEMINI_MODEL') or 'gemini-2.0-flash',
             gemini_timeout=_float_env('GEMINI_TIMEOUT', 35.0),
+            loss_live_token=os.getenv('LOSS_LIVE_TOKEN') or None,
+            loss_live_allowed_origins=os.getenv('LOSS_LIVE_ALLOWED_ORIGINS') or None,
+            loss_live_host=os.getenv('LOSS_LIVE_HOST') or '127.0.0.1',
+            loss_live_port=_int_env('LOSS_LIVE_PORT', 8788),
         )
 
     def require_credentials(self) -> tuple[str, str]:
