@@ -3,9 +3,10 @@
 // mais tarde). As páginas continuam no código e acessíveis por URL — para trazer
 // de volta, basta remover a rota do HIDDEN_ROUTES. Configurações segue visível.
 const HIDDEN_ROUTES = new Set([
-  // "Inteligência" (escondida por enquanto)
-  '/comparativo', '/radar', '/consultor-vendas', '/diagnostico-vendas',
-  '/pareto-perdas', '/historico-produtos', '/analise-ia',
+  // "Inteligência" (escondida por enquanto) — /comparativo e /pareto-perdas
+  // voltaram ao menu no subgrupo ANÁLISE DE PERDAS (dados Oracle já no ar).
+  '/radar', '/consultor-vendas', '/diagnostico-vendas',
+  '/historico-produtos', '/analise-ia',
   // "Gestão" (escondida por enquanto) — /configuracoes NÃO entra: continua no menu
   '/planos-acao', '/saude-dados',
 ])
@@ -26,6 +27,11 @@ const REPORT_SUBSECTIONS = [
     key: 'produtos',
     title: 'PRODUTOS & PERDAS',
     routes: ['/curva-abc', '/perdas'],
+  },
+  {
+    key: 'perdas-analytics',
+    title: 'ANÁLISE DE PERDAS',
+    routes: ['/perdas-alertas', '/comparativo', '/pareto-perdas'],
   },
   {
     key: 'tabloide',

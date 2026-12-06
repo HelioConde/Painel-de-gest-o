@@ -11,6 +11,7 @@ const TicketMedioPage = lazy(() => import('./pages/TicketMedioPage'))
 const CurvaAbcPage = lazy(() => import('./pages/CurvaAbcPage'))
 const TabloidEfetividadePage = lazy(() => import('./pages/TabloidEfetividadePage'))
 const LossesPage = lazy(() => import('./pages/LossesPage'))
+const PerdasAlertasPage = lazy(() => import('./pages/PerdasAlertasPage'))
 const StoreIntelligencePage = lazy(() => import('./pages/StoreIntelligencePage'))
 const OpportunityRadarPage = lazy(() => import('./pages/OpportunityRadarPage'))
 const SalesDiagnosisPage = lazy(() => import('./pages/SalesDiagnosisPage'))
@@ -64,6 +65,7 @@ export default function App() {
           <Route path="/curva-abc" element={<ProtectedRoute permission="curvaAbc"><CurvaAbcPage /></ProtectedRoute>} />
           <Route path="/tabloide-efetividade" element={<ProtectedRoute permission="tabloideEfetividade"><TabloidEfetividadePage /></ProtectedRoute>} />
           <Route path="/perdas" element={<ProtectedRoute permission="perdas"><LossesPage /></ProtectedRoute>} />
+          <Route path="/perdas-alertas" element={<ProtectedRoute permission="perdas"><PerdasAlertasPage /></ProtectedRoute>} />
           <Route path="/radar" element={<ProtectedRoute permission="radarOportunidades"><OpportunityRadarPage /></ProtectedRoute>} />
           <Route path="/consultor-vendas" element={<ProtectedRoute permission="consultorVendas"><ConsultorVendasPage /></ProtectedRoute>} />
           <Route path="/diagnostico-vendas" element={<ProtectedRoute permission="diagnosticoVendas"><SalesDiagnosisPage /></ProtectedRoute>} />
