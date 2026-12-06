@@ -654,6 +654,14 @@ def run_live_sales_command(
     print(f"linhas loja/dia: {totals['daily_store']}")
     print(f"linhas loja/dia/setor: {totals['daily_sector']}")
     print(f"linhas loja/mes/produto: {totals['monthly_product']}")
+    # Dado mensal novo -> reagrega as matviews de inteligência (Venda por Setor,
+    # Curva ABC/Sem giro). Resiliente: uma falha de refresh não derruba o sync.
+    if totals['monthly_product'] > 0:
+        try:
+            repository.refresh_matviews()
+            print('matviews de inteligencia: refresh OK')
+        except Exception as error:  # noqa: BLE001
+            print(f'matviews de inteligencia: refresh falhou ({error})')
     return 0
 
 

@@ -145,6 +145,11 @@ class LiveSalesRepository:
     def upsert_monthly_product(self, rows: list[dict[str, Any]]) -> int:
         return self._upsert_batched(self.monthly_product_table, rows, MONTHLY_PRODUCT_CONFLICT)
 
+    def refresh_matviews(self) -> Any:
+        """Reagrega as matviews de inteligência (venda por setor, sem giro) após o
+        sync mensal trazer dado novo — mantém Curva ABC / Venda por Setor frescas."""
+        return self.client.rpc('refresh_insights_matviews')
+
     def _latest(self, table: str, column: str, store_code: str) -> date | None:
         rows = self.client.request('GET', table, query={
             'select': column, 'store_code': f'eq.{store_code}',

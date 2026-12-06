@@ -214,6 +214,10 @@ class SupabaseRestClient:
             raise SupabaseHttpError(f'Upsert retornou formato inesperado: {type(result).__name__}')
         return result
 
+    def rpc(self, fn: str, params: dict[str, Any] | None = None) -> Any:
+        """Chama uma função Postgres via PostgREST (POST /rest/v1/rpc/<fn>)."""
+        return self.request('POST', f'rpc/{fn}', body=params or {})
+
     def select(
         self,
         table: str,
