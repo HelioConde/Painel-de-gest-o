@@ -315,7 +315,49 @@ def sync_sales_from_superus(reference_date: date) -> None:
         raise DailySyncError(f'coleta/sincronização de vendas retornou código {exit_code}')
 
 
+def sync_losses_from_oracle(
+    period: SyncPeriod,
+    *,
+    settings: Settings | None = None,
+    run_query_factory: Callable[[Settings], object] | None = None,
+    repository_factory: Callable[[Settings], object] | None = None,
+    sync: Callable[..., dict] | None = None,
+) -> None:
+    """Fonte canônica das Perdas: lê o Oracle (NEXO_MIP + vendas) e grava no Supabase.
+
+    Não abre o SUPERUS. O período atual é o mês até ``period.end`` (ontem,
+    inclusivo) — exatamente o que ``check_losses_sync`` consulta. As dependências
+    são injetáveis para teste; os padrões são resolvidos tarde para não puxar
+    ``oracledb`` no import do módulo.
+    """
+    if settings is None:
+        settings = Settings.from_environment()
+    if run_query_factory is None:
+        from src.oracle.connection import oracle_run_query
+        run_query_factory = oracle_run_query
+    if repository_factory is None:
+        from src.supabase.loss_repository import LossSnapshotRepository
+        repository_factory = LossSnapshotRepository
+    if sync is None:
+        from src.supabase.loss_live_sync import sync_loss_live
+        sync = sync_loss_live
+
+    repository = repository_factory(settings)
+    with run_query_factory(settings) as run_query:
+        result = sync(run_query, repository, today=period.end)
+    if result.get('status') != 'PASS':
+        raise DailySyncError(
+            f'sync Oracle de perdas não concluiu (status={result.get("status")!r})'
+        )
+
+
 def sync_losses_from_superus(period: SyncPeriod) -> None:
+    """Fallback DESLIGADO: raspagem de tela do SUPERUS (relatório Produtos por MIP).
+
+    Mantido só como rede de segurança manual — não é mais a fonte padrão do daily
+    (ver ``sync_losses_from_oracle``). Era a origem do 0x2 das 5h ao travar a aba
+    Produtos. Não religar sem motivo.
+    """
     from src.app.controller import run_losses_auto
 
     exit_code = run_losses_auto(
@@ -347,7 +389,7 @@ class DailySynchronizer:
         losses_check: Callable[[Settings, SyncPeriod], SyncCheck] = check_losses_sync,
         sales_sync: Callable[[date], None] = sync_sales_from_superus,
         tabloid_sync: Callable[[date], None] = sync_tabloid_from_superus,
-        losses_sync: Callable[[SyncPeriod], None] = sync_losses_from_superus,
+        losses_sync: Callable[[SyncPeriod], None] = sync_losses_from_oracle,
         sleep: Callable[[float], None] = time.sleep,
         audit: SyncRunAudit | None = None,
     ) -> None:
