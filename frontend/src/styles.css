@@ -178,6 +178,41 @@ button {
   padding: 32px 34px 48px;
 }
 
+/* ============================================================
+   Moldura fixa (desktop): a página do navegador NÃO rola.
+   A sidebar e o cabeçalho da tela ficam sempre visíveis; quando há
+   conteúdo demais, só a área de conteúdo (.page) rola por dentro.
+   Gatilho em `screen` de propósito: a impressão/PDF não é `screen`,
+   então mantém o fluxo normal do documento (relatório sai inteiro).
+   ============================================================ */
+@media screen and (min-width: 821px) {
+  .main-area {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* A área de conteúdo é quem rola (a largura/centralização seguem
+     do bloco .page acima; a largura explícita vence o stretch do flex). */
+  .page {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+  }
+
+  /* O menu lateral rola dentro da própria sidebar (que é 100vh fixa),
+     mantendo o usuário e o rodapé sempre visíveis. */
+  .nav-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 .page-header {
   position: relative;
   display: flex;
@@ -186,6 +221,19 @@ button {
   gap: 24px;
   padding: 8px 0 25px;
   text-align: center;
+}
+
+/* Moldura fixa (desktop): o cabeçalho da tela fica fixo no topo enquanto o
+   conteúdo rola por baixo. Fica DEPOIS da regra base acima, de propósito,
+   para vencer o `position: relative`. Fundo = cor da página, para o conteúdo
+   não aparecer atrás ao rolar. `screen` para não afetar a impressão/PDF. */
+@media screen and (min-width: 821px) {
+  .page-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #f5f7fb;
+  }
 }
 
 .page-header-copy {
