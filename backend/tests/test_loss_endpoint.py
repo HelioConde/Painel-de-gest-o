@@ -56,8 +56,8 @@ def test_handle_live_loss_request_caminho_feliz_devolve_linhas_no_contrato():
     body = handle_live_loss_request(
         {'start': '2026-12-01', 'end': '2026-12-05', 'stores': ['307']},
         _fake_run_query,
-        expected_token='segredo',
-        provided_token='segredo',
+        verify_token=lambda t: {'id': 'u'} if t == 'jwt-bom' else None,
+        provided_token='jwt-bom',
         today=TODAY,
     )
     assert body['status'] == 'PASS'
@@ -80,7 +80,7 @@ def test_handle_live_loss_request_token_errado_401():
         handle_live_loss_request(
             {'start': '2026-12-01', 'end': '2026-12-05'},
             _fake_run_query,
-            expected_token='segredo',
+            verify_token=lambda t: {'id': 'u'} if t == 'jwt-bom' else None,
             provided_token='errado',
             today=TODAY,
         )
@@ -88,7 +88,7 @@ def test_handle_live_loss_request_token_errado_401():
     assert exc.value.code == 'UNAUTHORIZED'
 
 
-def test_handle_live_loss_request_sem_token_configurado_tambem_bloqueia():
+def test_handle_live_loss_request_sem_auth_configurada_bloqueia():
     from src.live.loss_endpoint import LiveLossError, handle_live_loss_request
 
     # Fail-closed: sem token esperado configurado, o endpoint não serve.
@@ -96,12 +96,12 @@ def test_handle_live_loss_request_sem_token_configurado_tambem_bloqueia():
         handle_live_loss_request(
             {'start': '2026-12-01', 'end': '2026-12-05'},
             _fake_run_query,
-            expected_token=None,
+            verify_token=None,
             provided_token=None,
             today=TODAY,
         )
     assert exc.value.status == 503
-    assert exc.value.code == 'TOKEN_NOT_CONFIGURED'
+    assert exc.value.code == 'AUTH_NOT_CONFIGURED'
 
 
 def test_handle_live_loss_request_datas_invertidas_400():
@@ -110,7 +110,7 @@ def test_handle_live_loss_request_datas_invertidas_400():
     with pytest.raises(LiveLossError) as exc:
         handle_live_loss_request(
             {'start': '2026-12-05', 'end': '2026-12-01'},
-            _fake_run_query, expected_token='s', provided_token='s', today=TODAY,
+            _fake_run_query, verify_token=lambda t: {'id': 'u'}, provided_token='jwt', today=TODAY,
         )
     assert exc.value.status == 400
     assert exc.value.code == 'INVALID_RANGE'
@@ -122,7 +122,7 @@ def test_handle_live_loss_request_intervalo_longo_demais_400():
     with pytest.raises(LiveLossError) as exc:
         handle_live_loss_request(
             {'start': '2024-01-01', 'end': '2026-12-05'},
-            _fake_run_query, expected_token='s', provided_token='s', today=TODAY,
+            _fake_run_query, verify_token=lambda t: {'id': 'u'}, provided_token='jwt', today=TODAY,
         )
     assert exc.value.status == 400
     assert exc.value.code == 'RANGE_TOO_LONG'
@@ -134,7 +134,7 @@ def test_handle_live_loss_request_fim_no_futuro_400():
     with pytest.raises(LiveLossError) as exc:
         handle_live_loss_request(
             {'start': '2026-12-01', 'end': '2026-12-31'},
-            _fake_run_query, expected_token='s', provided_token='s', today=TODAY,
+            _fake_run_query, verify_token=lambda t: {'id': 'u'}, provided_token='jwt', today=TODAY,
         )
     assert exc.value.status == 400
     assert exc.value.code == 'FUTURE_END'
@@ -146,7 +146,7 @@ def test_handle_live_loss_request_loja_invalida_400():
     with pytest.raises(LiveLossError) as exc:
         handle_live_loss_request(
             {'start': '2026-12-01', 'end': '2026-12-05', 'stores': ['999']},
-            _fake_run_query, expected_token='s', provided_token='s', today=TODAY,
+            _fake_run_query, verify_token=lambda t: {'id': 'u'}, provided_token='jwt', today=TODAY,
         )
     assert exc.value.status == 400
     assert exc.value.code == 'INVALID_STORE'
@@ -163,6 +163,59 @@ def test_route_matches_tolera_prefixo_do_funnel():
     # Não casa o que não é a rota.
     assert not route_matches('/api/perdas/live', 'health')
     assert not route_matches('/outra', 'live')
+
+
+class _FakeResponse:
+    def __init__(self, status: int, body: bytes = b'{}') -> None:
+        self.status = status
+        self._body = body
+
+    def read(self) -> bytes:
+        return self._body
+
+    def __enter__(self) -> '_FakeResponse':
+        return self
+
+    def __exit__(self, *exc: Any) -> None:
+        return None
+
+
+def test_make_supabase_token_verifier_sem_config_devolve_none():
+    from src.live.loss_server import make_supabase_token_verifier
+
+    assert make_supabase_token_verifier(None, 'anon') is None
+    assert make_supabase_token_verifier('https://x.supabase.co', None) is None
+
+
+def test_make_supabase_token_verifier_200_autoriza_e_cacheia():
+    from src.live.loss_server import make_supabase_token_verifier
+
+    calls = {'n': 0}
+
+    def fake_urlopen(request, timeout=None):
+        calls['n'] += 1
+        assert request.headers['Apikey'] == 'anon-key'
+        assert request.headers['Authorization'] == 'Bearer jwt-bom'
+        return _FakeResponse(200, b'{"id": "user-1"}')
+
+    verify = make_supabase_token_verifier('https://x.supabase.co', 'anon-key', urlopen=fake_urlopen)
+    assert verify('jwt-bom') == {'id': 'user-1'}
+    # Segunda chamada vem do cache (não bate no Supabase de novo).
+    assert verify('jwt-bom')
+    assert calls['n'] == 1
+
+
+def test_make_supabase_token_verifier_401_recusa():
+    import urllib.error
+
+    from src.live.loss_server import make_supabase_token_verifier
+
+    def fake_urlopen(request, timeout=None):
+        raise urllib.error.HTTPError(request.full_url, 401, 'Unauthorized', {}, None)
+
+    verify = make_supabase_token_verifier('https://x.supabase.co', 'anon-key', urlopen=fake_urlopen)
+    assert verify('jwt-ruim') is None
+    assert verify('') is None
 
 
 def test_resolve_allowed_origin_libera_localhost_e_origem_configurada():

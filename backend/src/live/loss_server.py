@@ -7,6 +7,9 @@ JSON. Pensado para ficar atrás do Tailscale Funnel, protegido por token.
 from __future__ import annotations
 
 import json
+import time
+import urllib.error
+import urllib.request
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable
@@ -16,6 +19,67 @@ from src.live.loss_endpoint import LiveLossError, handle_live_loss_request
 from src.oracle.connection import oracle_run_query
 
 _LOCAL_PREFIXES = ('http://127.0.0.1:', 'http://localhost:')
+
+# Janela de cache do JWT validado: evita bater no Supabase a cada clique, mas
+# curta o bastante para que logout/expiração sejam sentidos rápido.
+_TOKEN_CACHE_TTL = 60.0
+
+
+def make_supabase_token_verifier(
+    supabase_url: str | None,
+    anon_key: str | None,
+    *,
+    timeout: float = 8.0,
+    urlopen: Callable[..., Any] = urllib.request.urlopen,
+) -> Callable[[str], Any] | None:
+    """Verificador de JWT reusando o login do painel.
+
+    Devolve ``None`` quando o Supabase não está configurado (daí o handler
+    responde AUTH_NOT_CONFIGURED/503). Caso contrário devolve ``verify(token)``
+    que confirma a sessão em ``GET {url}/auth/v1/user`` (apikey = anon key,
+    Authorization = Bearer do usuário): devolve o usuário em 200, ``None`` se
+    inválido/expirado. Nada secreto trafega para o site — só o próprio login.
+    """
+    base = (supabase_url or '').rstrip('/')
+    anon = (anon_key or '').strip().strip('"').strip("'")
+    if not base or not anon:
+        return None
+
+    cache: dict[str, float] = {}
+
+    def verify(token: str) -> Any:
+        token = (token or '').strip()
+        if not token:
+            return None
+        now = time.monotonic()
+        hit = cache.get(token)
+        if hit and hit > now:
+            return True
+        request = urllib.request.Request(
+            f'{base}/auth/v1/user',
+            headers={'apikey': anon, 'Authorization': f'Bearer {token}'},
+            method='GET',
+        )
+        try:
+            with urlopen(request, timeout=timeout) as response:
+                ok = getattr(response, 'status', 200) == 200
+                body = response.read() if ok else b''
+        except urllib.error.HTTPError:
+            return None
+        except Exception:
+            # Falha de rede com o Supabase: não autoriza (fail-closed).
+            return None
+        if not ok:
+            return None
+        # Expira a entrada um pouco antes do TTL cheio para não guardar sessão
+        # morta por tempo demais.
+        cache[token] = now + _TOKEN_CACHE_TTL
+        try:
+            return json.loads(body) or True
+        except (json.JSONDecodeError, ValueError):
+            return True
+
+    return verify
 
 
 def resolve_allowed_origin(request_origin: str, configured: str | None) -> str:
@@ -67,7 +131,7 @@ def run_loss_live_server(
 ) -> None:
     settings = settings or Settings.from_environment()
     origins = settings.loss_live_allowed_origins
-    token = settings.loss_live_token
+    verify_token = make_supabase_token_verifier(settings.supabase_url, settings.supabase_anon_key)
 
     class Handler(BaseHTTPRequestHandler):
         def do_OPTIONS(self) -> None:  # noqa: N802
@@ -75,7 +139,7 @@ def run_loss_live_server(
 
         def do_GET(self) -> None:  # noqa: N802
             if route_matches(self.path, 'health'):
-                _response(self, 200, {'configured': bool(token)}, origins)
+                _response(self, 200, {'configured': verify_token is not None}, origins)
             else:
                 _response(self, 404, {'error': 'NOT_FOUND'}, origins)
 
@@ -90,7 +154,7 @@ def run_loss_live_server(
                 with run_query_factory(settings) as run_query:
                     body = handle_live_loss_request(
                         payload, run_query,
-                        expected_token=token,
+                        verify_token=verify_token,
                         provided_token=_bearer(self),
                         today=today,
                     )

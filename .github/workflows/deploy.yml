@@ -45,6 +45,7 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_COLETOR_BASE: ${{ secrets.VITE_COLETOR_BASE }}
+          VITE_PERDAS_LIVE_BASE: ${{ secrets.VITE_PERDAS_LIVE_BASE }}
           VITE_APP_VERSION: ${{ github.sha }}
 
       - name: Enviar artefato do Pages

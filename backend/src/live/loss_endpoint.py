@@ -63,11 +63,14 @@ def _validate_stores(stores: Any) -> list[str] | None:
     return codes or None
 
 
+VerifyToken = Callable[[str], Any]
+
+
 def handle_live_loss_request(
     payload: dict[str, Any],
     run_query: RunQuery,
     *,
-    expected_token: str | None,
+    verify_token: VerifyToken | None,
     provided_token: str | None,
     today: date,
     run_id: str | None = None,
@@ -75,17 +78,21 @@ def handle_live_loss_request(
 ) -> dict[str, Any]:
     """Valida, autoriza e calcula as Perdas ao vivo para um intervalo livre.
 
+    A autorização reusa o login do painel: ``verify_token`` recebe o JWT da
+    sessão e devolve o usuário (verdadeiro) ou algo falso/``None`` se inválido.
     Levanta :class:`LiveLossError` (com ``status``) em qualquer problema de
     autorização ou validação; caso contrário devolve o corpo de resposta.
     """
-    # Fail-closed: sem token configurado no servidor, o endpoint não serve nada.
-    if not expected_token:
+    # Fail-closed: sem verificador configurado no servidor, o endpoint não serve.
+    if verify_token is None:
         raise LiveLossError(
-            'TOKEN_NOT_CONFIGURED', 503,
-            'O endpoint ao vivo não está configurado (token ausente no servidor).',
+            'AUTH_NOT_CONFIGURED', 503,
+            'O endpoint ao vivo não está configurado (autenticação ausente no servidor).',
         )
-    if provided_token != expected_token:
-        raise LiveLossError('UNAUTHORIZED', 401, 'Token ausente ou inválido.')
+    if not provided_token:
+        raise LiveLossError('UNAUTHORIZED', 401, 'Sessão ausente: faça login no painel.')
+    if not verify_token(provided_token):
+        raise LiveLossError('UNAUTHORIZED', 401, 'Sessão inválida ou expirada: entre de novo.')
 
     start = _parse_date(payload.get('start'), 'start')
     end = _parse_date(payload.get('end'), 'end')
