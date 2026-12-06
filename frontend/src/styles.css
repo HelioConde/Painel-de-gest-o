@@ -201,6 +201,14 @@ button {
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior: contain;
+    /* Com altura fixa, .page em grid/flex (ex.: .manager-page) espremia os blocos
+       com overflow:hidden em vez de rolar; cada linha/filho fica na altura natural. */
+    grid-auto-rows: max-content;
+    align-content: start;
+  }
+
+  .page > * {
+    flex-shrink: 0;
   }
 
   /* O menu lateral rola dentro da própria sidebar (que é 100vh fixa),
