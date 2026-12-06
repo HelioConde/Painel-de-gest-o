@@ -18,7 +18,9 @@ from src.supabase.live_sales_sync import (
     sync_live_sales,
     sync_live_sales_auto,
 )
+from src.supabase.loss_live_sync import sync_loss_live
 from src.supabase.loss_payload import write_loss_payload_preview
+from src.supabase.loss_repository import LossSnapshotRepository
 from src.supabase.loss_sync import sync_loss_run
 from src.supabase.realtime_sync import sync_realtime
 from src.supabase.reports_live_sync import sync_reports_live
@@ -680,6 +682,34 @@ def run_reports_live_command(today: date | None = None) -> int:
     return 0
 
 
+def run_loss_live_command(today: date | None = None, stores: str | None = None) -> int:
+    """Sincroniza as Perdas (mês até ontem) a partir do Oracle — NEXO_MIP + vendas —
+    e grava na mesma tabela que a tela de Perdas já consome, sem abrir o SUPERUS.
+    """
+    settings = initialize()
+    reference = today or datetime.now(UTC).astimezone().date()
+    selected = [code.strip() for code in stores.split(',')] if stores else None
+    try:
+        with oracle_run_query(settings) as run_query:
+            repository = LossSnapshotRepository(settings)
+            result = sync_loss_live(run_query, repository, today=reference, stores=selected)
+    except ConfigurationError as error:
+        print(f'config: {error}')
+        return 2
+
+    print(f"loss-live: {result['status']} ({result['store_count']} loja(s))")
+    print(f"  período atual: {result['current_period']['start']} -> {result['current_period']['end']}")
+    print(f"  comparativo:   {result['previous_period']['start']} -> {result['previous_period']['end']}")
+    print(f"  read-back: {len(result['read_back'])}/{result['store_count']} PASS")
+    for row in result['rows']:
+        print(
+            f"  {row['store_code']}: perda R$ {row['current_total_value']} "
+            f"({row['current_record_count']} prod) / venda R$ {row['current_sales_value']} "
+            f"= {row['current_loss_sales_percent']}%"
+        )
+    return 0 if result['status'] == 'PASS' else 2
+
+
 def run_realtime_command(today: date | None = None) -> int:
     """Gera o snapshot de Venda em Tempo Real (dia corrente) a partir do Oracle
     e grava no Supabase. Pensado para rodar a cada ~60s no horário de loja.
@@ -724,6 +754,7 @@ def run(argv: list[str] | None = None) -> int:
     parser.add_argument('--sync-live-sales', action='store_true', help='Consultor de vendas ao vivo: lê o Oracle e sincroniza agregados para o Supabase.')
     parser.add_argument('--sync-reports-live', action='store_true', help='Gera os snapshots de Diária/Mensal/Fechamento/Eventos a partir do Oracle (sem raspar tela).')
     parser.add_argument('--sync-realtime', action='store_true', help='Gera o snapshot de Venda em Tempo Real (dia corrente) a partir do Oracle.')
+    parser.add_argument('--sync-loss-live', action='store_true', help='Sincroniza as Perdas (mês até ontem) a partir do Oracle (NEXO_MIP + vendas), sem raspar tela.')
     parser.add_argument('--collect-loss-sales', metavar='RUN_ID', help='Coleta vendas current/previous para enriquecer um run de Perdas existente.')
     parser.add_argument('--build-loss-payload', metavar='RUN_ID')
     parser.add_argument('--sync-loss-run', metavar='RUN_ID')
@@ -794,6 +825,8 @@ def run(argv: list[str] | None = None) -> int:
         return run_reports_live_command(args.today)
     if args.sync_realtime:
         return run_realtime_command(args.today)
+    if args.sync_loss_live:
+        return run_loss_live_command(args.today, args.lojas)
     if args.check_sales_supabase:
         return check_sales_supabase_command()
     if args.collect_loss_sales:
