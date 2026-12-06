@@ -13,7 +13,15 @@ import PrintReportHeader from "../components/PrintReportHeader";
 import { EmptyState, ErrorState, LoadingState } from "../components/States";
 import useAsyncData from "../hooks/useAsyncData";
 import { getAvailableLossPeriods, getLatestLossRun } from "../services/losses";
+import { fetchLiveLossRun, lossLiveConfigured } from "../services/lossLive";
 import { periodLabel } from "../utils/formatters";
+
+const todayIso = () => new Date().toISOString().slice(0, 10);
+const monthStartIso = () => {
+  const d = new Date();
+  d.setDate(1);
+  return d.toISOString().slice(0, 10);
+};
 import { LOSS_STORE_ORDER, LOSS_STORE_SEQUENCE } from "../utils/losses";
 import { groupLossProductsByStore } from "../utils/lossProducts";
 import { buildSectorSummary } from "../utils/lossDashboard";
@@ -38,9 +46,35 @@ export default function LossesPage() {
     () => getLatestLossRun(selectedPeriod === "latest" ? null : selectedPeriod),
     [selectedPeriod],
   );
+  // Perdas ao vivo (datas livres): quando ativo, sobrepõe o snapshot sincronizado.
+  const [liveRun, setLiveRun] = useState(null);
+  const [liveBusy, setLiveBusy] = useState(false);
+  const [liveError, setLiveError] = useState(null);
+  const [liveStart, setLiveStart] = useState(monthStartIso);
+  const [liveEnd, setLiveEnd] = useState(todayIso);
+
+  async function runLive() {
+    setLiveBusy(true);
+    setLiveError(null);
+    try {
+      const result = await fetchLiveLossRun({ start: liveStart, end: liveEnd });
+      setLiveRun(result);
+      setSelectedSector(null);
+    } catch (error) {
+      setLiveError(error);
+    } finally {
+      setLiveBusy(false);
+    }
+  }
+  function clearLive() {
+    setLiveRun(null);
+    setLiveError(null);
+  }
+
   // Não exibir uma competência anterior enquanto a nova seleção carrega.
-  const data = loadedData?.requested_period === selectedPeriod ? loadedData : null;
-  const pendingSelection = Boolean(loadedData && !data && !error);
+  const syncedData = loadedData?.requested_period === selectedPeriod ? loadedData : null;
+  const data = liveRun || syncedData;
+  const pendingSelection = Boolean(!liveRun && loadedData && !syncedData && !error);
   const [selectedStore, setSelectedStore] = useState("307");
   const [view, setView] = useState("perdas");
   const [selectedSector, setSelectedSector] = useState(null);
@@ -138,6 +172,45 @@ export default function LossesPage() {
         </small>
         {periodsError ? (
           <button type="button" onClick={refreshPeriods}>Atualizar períodos</button>
+        ) : null}
+        {lossLiveConfigured ? (
+          <div className="loss-live-range">
+            <span className="loss-live-range__label">Ao vivo (datas livres)</span>
+            <input
+              type="date"
+              aria-label="Data inicial"
+              value={liveStart}
+              max={liveEnd}
+              onChange={(event) => setLiveStart(event.target.value)}
+            />
+            <span aria-hidden="true">a</span>
+            <input
+              type="date"
+              aria-label="Data final"
+              value={liveEnd}
+              min={liveStart}
+              max={todayIso()}
+              onChange={(event) => setLiveEnd(event.target.value)}
+            />
+            <button type="button" onClick={runLive} disabled={liveBusy || !liveStart || !liveEnd}>
+              {liveBusy ? "Calculando…" : "Calcular ao vivo"}
+            </button>
+            {liveRun ? (
+              <button type="button" className="loss-live-range__back" onClick={clearLive}>
+                Voltar ao sincronizado
+              </button>
+            ) : null}
+            {liveError ? (
+              <small role="alert" className="loss-live-range__error">
+                {String(liveError.message || liveError)}
+              </small>
+            ) : liveRun ? (
+              <small role="status" className="loss-live-range__status">
+                Ao vivo: {periodLabel(liveRun.current_start, liveRun.current_end)}
+                {liveRun.complete ? " · 6 lojas" : ` · ${6 - liveRun.missing_stores.length}/6 lojas`}
+              </small>
+            ) : null}
+          </div>
         ) : null}
       </section>
       {(loading || pendingSelection) && !data && <LoadingState />}

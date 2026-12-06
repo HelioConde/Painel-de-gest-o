@@ -163,26 +163,22 @@ def _build_row(
     }
 
 
-def sync_loss_live(
+def compute_live_loss_rows(
     run_query: RunQuery,
-    repository: LossRepository,
+    current_period: ReportPeriod,
+    previous_period: ReportPeriod,
     *,
-    today: date,
     stores: list[str] | None = None,
-    run_id: str | None = None,
-    logger: logging.Logger | None = None,
-) -> dict[str, Any]:
-    """Coleta Perdas+Vendas do Oracle no mês corrente, grava e relê por loja.
+    run_id: str,
+    now: str,
+) -> list[dict[str, Any]]:
+    """Monta as linhas Supabase de Perdas para dois períodos quaisquer (atual vs anterior).
 
-    ``today`` é o fim (inclusivo) do período atual. ``stores`` restringe as lojas
-    (padrão: as seis). Não escreve nada diretamente — delega ao ``repository``.
+    Núcleo compartilhado entre o sync mensal (:func:`sync_loss_live`) e o endpoint
+    ao vivo de datas livres. Não grava nada — só calcula e devolve as linhas.
+    ``fim`` da coleta de perdas é exclusivo (period.end + 1 dia).
     """
-    log = logger or logging.getLogger('loss-live-sync')
-    run_id = run_id or f'loss-live-{today.isoformat()}'
     store_codes = _store_order(stores)
-
-    current_period = ReportPeriod(month_start(today), today)
-    previous_period = same_month_previous_year(current_period)
 
     # Faturamento do Oracle: uma varredura por período (traz todas as lojas).
     current_sales = collect_period_parsed(run_query, current_period)
@@ -190,7 +186,6 @@ def sync_loss_live(
     current_sales_source = current_sales['source']
     previous_sales_source = previous_sales['source']
 
-    now = datetime.now(UTC).isoformat()
     rows: list[dict[str, Any]] = []
     for store_code in store_codes:
         current = collect_losses_parsed(
@@ -212,6 +207,33 @@ def sync_loss_live(
                 now=now,
             )
         )
+    return rows
+
+
+def sync_loss_live(
+    run_query: RunQuery,
+    repository: LossRepository,
+    *,
+    today: date,
+    stores: list[str] | None = None,
+    run_id: str | None = None,
+    logger: logging.Logger | None = None,
+) -> dict[str, Any]:
+    """Coleta Perdas+Vendas do Oracle no mês corrente, grava e relê por loja.
+
+    ``today`` é o fim (inclusivo) do período atual. ``stores`` restringe as lojas
+    (padrão: as seis). Não escreve nada diretamente — delega ao ``repository``.
+    """
+    log = logger or logging.getLogger('loss-live-sync')
+    run_id = run_id or f'loss-live-{today.isoformat()}'
+
+    current_period = ReportPeriod(month_start(today), today)
+    previous_period = same_month_previous_year(current_period)
+
+    now = datetime.now(UTC).isoformat()
+    rows = compute_live_loss_rows(
+        run_query, current_period, previous_period, stores=stores, run_id=run_id, now=now
+    )
 
     saved = repository.upsert_rows(rows)
     read_back = [repository.read_back(row) for row in rows]
