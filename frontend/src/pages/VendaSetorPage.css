@@ -28,7 +28,7 @@
   display: block;
   margin-top: 2px;
   font-size: 0.8rem;
-  color: var(--text-muted, #6b7280);
+  color: var(--text-muted, var(--ink-500));
 }
 
 .vs-controls {
@@ -41,7 +41,7 @@
 .vs-month {
   font: inherit;
   padding: 6px 10px;
-  border: 1px solid var(--border, #e5e7eb);
+  border: 1px solid var(--border, var(--line-200));
   border-radius: 8px;
   background: var(--surface, #fff);
   color: inherit;
@@ -61,7 +61,7 @@
 
 .vs-network-prev {
   font-size: 0.78rem;
-  color: var(--text-muted, #6b7280);
+  color: var(--text-muted, var(--ink-500));
 }
 
 .vs-network-var {
@@ -77,7 +77,7 @@
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--text-muted, #6b7280);
+  color: var(--text-muted, var(--ink-500));
 }
 
 .vs-colhead span {
@@ -99,7 +99,7 @@
 }
 
 .vs-item {
-  border: 1px solid var(--border, #e5e7eb);
+  border: 1px solid var(--border, var(--line-200));
   border-radius: 10px;
   overflow: hidden;
   background: var(--surface, #fff);
@@ -126,7 +126,7 @@
 
 .vs-chevron {
   transition: transform 0.15s ease;
-  color: var(--text-muted, #6b7280);
+  color: var(--text-muted, var(--ink-500));
 }
 
 .vs-chevron.open {
@@ -148,7 +148,7 @@
 .vs-prev,
 .vs-part {
   font-size: 0.82rem;
-  color: var(--text-muted, #6b7280);
+  color: var(--text-muted, var(--ink-500));
   text-align: right;
   white-space: nowrap;
 }
@@ -161,18 +161,18 @@
 }
 
 .vs-up {
-  color: var(--positive, #0f9f6e);
+  color: var(--positive, var(--brand-green-text));
 }
 
 .vs-down {
-  color: var(--negative, #dc3545);
+  color: var(--negative, var(--brand-red));
 }
 
 .vs-lojas {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.85rem;
-  border-top: 1px solid var(--border, #e5e7eb);
+  border-top: 1px solid var(--border, var(--line-200));
 }
 
 .vs-lojas th,
@@ -190,12 +190,12 @@
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--text-muted, #6b7280);
+  color: var(--text-muted, var(--ink-500));
   background: var(--surface-hover, #f9fafb);
 }
 
 .vs-lojas tbody tr + tr td {
-  border-top: 1px solid var(--border, #f1f5f9);
+  border-top: 1px solid var(--border, var(--surface-100));
 }
 
 @media (max-width: 640px) {
@@ -239,19 +239,19 @@
     font-variant-numeric: tabular-nums;
   }
   .vs-var.vs-up {
-    background: color-mix(in srgb, var(--positive, #0f9f6e) 14%, transparent);
+    background: color-mix(in srgb, var(--positive, var(--brand-green-text)) 14%, transparent);
   }
   .vs-var.vs-down {
-    background: color-mix(in srgb, var(--negative, #dc3545) 12%, transparent);
+    background: color-mix(in srgb, var(--negative, var(--brand-red)) 12%, transparent);
   }
 }
 
 /* Banner de anomalias (alerta proativo) */
 .vs-anomalias {
   margin: 0 0 1rem;
-  border: 1px solid color-mix(in srgb, var(--negative, #dc3545) 30%, transparent);
+  border: 1px solid color-mix(in srgb, var(--negative, var(--brand-red)) 30%, transparent);
   border-radius: 12px;
-  background: color-mix(in srgb, var(--negative, #dc3545) 6%, var(--surface, #fff));
+  background: color-mix(in srgb, var(--negative, var(--brand-red)) 6%, var(--surface, #fff));
   padding: 0.75rem 0.9rem;
 }
 .vs-anomalias-head {
@@ -262,7 +262,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.02em;
-  color: var(--negative, #dc3545);
+  color: var(--negative, var(--brand-red));
   margin-bottom: 0.5rem;
 }
 .vs-anomalias ul {
@@ -283,12 +283,101 @@
   background: var(--surface, #fff);
   font-size: 0.9rem;
 }
-.vs-anom-dir { font-size: 0.85rem; color: var(--negative, #dc3545); }
-.vs-anom--alta { border-left: 3px solid var(--negative, #dc3545); }
+.vs-anom-dir { font-size: 0.85rem; color: var(--negative, var(--brand-red)); }
+.vs-anom--alta { border-left: 3px solid var(--negative, var(--brand-red)); }
 .vs-anom--media { border-left: 3px solid var(--warning, #f59e0b); }
-.vs-anom--baixa { border-left: 3px solid var(--border, #e5e7eb); }
+.vs-anom--baixa { border-left: 3px solid var(--border, var(--line-200)); }
 .vs-anom-name { font-weight: 600; }
 .vs-anom-var { font-variant-numeric: tabular-nums; font-weight: 600; }
-.vs-anom-var.vs-up { color: var(--positive, #16a34a); }
-.vs-anom-var.vs-down { color: var(--negative, #dc3545); }
-.vs-anom-impacto { font-variant-numeric: tabular-nums; color: var(--text-muted, #6b7280); }
+.vs-anom-var.vs-up { color: var(--positive, var(--brand-green)); }
+.vs-anom-var.vs-down { color: var(--negative, var(--brand-red)); }
+.vs-anom-impacto { font-variant-numeric: tabular-nums; color: var(--text-muted, var(--ink-500)); }
+
+/* ===== Redesign: um painel único, linhas com divisória, participação em barra ===== */
+@media screen {
+  .app-shell .vs-page .vs-panel {
+    border: 1px solid var(--glass-border, rgba(20, 32, 26, 0.08));
+    border-radius: var(--radius-xl, 16px);
+    background: var(--glass-bg-strong, rgba(255, 255, 255, 0.86));
+    box-shadow: var(--glass-shadow, 0 1px 2px rgba(20, 32, 26, 0.05));
+    overflow: hidden;
+  }
+  .app-shell .vs-page .vs-colhead,
+  .app-shell .vs-page .vs-row { grid-template-columns: 20px minmax(0, 1fr) 140px 130px 96px 150px; gap: 14px; }
+  .app-shell .vs-page .vs-colhead {
+    padding: 12px 18px; font-size: 11px; font-weight: 700; color: var(--ink-500);
+    background: rgba(20, 32, 26, 0.025); border-bottom: 1px solid rgba(20, 32, 26, 0.07);
+  }
+  .app-shell .vs-page .vs-list { gap: 0; }
+  .app-shell .vs-page .vs-item { border: 0; border-radius: 0; background: transparent; }
+  .app-shell .vs-page .vs-item + .vs-item { border-top: 1px solid rgba(20, 32, 26, 0.06); }
+  .app-shell .vs-page .vs-row { padding: 11px 18px; }
+  .app-shell .vs-page .vs-row:hover { background: rgba(0, 151, 66, 0.04); }
+  .app-shell .vs-page .vs-name { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; color: var(--ink-900); }
+  .app-shell .vs-page .vs-cur { font-size: 14px; font-weight: 700; color: var(--ink-900); }
+  .app-shell .vs-page .vs-prev { font-size: 13px; color: var(--ink-500); }
+  .app-shell .vs-page .vs-var {
+    justify-self: end; padding: 3px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+  }
+  .app-shell .vs-page .vs-var.vs-up { background: color-mix(in srgb, var(--brand-green-text, #007a35) 12%, transparent); }
+  .app-shell .vs-page .vs-var.vs-down { background: color-mix(in srgb, var(--brand-red, #d82a23) 11%, transparent); }
+  .app-shell .vs-page .vs-part { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-size: 12.5px; color: var(--ink-700); }
+  .vs-part-track { display: block; width: 72px; height: 6px; border-radius: 999px; background: rgba(20, 32, 26, 0.08); overflow: hidden; }
+  .vs-part-track > i { display: block; height: 100%; border-radius: inherit; background: var(--brand-green, #009742); }
+  .app-shell .vs-page .vs-lojas { background: rgba(20, 32, 26, 0.02); }
+
+  /* Anomalias: aviso neutro; a direção (alta/queda) fica no ícone e na cor do número. */
+  .app-shell .vs-page .vs-anomalias {
+    border: 1px solid var(--glass-border, rgba(20, 32, 26, 0.08)); border-radius: var(--radius-xl, 16px);
+    background: var(--glass-bg-strong, rgba(255, 255, 255, 0.86)); box-shadow: var(--glass-shadow, none);
+  }
+  .app-shell .vs-page .vs-anomalias-head { color: #8a5a00; }
+  .app-shell .vs-page .vs-anom { background: rgba(255, 255, 255, 0.8); }
+  .app-shell .vs-page .vs-anom-dir { display: inline-flex; }
+  .app-shell .vs-page .vs-anom-dir.vs-up { color: var(--brand-green-text, #007a35); }
+  .app-shell .vs-page .vs-anom-dir.vs-down { color: var(--brand-red, #d82a23); }
+}
+@media screen and (max-width: 640px) {
+  .app-shell .vs-page .vs-row {
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+    gap: 4px 10px; padding: 11px 14px;
+  }
+  .app-shell .vs-page .vs-part { justify-content: flex-start; }
+  .app-shell .vs-page .vs-part::before { content: none; }
+}
+@media screen {
+  .app-shell .vs-page .vs-anom { border-left: 3px solid rgba(20, 32, 26, 0.15); }
+  .app-shell .vs-page .vs-anom:has(.vs-anom-dir.vs-up) { border-left-color: var(--brand-green, #009742); }
+  .app-shell .vs-page .vs-anom:has(.vs-anom-dir.vs-down) { border-left-color: var(--brand-red, #d82a23); }
+}
+/* Tablet: colunas de valor mais estreitas para o nome do setor não cortar ("MERCEARI", "HORTIFRU") */
+@media screen and (min-width: 641px) and (max-width: 1100px) {
+  .app-shell .vs-page .vs-colhead,
+  .app-shell .vs-page .vs-row { grid-template-columns: 18px minmax(0, 1fr) 118px 108px 76px 96px; gap: 10px; }
+  .app-shell .vs-page .vs-colhead { padding: 12px 14px; }
+}
+/* Setor aberto: destaque + lojas num bloco recuado (mesmo padrão de Diária/Mensal) */
+@media screen {
+  .app-shell .vs-page .vs-item:has(> .vs-lojas) { background: rgba(0, 151, 66, .045) !important; box-shadow: inset 3px 0 0 var(--brand-green, #009742); }
+  .app-shell .vs-page .vs-item:has(> .vs-lojas) .vs-name { color: var(--brand-green-text, #007a35); }
+  .app-shell .vs-page .vs-lojas {
+    width: calc(100% - 32px); margin: 0 0 12px 22px; border-collapse: collapse;
+    border-left: 2px solid rgba(0, 151, 66, .25); background: rgba(255, 255, 255, .8);
+  }
+  .app-shell .vs-page .vs-lojas th { font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: #66716a; }
+  .app-shell .vs-page .vs-lojas :is(th, td) { padding: 7px 12px; white-space: nowrap; }
+}
+/* Celular: sem coluna "Ano passado" — a tabela passava da tela e cortava a variação */
+@media screen and (max-width: 640px) {
+  .app-shell .vs-page .vs-lojas { width: calc(100% - 22px); margin-left: 12px; font-size: 13px; }
+  .app-shell .vs-page .vs-lojas :is(th, td):nth-child(3) { display: none; }
+  .app-shell .vs-page .vs-lojas :is(th, td) { padding: 7px 8px; }
+  .app-shell .vs-page .vs-lojas :is(th, td):not(:first-child) { text-align: right; }
+}
+
+/* Papel: linhas mais baixas para os 17 setores caberem numa folha. */
+@media print {
+  .vs-page .vs-row { padding: 5px 10px !important; }
+  .vs-page .vs-item { border-radius: 6px; break-inside: avoid; }
+  .vs-page .vs-list { gap: 3px !important; }
+}

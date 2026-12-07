@@ -130,8 +130,8 @@ export default function LossSectorSummary({ row, showPrintHeader = true }) {
           <thead>
             <tr className="loss-summary-years">
               <th rowSpan="2">Setor</th>
-              <th colSpan="4">{currentYear}</th>
-              <th colSpan="4">{previousYear}</th>
+              <th colSpan="4" className="loss-year-current">{currentYear}</th>
+              <th colSpan="4" className="loss-year-previous">{previousYear}</th>
             </tr>
             <tr>
               <th>Venda</th>
@@ -146,7 +146,7 @@ export default function LossSectorSummary({ row, showPrintHeader = true }) {
           </thead>
           <tbody>
             {visibleSectors.map((sector) => (
-              <tr key={sector.name}>
+              <tr key={sector.name} className={!Number(sector.current.loss) && !Number(sector.previous.loss) ? "loss-row-empty" : undefined}>
                 <td className="loss-summary-sector">
                   <SectorIcon name={sector.name} />
                   {sector.name}
@@ -196,17 +196,17 @@ export default function LossSectorSummary({ row, showPrintHeader = true }) {
           const target = sector.target === null ? null : Number(sector.target);
           const difference = Number(sector.current.loss || 0) - Number(sector.previous.loss || 0);
           return (
-            <article className={`loss-mobile-sector-card ${targetTone(currentPercent, target)}`} key={sector.name}>
+            <article className={`loss-mobile-sector-card ${targetTone(currentPercent, target)} ${!Number(sector.current.loss) && !Number(sector.previous.loss) ? "loss-row-empty" : ""}`} key={sector.name}>
               <header>
                 <div><SectorIcon name={sector.name} /><strong>{sector.name}</strong></div>
                 <span>{money(sector.current.loss)}</span>
               </header>
-              <div className="loss-mobile-sector-grid">
-                <div><small>Atual</small><strong>{pct(currentPercent)}</strong><span>{moneyMaybe(sector.current.sales)} em vendas</span></div>
-                <div><small>Meta</small><strong>{targetLabel(target)}</strong><span>{currentPercent !== null && target !== null ? `${(currentPercent - target).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} p.p.` : "—"}</span></div>
-                <div><small>Anterior</small><strong>{pct(sector.previous.percent)}</strong><span>{money(sector.previous.loss)}</span></div>
-                <div><small>Dif. perda</small><strong className={difference > 0 ? "negative-text" : difference < 0 ? "positive-text" : ""}>{money(difference)}</strong><span>vs. período anterior</span></div>
-              </div>
+              <p className="loss-mobile-sector-line">
+                <span className={`loss-mobile-pct ${targetTone(currentPercent, target)}`}>{pct(currentPercent)}</span>
+                <span>meta {targetLabel(target)}</span>
+                <span>ant. {pct(sector.previous.percent)}</span>
+                <span className={difference > 0 ? "negative-text" : difference < 0 ? "positive-text" : ""} title="Diferença de perda vs. período anterior">{money(difference)}</span>
+              </p>
             </article>
           );
         })}
@@ -243,7 +243,7 @@ export default function LossSectorSummary({ row, showPrintHeader = true }) {
         <ChartCard eyebrow="CONTROLE DE META" title="% perda atual vs meta">
           <div className="simple-bar-chart loss-target-chart-standard">
             {targetVisible.map((item) => (
-              <div className="simple-bar-row loss-target-row" key={item.name}>
+              <div className={`simple-bar-row loss-target-row${!item.value && !item.percent ? " loss-row-empty" : ""}`} key={item.name}>
                 <div className="simple-bar-label">
                   <SectorIcon name={item.name} />
                   <span>{item.name}</span>

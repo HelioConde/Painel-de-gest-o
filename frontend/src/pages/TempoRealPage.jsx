@@ -4,6 +4,7 @@ import { EmptyState, ErrorState, LoadingState } from "../components/States";
 import useAsyncData from "../hooks/useAsyncData";
 import { getRealtimeSnapshot } from "../services/sales";
 import { money, percent, isoDate } from "../utils/formatters";
+import { storeTag } from "../utils/losses";
 import {
   getRealtimeNetwork,
   getRealtimeStoreRows,
@@ -38,6 +39,13 @@ function pctScale(attained) {
   if (!Number.isFinite(n)) return 0;
   return Math.max(0, Math.min(1, n / 100));
 }
+
+// "64.6" -> "64,6%" (o banco devolve número com ponto).
+function attainedLabel(attained) {
+  const n = Number(attained);
+  return `${n.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
+}
+
 
 // Tom da variação: só fica negativo/positivo com valor real; null é neutro.
 function varTone(variation) {
@@ -135,11 +143,20 @@ export default function TempoRealPage() {
           >
             <div className="realtime-progress-fill" style={{ transform: `scaleX(${pctScale(network.attained_percent)})` }} />
           </div>
-          <span className="realtime-hero-foot">
-            {network.attained_percent !== null ? `${network.attained_percent}% da venda do ano passado` : "Sem base do ano passado"}
-            {" · "}
-            {money(network.previous_value)}
-          </span>
+          <dl className="realtime-hero-stats">
+            <div>
+              <dt>Atingido</dt>
+              <dd>{network.attained_percent !== null ? attainedLabel(network.attained_percent) : "—"}</dd>
+            </div>
+            <div>
+              <dt>Ano passado (dia todo)</dt>
+              <dd>{money(network.previous_value)}</dd>
+            </div>
+            <div>
+              <dt>Falta para igualar</dt>
+              <dd>{money(Math.max(0, Number(network.previous_value || 0) - Number(network.current_value || 0)))}</dd>
+            </div>
+          </dl>
         </section>
       )}
 
@@ -148,7 +165,7 @@ export default function TempoRealPage() {
           const open = expanded.has(store.store_code);
           const sectors = withMovement(store.sectors);
           return (
-            <li key={store.store_code} className="realtime-store" data-store={store.store_code}>
+            <li key={store.store_code} className={"realtime-store" + (open ? " open" : "")} data-store={store.store_code}>
               <button
                 type="button"
                 className="realtime-store-row"
@@ -161,7 +178,7 @@ export default function TempoRealPage() {
                   aria-hidden="true"
                 />
                 <span className="realtime-store-name">
-                  {store.store_code} · {store.store_name}
+                  <b>{storeTag(store.store_code)}</b>
                 </span>
                 <span className="realtime-store-current">{money(store.current_value)}</span>
                 <span className={"realtime-pill " + varTone(store.variation_percent)}>
@@ -171,8 +188,7 @@ export default function TempoRealPage() {
                   <div className="realtime-store-fill" style={{ transform: `scaleX(${pctScale(store.attained_percent)})` }} />
                 </div>
                 <span className="realtime-store-foot">
-                  {store.attained_percent !== null ? `${store.attained_percent}% do ano passado` : "sem base"}
-                  {" · "}
+                  {store.attained_percent !== null ? `${attainedLabel(store.attained_percent)} de ` : "sem base · "}
                   {money(store.previous_value)}
                 </span>
               </button>
@@ -199,7 +215,7 @@ export default function TempoRealPage() {
                         <td>{sector.name}</td>
                         <td>{money(sector.current_value)}</td>
                         <td>{money(sector.previous_value)}</td>
-                        <td>{percent(sector.variation_percent)}</td>
+                        <td className={Number(sector.variation_percent) > 0 ? "rt-up" : Number(sector.variation_percent) < 0 ? "rt-down" : ""}>{percent(sector.variation_percent)}</td>
                       </tr>
                     ))}
                   </tbody>

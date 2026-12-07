@@ -1,6 +1,8 @@
 import '../styles/event-print-chart.css'
 import { useMemo, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { metricValue, percent } from "../utils/formatters";
+import { storeTag } from "../utils/losses";
 import {
   getEventMetricFields,
   getEventStoreRows,
@@ -93,7 +95,7 @@ function EventBars({ rows, fields, metric, unit }) {
           const difference = numberOrZero(row.item?.[fields.difference]);
           const variation = numberOrZero(row.item?.[fields.variation]);
           const tooltip = [
-            `Loja ${row.storeCode}`,
+            storeTag(row.storeCode),
             `Atual: ${metricValue(current, metric, unit)}`,
             `Anterior: ${metricValue(previous, metric, unit)}`,
             `Diferença: ${metricValue(difference, metric, unit)}`,
@@ -164,6 +166,10 @@ export default function EventStoreComparison({
   const variation = numberOrZero(total?.[fields.variation]);
 
   const [filter, setFilter] = useState("all");
+  // No celular a lista já traz os mesmos números: o gráfico começa recolhido.
+  const [chartOpen, setChartOpen] = useState(
+    () => typeof window === "undefined" || !window.matchMedia("(max-width: 820px)").matches,
+  );
   const [sort, setSort] = useState({ key: "sequence", direction: "asc" });
 
   const best = [...rows].sort(
@@ -307,7 +313,7 @@ export default function EventStoreComparison({
           </strong>
         </div>
         <p>
-          O evento ficou <b>{percent(Math.abs(variation))}</b> {resultDirection} da edição anterior,
+          O evento ficou <b>{percent(Math.abs(variation)).replace('+', '')}</b> {resultDirection} da edição anterior,
           com {resultVerb} de <b>{metricValue(Math.abs(difference), metric, unit)}</b>.
           {best ? (
             <> A loja <b>{best.storeCode}</b> foi o principal destaque com <b>{percent(best.item?.[fields.variation])}</b>.</>
@@ -400,9 +406,9 @@ export default function EventStoreComparison({
                       </span>
                       <span
                         className="event-store-copy"
-                        data-mobile={row.storeName.replace(/^SUPERMERCADO\s+/i, "")}
+                        data-mobile={storeTag(row.storeCode)}
                       >
-                        <strong>{row.storeName}</strong>
+                        <strong>{storeTag(row.storeCode)}</strong>
                       </span>
                     </td>
                     <StoreValues
@@ -449,33 +455,15 @@ export default function EventStoreComparison({
                   <header>
                     <span className="event-store-sequence">{row.sequence}</span>
                     <div>
-                      <strong>{row.storeName.replace(/^SUPERMERCADO\s+/i, "")}</strong>
-                      <small>Loja {row.storeCode}</small>
+                      <strong>{storeTag(row.storeCode)}</strong>
                     </div>
                     <StatusBadge value={rowVariation} />
                   </header>
-                  <div className="event-mobile-store-metrics">
-                    <div>
-                      <small>{currentYear}</small>
-                      <strong>{metricValue(rowCurrent, metric, unit)}</strong>
-                    </div>
-                    <div>
-                      <small>{previousYear}</small>
-                      <strong>{metricValue(rowPrevious, metric, unit)}</strong>
-                    </div>
-                    <div>
-                      <small>Diferença</small>
-                      <strong className={valueClass(rowDifference)}>
-                        {metricValue(rowDifference, metric, unit)}
-                      </strong>
-                    </div>
-                    <div>
-                      <small>Variação</small>
-                      <strong className={valueClass(rowVariation)}>
-                        {percent(rowVariation)}
-                      </strong>
-                    </div>
-                  </div>
+                  <p className="event-mobile-store-line">
+                    <strong>{metricValue(rowCurrent, metric, unit)}</strong>
+                    <span>vs {metricValue(rowPrevious, metric, unit)}</span>
+                    <span className={valueClass(rowDifference)}>{metricValue(rowDifference, metric, unit)}</span>
+                  </p>
                 </article>
               );
             })}
@@ -485,43 +473,34 @@ export default function EventStoreComparison({
                 <header>
                   <div>
                     <strong>Todas as lojas</strong>
-                    <small>Resultado consolidado</small>
                   </div>
                   <StatusBadge value={variation} />
                 </header>
-                <div className="event-mobile-store-metrics">
-                  <div>
-                    <small>{currentYear}</small>
+                <p className="event-mobile-store-line">
                     <strong>{metricValue(current, metric, unit)}</strong>
-                  </div>
-                  <div>
-                    <small>{previousYear}</small>
-                    <strong>{metricValue(previous, metric, unit)}</strong>
-                  </div>
-                  <div>
-                    <small>Diferença</small>
-                    <strong className={valueClass(difference)}>
-                      {metricValue(difference, metric, unit)}
-                    </strong>
-                  </div>
-                  <div>
-                    <small>Variação</small>
-                    <strong className={valueClass(variation)}>
-                      {percent(variation)}
-                    </strong>
-                  </div>
-                </div>
+                    <span>vs {metricValue(previous, metric, unit)}</span>
+                    <span className={valueClass(difference)}>{metricValue(difference, metric, unit)}</span>
+                  </p>
               </article>
             ) : null}
           </div>
         </section>
 
-        <ChartCard eyebrow="POR LOJA" title="Comparativo de vendas" className="event-chart-card">
+        <ChartCard eyebrow="POR LOJA" title="Comparativo de vendas" className={`event-chart-card ${chartOpen ? "" : "chart-collapsed"}`}>
+          <button
+            type="button"
+            className="event-chart-toggle no-print"
+            aria-expanded={chartOpen}
+            onClick={() => setChartOpen((open) => !open)}
+          >
+            {chartOpen ? "Ocultar gráfico" : "Ver gráfico"}
+            <ChevronDown size={15} className={chartOpen ? "open" : ""} />
+          </button>
           <EventBars rows={rows} fields={fields} metric={metric} unit={unit} />
           <div className="event-chart-insights">
-            <article className="insight-positive">
-              <small>Maior crescimento</small>
-              <strong>{best ? `Loja ${best.storeCode}` : "—"}</strong>
+            <article className={numberOrZero(best?.item?.[fields.variation]) < 0 ? "insight-info" : "insight-positive"}>
+              <small>{numberOrZero(best?.item?.[fields.variation]) < 0 ? "Menor queda" : "Maior crescimento"}</small>
+              <strong>{best ? storeTag(best.storeCode) : "—"}</strong>
               {best ? <StatusBadge value={best.item?.[fields.variation]} /> : null}
               {best ? (
                 <span>{metricValue(numberOrZero(best.item?.[fields.difference]), metric, unit)}</span>
@@ -529,16 +508,11 @@ export default function EventStoreComparison({
             </article>
             <article className="insight-negative">
               <small>{worstInsightLabel}</small>
-              <strong>{worst ? `Loja ${worst.storeCode}` : "—"}</strong>
+              <strong>{worst ? storeTag(worst.storeCode) : "—"}</strong>
               {worst ? <StatusBadge value={worst.item?.[fields.variation]} /> : null}
               {worst ? (
                 <span>{metricValue(numberOrZero(worst.item?.[fields.difference]), metric, unit)}</span>
               ) : null}
-            </article>
-            <article className="insight-info">
-              <small>Resultado geral</small>
-              <strong>{percent(variation)}</strong>
-              <span>{metricValue(difference, metric, unit)}</span>
             </article>
           </div>
         </ChartCard>

@@ -28,7 +28,7 @@
   display: block;
   margin-top: 2px;
   font-size: 0.8rem;
-  color: var(--text-muted, #6b7280);
+  color: var(--text-muted, var(--ink-500));
 }
 
 .tk-controls {
@@ -41,7 +41,7 @@
 .tk-month {
   font: inherit;
   padding: 6px 10px;
-  border: 1px solid var(--border, #e5e7eb);
+  border: 1px solid var(--border, var(--line-200));
   border-radius: 8px;
   background: var(--surface, #fff);
   color: inherit;
@@ -61,15 +61,15 @@
 
 .tk-net-sub {
   font-size: 0.78rem;
-  color: var(--text-muted, #6b7280);
+  color: var(--text-muted, var(--ink-500));
 }
 
 .tk-netvar.tk-up {
-  color: var(--positive, #0f9f6e);
+  color: var(--positive, var(--brand-green-text));
 }
 
 .tk-netvar.tk-down {
-  color: var(--negative, #dc3545);
+  color: var(--negative, var(--brand-red));
 }
 
 .tk-colhead {
@@ -80,7 +80,7 @@
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--text-muted, #6b7280);
+  color: var(--text-muted, var(--ink-500));
 }
 
 .tk-colhead span {
@@ -106,7 +106,7 @@
   align-items: center;
   gap: 10px;
   padding: 12px 14px;
-  border: 1px solid var(--border, #e5e7eb);
+  border: 1px solid var(--border, var(--line-200));
   border-radius: 10px;
   background: var(--surface, #fff);
 }
@@ -133,7 +133,7 @@
 .tk-var {
   font-size: 0.76rem;
   font-style: normal;
-  color: var(--text-muted, #6b7280);
+  color: var(--text-muted, var(--ink-500));
 }
 
 .tk-itens {
@@ -141,11 +141,11 @@
 }
 
 .tk-up {
-  color: var(--positive, #0f9f6e);
+  color: var(--positive, var(--brand-green-text));
 }
 
 .tk-down {
-  color: var(--negative, #dc3545);
+  color: var(--negative, var(--brand-red));
 }
 
 @media (max-width: 640px) {
@@ -168,6 +168,46 @@
     font-size: 0.68rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: var(--text-muted, #6b7280);
+    color: var(--text-muted, var(--ink-500));
   }
+}
+
+/* ===== Redesign: painel único com divisórias; barra compara o ticket entre lojas ===== */
+@media screen {
+  .app-shell .tk-page .tk-panel {
+    border: 1px solid var(--glass-border, rgba(20, 32, 26, 0.08));
+    border-radius: var(--radius-xl, 16px);
+    background: var(--glass-bg-strong, rgba(255, 255, 255, 0.86));
+    box-shadow: var(--glass-shadow, 0 1px 2px rgba(20, 32, 26, 0.05));
+    overflow: hidden;
+  }
+  .app-shell .tk-page .tk-colhead {
+    padding: 12px 18px; font-size: 11px; font-weight: 700; color: var(--ink-500);
+    background: rgba(20, 32, 26, 0.025); border-bottom: 1px solid rgba(20, 32, 26, 0.07);
+  }
+  .app-shell .tk-page .tk-list { gap: 0; }
+  .app-shell .tk-page .tk-row { padding: 12px 18px; border: 0; border-radius: 0; background: transparent; }
+  .app-shell .tk-page .tk-row + .tk-row { border-top: 1px solid rgba(20, 32, 26, 0.06); }
+  .app-shell .tk-page .tk-row:hover { background: rgba(0, 151, 66, 0.04); }
+  .app-shell .tk-page .tk-name { display: flex; align-items: center; gap: 14px; font-size: 14px; font-weight: 700; color: var(--ink-900); }
+  .tk-bar { display: block; flex: 1 1 auto; max-width: 320px; height: 6px; border-radius: 999px; background: rgba(20, 32, 26, 0.08); overflow: hidden; }
+  .tk-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--brand-green, #009742); }
+  .app-shell .tk-page .tk-cell strong { font-size: 14px; color: var(--ink-900); }
+  .app-shell .tk-page .tk-var { font-size: 12px; font-weight: 600; }
+  .app-shell .tk-page .tk-itens { font-size: 14px; color: var(--ink-900); }
+}
+@media screen and (max-width: 640px) {
+  .app-shell .tk-page .tk-row {
+    grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 14px; padding: 11px 14px;
+  }
+  .app-shell .tk-page .tk-name { grid-column: 1 / -1; gap: 10px; }
+  .tk-bar { max-width: none; }
+  .app-shell .tk-page .tk-cell::before { font-size: 10px; font-weight: 700; }
+  .app-shell .tk-page .tk-cell strong { font-size: 13.5px; }
+}
+/* Celular: três colunas iguais, tudo alinhado à esquerda e no mesmo topo (Clientes ia para a direita, Itens descia) */
+@media screen and (max-width: 640px) {
+  .app-shell .tk-page .tk-row { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; align-items: start !important; column-gap: 12px !important; }
+  .app-shell .tk-page .tk-cell { display: flex !important; flex-direction: column; align-items: flex-start !important; justify-content: flex-start !important; text-align: left !important; }
+  .app-shell .tk-page .tk-itens { font-size: 13.5px; font-weight: 700; color: var(--ink-900, #14201a); }
 }

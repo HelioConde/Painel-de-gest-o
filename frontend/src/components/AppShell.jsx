@@ -36,6 +36,7 @@ import primorLogoSquare from "../assets/primor-logo-square.png";
 import { useAuth } from "../auth/AuthProvider";
 import "../styles/new-features.css";
 import "../styles/sidebar-groups.css";
+import { watchTableLabels } from "../utils/tableLabels.js";
 import { groupForPath, groupVisibleNavigation, splitReportSections } from "../utils/navigationSections.js";
 
 const NAV = [
@@ -289,6 +290,8 @@ export default function AppShell({ children }) {
   const [installBannerOpen, setInstallBannerOpen] = useState(false);
   const [iosInstallHelp, setIosInstallHelp] = useState(false);
   const installPromptRef = useRef(null);
+  const mainRef = useRef(null);
+  useEffect(() => (mainRef.current ? watchTableLabels(mainRef.current) : undefined), []);
   const navigate = useNavigate();
   const location = useLocation();
   const [expandedSections, setExpandedSections] = useState(() => ({
@@ -549,7 +552,7 @@ export default function AppShell({ children }) {
         />
       )}
 
-      <main className="main-area">
+      <main className="main-area" ref={mainRef}>
         <div className="mobile-topbar">
           <button
             className="icon-button"

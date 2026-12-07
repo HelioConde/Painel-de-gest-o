@@ -1,0 +1,319 @@
+/* ============================================================
+   Camada de movimento (importada depois de brand-layer.css).
+   Linguagem: tokens --ease-* / --dur-* em tokens.css. Regras:
+   - só transform e opacity nas animações; nada em loop, exceto o carregamento;
+   - entradas tocam uma vez, na montagem (re-render não reinicia);
+   - fill-mode "backwards": nenhum transform fica no elemento depois da
+     animação (transform criaria bloco de contenção para modais fixed);
+   - valores numéricos aparecem já com o valor real (sem contagem animada);
+   - prefers-reduced-motion: tokens.css zera durações e --travel.
+   Tudo em @media screen: impressão/PDF não anima.
+   ============================================================ */
+
+@media screen {
+  @keyframes motion-rise {
+    from { opacity: 0; transform: translateY(var(--travel)); }
+  }
+
+  @keyframes motion-fade {
+    from { opacity: 0; }
+  }
+
+  @keyframes motion-drop {
+    from { opacity: 0; transform: translateY(calc(var(--travel) * -0.5)); }
+  }
+
+  @keyframes motion-pop {
+    from { opacity: 0; transform: translateY(var(--travel)) scale(0.98); }
+  }
+
+  @keyframes motion-grow-x {
+    from { transform: scaleX(0); }
+  }
+
+  @keyframes motion-grow-y {
+    from { transform: scaleY(0); }
+  }
+
+  @keyframes motion-shimmer {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+  }
+
+  /* ---------- Troca de tela ----------
+     Os blocos da página sobem 8px em cascata (40ms, teto 200ms). Só na montagem
+     da rota; filtros e abas dentro da tela não reiniciam. */
+  .page > * {
+    animation: motion-rise var(--dur-page) var(--ease-enter) backwards;
+  }
+
+  .page > :nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
+  .page > :nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
+  .page > :nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
+  .page > :nth-child(5) { animation-delay: calc(var(--stagger) * 4); }
+  .page > :nth-child(n + 6) { animation-delay: calc(var(--stagger) * 5); }
+
+  /* O cabeçalho fixo só aparece (ele é âncora visual: não desliza) */
+  .page > .page-header {
+    animation-name: motion-fade;
+  }
+
+  /* ---------- KPIs ----------
+     Entram em cascata curta dentro da grade; hover com elevação de 1px e sombra
+     um pouco maior. Só indicadores: painéis grandes não "saltam". */
+  :is(.manager-kpis, .kpi-grid, .sales-kpi-grid, .loss-kpi-grid, .event-kpi-grid,
+    .ai-kpi-grid, .tabloid-kpi-grid) > * {
+    animation: motion-rise var(--dur-enter) var(--ease-enter) backwards;
+    animation-delay: 60ms;
+  }
+
+  :is(.manager-kpis, .kpi-grid, .sales-kpi-grid, .loss-kpi-grid, .event-kpi-grid,
+    .ai-kpi-grid, .tabloid-kpi-grid) > :nth-child(2) { animation-delay: 100ms; }
+  :is(.manager-kpis, .kpi-grid, .sales-kpi-grid, .loss-kpi-grid, .event-kpi-grid,
+    .ai-kpi-grid, .tabloid-kpi-grid) > :nth-child(3) { animation-delay: 140ms; }
+  :is(.manager-kpis, .kpi-grid, .sales-kpi-grid, .loss-kpi-grid, .event-kpi-grid,
+    .ai-kpi-grid, .tabloid-kpi-grid) > :nth-child(4) { animation-delay: 180ms; }
+  :is(.manager-kpis, .kpi-grid, .sales-kpi-grid, .loss-kpi-grid, .event-kpi-grid,
+    .ai-kpi-grid, .tabloid-kpi-grid) > :nth-child(n + 5) { animation-delay: 220ms; }
+
+  .app-shell :is(.manager-kpis article, .kpi-card, .metric-card, .tabloid-kpi-grid article) {
+    transition:
+      box-shadow var(--dur-card) var(--ease-enter),
+      transform var(--dur-card) var(--ease-enter),
+      border-color var(--dur-card) var(--ease-enter);
+  }
+
+  @media (hover: hover) {
+    .app-shell :is(.manager-kpis article, .kpi-card, .metric-card, .tabloid-kpi-grid article):hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 0 1px var(--glass-edge), var(--glass-shadow-hover);
+    }
+
+    /* Ícone do KPI acompanha com um movimento menor (camada secundária) */
+    .app-shell :is(.kpi-card-top i, .manager-kpis article svg) {
+      transition: transform var(--dur-card) var(--ease-enter);
+    }
+
+    .app-shell :is(.kpi-card, .manager-kpis article):hover :is(.kpi-card-top i, svg) {
+      transform: translateY(-1px);
+    }
+
+    /* Painéis grandes: só a borda e a sombra respondem, sem mover */
+    .app-shell :is(.manager-panel, .chart-card, .event-performance-card, .loss-top-card,
+      .opportunity-card, .settings-card) {
+      transition:
+        box-shadow var(--dur-card) var(--ease-enter),
+        border-color var(--dur-card) var(--ease-enter);
+    }
+
+    .app-shell :is(.chart-card, .event-performance-card, .loss-top-card, .opportunity-card):hover {
+      box-shadow: 0 0 0 1px rgba(0, 151, 66, 0.14), var(--glass-shadow-hover);
+    }
+  }
+
+  /* ---------- Gráficos ----------
+     Barras crescem da base (scale, não width: sem recálculo de layout). Mudança de
+     dado depois de montado: a largura/altura desliza para o novo valor. */
+  .simple-bar-tracks > i,
+  .insight-meter > span,
+  .hierarchy-share-track > i,
+  [class^="pareto-stack-"],
+  .tef-bar {
+    transform-origin: left center;
+    animation: motion-grow-x var(--dur-chart) var(--ease-enter) backwards;
+    transition: width var(--dur-chart) var(--ease-move);
+  }
+
+  .event-bar-columns > i {
+    transform-origin: center bottom;
+    animation: motion-grow-y var(--dur-chart) var(--ease-enter) backwards;
+    transition: height var(--dur-chart) var(--ease-move);
+  }
+
+  /* Barra "anterior" chega um instante depois da atual (leitura: atual primeiro) */
+  .simple-bar-tracks > i + i,
+  .event-bar-columns > i + i {
+    animation-delay: 80ms;
+  }
+
+  /* Cascata por linha, com teto: listas longas não ficam esperando */
+  .simple-bar-row:nth-child(2) > .simple-bar-tracks > i { animation-delay: 30ms; }
+  .simple-bar-row:nth-child(3) > .simple-bar-tracks > i { animation-delay: 60ms; }
+  .simple-bar-row:nth-child(4) > .simple-bar-tracks > i { animation-delay: 90ms; }
+  .simple-bar-row:nth-child(5) > .simple-bar-tracks > i { animation-delay: 120ms; }
+  .simple-bar-row:nth-child(n + 6) > .simple-bar-tracks > i { animation-delay: 150ms; }
+
+  /* Ponto/barra sob o mouse ganha destaque; os demais ficam como estão */
+  @media (hover: hover) {
+    .simple-bar-row,
+    .event-bar-columns {
+      transition: opacity var(--dur-card) var(--ease-enter);
+    }
+
+    .simple-bar-chart:hover .simple-bar-row:not(:hover) {
+      opacity: 0.62;
+    }
+  }
+
+  /* ---------- Botões ---------- */
+  button,
+  .button,
+  [role="button"] {
+    transition:
+      background-color var(--dur-micro) var(--ease-enter),
+      border-color var(--dur-micro) var(--ease-enter),
+      color var(--dur-micro) var(--ease-enter),
+      box-shadow var(--dur-micro) var(--ease-enter),
+      transform var(--dur-micro) var(--ease-enter);
+  }
+
+  /* Ações principais: sobem 1px no hover; ao pressionar, afundam (feedback tátil) */
+  @media (hover: hover) {
+    .app-shell :is(.manager-refresh, .ai-run-button, .pwa-install-primary,
+      .manager-primary, .primary-action):hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(0, 107, 46, 0.22);
+    }
+  }
+
+  /* Só dentro da página: botões fixos (recolher menu, FAB) já usam transform */
+  .page :is(button, .button):active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+    transition-duration: 60ms;
+  }
+
+  /* Carregando: o ícone de atualizar gira enquanto o botão está desabilitado */
+  .app-shell :is(.manager-refresh, .ai-run-button):disabled {
+    cursor: progress;
+  }
+
+  /* ---------- Campos ----------
+     Foco: borda verde + anel suave (sem mudar tamanho: nada se desloca). */
+  input,
+  select,
+  textarea,
+  .manager-search,
+  .manager-select {
+    transition:
+      border-color var(--dur-micro) var(--ease-enter),
+      box-shadow var(--dur-micro) var(--ease-enter),
+      background-color var(--dur-micro) var(--ease-enter);
+  }
+
+  .app-shell :is(input, select, textarea):not([type="checkbox"], [type="radio"], .manager-search *, .manager-select *):focus-visible,
+  .app-shell :is(.manager-search, .manager-select):focus-within {
+    border-color: var(--brand-green);
+    box-shadow: 0 0 0 3px rgba(0, 151, 66, 0.16);
+  }
+
+  /* O campo dentro do invólucro já mostra o anel no invólucro */
+  .app-shell :is(.manager-search, .manager-select) :is(input, select):focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .app-shell :is(input, select, textarea)[aria-invalid="true"] {
+    border-color: var(--brand-red);
+    box-shadow: 0 0 0 3px rgba(216, 42, 35, 0.14);
+  }
+
+  /* ---------- Menu lateral ---------- */
+  .app-shell .sidebar :is(.nav-item, .nav-group-toggle) {
+    transition:
+      background-color var(--dur-micro) var(--ease-enter),
+      color var(--dur-micro) var(--ease-enter),
+      box-shadow var(--dur-card) var(--ease-enter);
+  }
+
+  .app-shell .sidebar :is(.nav-icon, .nav-group-icon) {
+    transition: color var(--dur-micro) var(--ease-enter), transform var(--dur-micro) var(--ease-enter);
+  }
+
+  @media (hover: hover) {
+    .app-shell .sidebar :is(.nav-item, .nav-group-toggle):hover :is(.nav-icon, .nav-group-icon) {
+      transform: translateX(1px);
+    }
+  }
+
+  .app-shell .sidebar .nav-list .nav-group-chevron {
+    transition: transform var(--dur-menu) var(--ease-move);
+  }
+
+  .app-shell .sidebar .nav-list .nav-subitems:not([hidden]) {
+    animation: motion-drop var(--dur-menu) var(--ease-enter);
+  }
+
+  .sidebar-backdrop {
+    animation: motion-fade var(--dur-modal) var(--ease-enter);
+  }
+
+  /* ---------- Modais e camadas ---------- */
+  :is(.poster-modal-backdrop, .poster-format-picker-backdrop, .poster-preview-dialog-backdrop) {
+    animation: motion-fade var(--dur-modal) var(--ease-enter);
+  }
+
+  :is(.poster-modal, .poster-loja-modal, .poster-format-picker, .poster-preview-dialog) {
+    animation: motion-pop var(--dur-modal) var(--ease-enter) backwards;
+  }
+
+  .ai-assistant-panel {
+    transform-origin: bottom right;
+    animation: motion-pop var(--dur-modal) var(--ease-enter) backwards;
+  }
+
+  /* ---------- Avisos ----------
+     Entram de cima, sem empurrar o layout depois de aparecer. */
+  .manager-notice,
+  .state-card.state-error {
+    animation: motion-drop var(--dur-enter) var(--ease-enter) backwards;
+  }
+
+  .pwa-install-banner {
+    animation: motion-rise var(--dur-enter) var(--ease-enter) backwards;
+  }
+
+  /* ---------- Carregamento ----------
+     Brilho muito discreto atravessando o cartão enquanto os dados chegam
+     (único loop da camada; some sozinho quando o cartão é desmontado). */
+  .state-card.state-loading {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .state-card.state-loading::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(0, 151, 66, 0.06), transparent);
+    animation: motion-shimmer 1.4s var(--ease-move) infinite;
+    pointer-events: none;
+  }
+
+  .state-card.state-loading .spin {
+    color: var(--brand-green);
+  }
+
+  /* ---------- Tabelas ----------
+     Sem entrada por linha (tabelas longas). Só hover suave e paginação. */
+  .app-shell :is(.manager-table, table) tbody tr {
+    transition: background-color var(--dur-micro) var(--ease-enter);
+  }
+
+  .pager-buttons button[aria-current="page"],
+  .pager-buttons button[aria-pressed="true"] {
+    transition: background-color var(--dur-card) var(--ease-enter), color var(--dur-card) var(--ease-enter);
+  }
+}
+
+/* Movimento reduzido: tokens.css já zera durações. Aqui some o que é só decoração
+   (brilho e deslocamentos); o anel de foco e as cores de estado continuam. */
+@media (prefers-reduced-motion: reduce) {
+  .state-card.state-loading::after {
+    display: none;
+  }
+
+  .app-shell :is(.manager-kpis article, .kpi-card, .metric-card, .tabloid-kpi-grid article):hover,
+  .page :is(button, .button):active:not(:disabled) {
+    transform: none;
+  }
+}

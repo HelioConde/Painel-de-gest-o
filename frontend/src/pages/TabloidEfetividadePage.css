@@ -28,13 +28,13 @@
   display: block;
   margin-top: 2px;
   font-size: 0.8rem;
-  color: var(--text-muted, #6b7280);
+  color: var(--text-muted, var(--ink-500));
 }
 
 .tef-select {
   font: inherit;
   padding: 6px 10px;
-  border: 1px solid var(--border, #e5e7eb);
+  border: 1px solid var(--border, var(--line-200));
   border-radius: 8px;
   background: var(--surface, #fff);
   color: inherit;
@@ -47,7 +47,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 18px 20px;
-  border: 1px solid var(--border, #e5e7eb);
+  border: 1px solid var(--border, var(--line-200));
   border-radius: 12px;
   background: var(--surface, #fff);
 }
@@ -61,12 +61,12 @@
   font-size: 2.4rem;
   font-weight: 800;
   line-height: 1;
-  color: var(--accent, #2563eb);
+  color: var(--accent);
 }
 
 .tef-hero-label {
   font-size: 0.85rem;
-  color: var(--text-muted, #6b7280);
+  color: var(--text-muted, var(--ink-500));
 }
 
 .tef-hero-money {
@@ -84,7 +84,7 @@
 .tef-hero-money em {
   font-style: normal;
   font-size: 0.78rem;
-  color: var(--text-muted, #6b7280);
+  color: var(--text-muted, var(--ink-500));
 }
 
 .tef-panel {
@@ -113,7 +113,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
-  border: 1px solid var(--border, #e5e7eb);
+  border: 1px solid var(--border, var(--line-200));
   border-radius: 10px;
   background: var(--surface, #fff);
 }
@@ -126,7 +126,7 @@
 .tef-bar-wrap {
   height: 8px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--accent, #2563eb) 14%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
   overflow: hidden;
 }
 
@@ -134,7 +134,7 @@
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: var(--accent, #2563eb);
+  background: var(--accent);
 }
 
 .tef-pct {
@@ -157,7 +157,7 @@
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--text-muted, #6b7280);
+  color: var(--text-muted, var(--ink-500));
 }
 
 .tef-colhead span:nth-child(n + 2) {
@@ -170,7 +170,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
-  border: 1px solid var(--border, #e5e7eb);
+  border: 1px solid var(--border, var(--line-200));
   border-radius: 10px;
   background: var(--surface, #fff);
 }
@@ -184,7 +184,7 @@
 
 .tef-qtd {
   text-align: right;
-  color: var(--text-muted, #6b7280);
+  color: var(--text-muted, var(--ink-500));
   white-space: nowrap;
 }
 
@@ -206,4 +206,31 @@
   .tef-qtd {
     display: none;
   }
+}
+
+/* ===== Redesign: cada bloco é um painel; linhas com divisória em vez de cartões soltos ===== */
+@media screen {
+  .app-shell .tef-page .tef-panel {
+    gap: 0; padding: 6px 0 4px;
+    border: 1px solid var(--glass-border, rgba(20, 32, 26, 0.08));
+    border-radius: var(--radius-xl, 16px);
+    background: var(--glass-bg-strong, rgba(255, 255, 255, 0.86));
+    box-shadow: var(--glass-shadow, 0 1px 2px rgba(20, 32, 26, 0.05));
+    overflow: hidden;
+  }
+  .app-shell .tef-page .tef-h2 { padding: 12px 18px 10px; font-size: 15px; font-weight: 800; color: var(--ink-900); }
+  .app-shell .tef-page .tef-colhead { padding: 8px 18px; border-bottom: 1px solid rgba(20, 32, 26, 0.07); background: rgba(20, 32, 26, 0.025); font-size: 11px; font-weight: 700; color: var(--ink-500); }
+  .app-shell .tef-page .tef-list { gap: 0; }
+  .app-shell .tef-page :is(.tef-row, .tef-prod-row) {
+    padding: 11px 18px; border: 0; border-radius: 0; background: transparent;
+    border-top: 1px solid rgba(20, 32, 26, 0.06);
+  }
+  .app-shell .tef-page :is(.tef-row, .tef-prod-row):hover { background: rgba(0, 151, 66, 0.04); }
+  .app-shell .tef-page .tef-loja { font-size: 14px; font-weight: 700; color: var(--ink-900); }
+  .app-shell .tef-page .tef-bar-wrap { height: 8px; }
+  .app-shell .tef-page .tef-pct { font-size: 14px; font-weight: 800; color: var(--ink-900); }
+  .app-shell .tef-page .tef-val { font-size: 13.5px; font-weight: 600; color: var(--ink-700); }
+  .app-shell .tef-page .tef-prod { font-size: 13.5px; font-weight: 600; color: var(--ink-900); }
+  .app-shell .tef-page .tef-qtd { font-size: 13px; color: var(--ink-500); }
+  .app-shell .tef-page .tef-panel .pager, .app-shell .tef-page .tef-panel [class*="pager"] { padding: 8px 18px; }
 }

@@ -6,7 +6,8 @@ import useAsyncData from '../hooks/useAsyncData'
 import { getLatestMonthlySnapshot } from '../services/sales'
 import { EmptyState, LoadingState } from '../components/States'
 import DataStatusBanner from '../components/DataStatusBanner'
-import { money, percent, periodLabel } from '../utils/formatters'
+import { Pager, usePager } from '../components/Pager'
+import { money, percent, periodLabel, qualityLabel } from '../utils/formatters'
 import { actionPlanLink, diagnoseSales } from '../utils/operationalInsights'
 import '../styles/management-intelligence.css'
 import '../styles/operational-insights.css'
@@ -29,6 +30,9 @@ export default function SalesDiagnosisPage() {
     (row.sectors || []).filter((s) => !sector || s.name === sector).flatMap((s) => (s.groups || []).map((g) => g.name)))), [data, store, sector])
   const report = useMemo(() => diagnoseSales(data, { store, level, sector, group }), [data, store, level, sector, group])
   const approved = data?.quality?.status === 'PASS'
+  const filterKey = [store, level, sector, group].join('|')
+  const declinePager = usePager(report.declines.length, 15, filterKey)
+  const growthPager = usePager(report.growth.length, 10, filterKey)
 
   function plannedLink(row) {
     const title = 'Investigar queda de vendas: ' + row.name + ' — ' + (store || 'rede')
@@ -56,9 +60,9 @@ export default function SalesDiagnosisPage() {
         <>
           <div className="manager-source"><TrendingDown size={18} /><span>
             <strong>Atual: {periodLabel(data.current_start, data.current_end)}</strong>
-            <small>Comparativo SUPERUS: {periodLabel(data.previous_start, data.previous_end)} · Qualidade: {data.quality?.status || 'não informada'}</small>
+            <small>Comparativo SUPERUS: {periodLabel(data.previous_start, data.previous_end)} · Qualidade: {qualityLabel(data.quality?.status)}</small>
           </span></div>
-          {!approved ? <p className="manager-notice manager-notice--warning" role="alert">A análise detalhada exige uma coleta com qualidade PASS. Verifique a origem antes de usar esses números.</p> : null}
+          {!approved ? <p className="manager-notice manager-notice--warning" role="alert">A análise detalhada exige uma coleta com qualidade aprovada. Verifique a origem antes de usar esses números.</p> : null}
           {approved && report.storeCount < 6 && !store ? <p className="manager-notice manager-notice--warning" role="alert">Existem dados de apenas {report.storeCount} das seis lojas. Os valores exibidos não representam o total da rede.</p> : null}
           {approved ? (
             <>
@@ -101,7 +105,7 @@ export default function SalesDiagnosisPage() {
                 <p className="manager-explanation">A contribuição percentual se refere somente ao total bruto dos itens em queda deste nível e filtro. Não representa participação no faturamento da rede.</p>
                 {report.declines.length ? <div className="manager-table-scroll"><table className="manager-table">
                   <thead><tr><th>Setor / item</th><th>Lojas</th><th>Vendas atuais</th><th>Comparativo</th><th>Queda (R$)</th><th>Variação</th><th>Contribuição das quedas</th><th>Ação</th></tr></thead>
-                  <tbody>{report.declines.slice(0, 25).map((row) => (
+                  <tbody>{report.declines.slice(declinePager.start, declinePager.end).map((row) => (
                     <tr key={row.sector + '-' + row.group + '-' + row.name}>
                       <th scope="row"><strong>{row.name}</strong><small>{level !== 'sector' ? row.sector + (row.group ? ' / ' + row.group : '') : 'Setor'}</small></th>
                       <td>{row.storeCount}</td><td>{money(row.current)}</td><td>{money(row.previous)}</td>
@@ -110,18 +114,18 @@ export default function SalesDiagnosisPage() {
                       <td>{store ? <Link className="manager-small-button insight-action" to={plannedLink(row)}><ClipboardPlus size={14} /> Plano</Link> : 'Selecione uma loja'}</td>
                     </tr>
                   ))}</tbody>
-                </table></div> : <p className="manager-empty">Nenhuma queda identificada nos itens disponíveis deste recorte.</p>}
+                </table><Pager pager={declinePager} label="itens em queda" /></div> : <p className="manager-empty">Nenhuma queda identificada nos itens disponíveis deste recorte.</p>}
               </section>
               <section className="manager-panel">
                 <div className="manager-panel-heading"><h2><TrendingUp size={18} /> Setores e itens que cresceram</h2><span>Compensações comerciais</span></div>
                 {report.growth.length ? <div className="manager-table-scroll"><table className="manager-table">
                   <thead><tr><th>Item</th><th>Lojas</th><th>Venda atual</th><th>Comparativo</th><th>Ganho (R$)</th><th>Variação</th></tr></thead>
-                  <tbody>{report.growth.slice(0, 15).map((row) => <tr key={row.sector + '-' + row.group + '-' + row.name}>
+                  <tbody>{report.growth.slice(growthPager.start, growthPager.end).map((row) => <tr key={row.sector + '-' + row.group + '-' + row.name}>
                     <th scope="row"><strong>{row.name}</strong><small>{row.sector}</small></th>
                     <td>{row.storeCount}</td><td>{money(row.current)}</td><td>{money(row.previous)}</td>
                     <td className="manager-positive">{money(row.difference)}</td><td className="manager-positive">{percent(row.variation)}</td>
                   </tr>)}</tbody>
-                </table></div> : <p className="manager-empty">Nenhum crescimento identificado neste filtro.</p>}
+                </table><Pager pager={growthPager} label="itens em crescimento" /></div> : <p className="manager-empty">Nenhum crescimento identificado neste filtro.</p>}
               </section>
             </>
           ) : null}

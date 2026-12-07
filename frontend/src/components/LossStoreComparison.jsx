@@ -46,7 +46,7 @@ export default function LossStoreComparison({ run, onSelectStore }) {
                   <td data-label="Ano anterior">{money(row.previous_total_value)}</td>
                   <td className={lossTone(difference)} data-label="Diferença">{money(difference)}</td>
                   <td className={lossTone(variation)} data-label="Variação">{percent(variation)}</td>
-                  <td data-label="Perda/Venda"><strong>{percent(row.current_loss_sales_percent)}</strong></td>
+                  <td data-label="Perda/Venda"><strong>{percent(row.current_loss_sales_percent).replace('+', '')}</strong></td>
                 </tr>
               )
             })}
@@ -58,7 +58,7 @@ export default function LossStoreComparison({ run, onSelectStore }) {
               <td>{money(run.totals.previous_total_value)}</td>
               <td className={lossTone(run.totals.loss_difference)}>{money(run.totals.loss_difference)}</td>
               <td className={lossTone(run.totals.loss_variation_percent)}>{percent(run.totals.loss_variation_percent)}</td>
-              <td>{percent(run.totals.current_loss_sales_percent)}</td>
+              <td>{percent(run.totals.current_loss_sales_percent).replace('+', '')}</td>
             </tr>
           </tfoot>
         </table>

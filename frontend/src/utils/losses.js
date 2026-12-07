@@ -7,6 +7,13 @@ export const LOSS_STORE_SEQUENCE = Object.fromEntries(
   LOSS_STORE_ORDER.map((code, index) => [code, String(index + 1).padStart(2, '0')]),
 )
 
+// Rótulo curto padrão de loja em listas: "01 · 307" (sequência · código). Nome completo fica só no título.
+export function storeTag(code) {
+  const c = String(code ?? '').trim().padStart(3, '0')
+  const seq = LOSS_STORE_SEQUENCE[c]
+  return seq ? `${seq} · ${c}` : `Loja ${c}`
+}
+
 export function variation(current, previous) {
   const cur = number(current)
   const prev = number(previous)

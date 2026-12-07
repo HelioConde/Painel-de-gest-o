@@ -1,6 +1,7 @@
 import { BadgePercent } from "lucide-react";
 import { useState } from "react";
 import { EmptyState, ErrorState, LoadingState } from "../components/States";
+import { Pager, usePager } from "../components/Pager";
 import useAsyncData from "../hooks/useAsyncData";
 import {
   getTabloidCampaigns,
@@ -9,17 +10,11 @@ import {
   tabloidCampaignName,
 } from "../services/tabloid";
 import { money } from "../utils/formatters";
+import { storeTag } from "../utils/losses";
 import { rollupEfetividade } from "../utils/tabloidEfetividade";
 import "./TabloidEfetividadePage.css";
 
-const STORE_NAMES = {
-  "307": "Loja 01", "212": "Loja 02", "600": "Loja 03",
-  "120": "Loja 04", "033": "Loja 05", "018": "Loja 06",
-};
-
-function lojaNome(code) {
-  return STORE_NAMES[code] || `Loja ${code}`;
-}
+const lojaNome = storeTag;
 
 function share(frac) {
   if (frac === null || frac === undefined || !Number.isFinite(Number(frac))) return "—";
@@ -48,6 +43,7 @@ export default function TabloidEfetividadePage() {
     ]);
     return { campanhas, camp, ef: rollupEfetividade(efRows), periodo: efRows[0] || null, produtos };
   }, [campSel]);
+  const pager = usePager(data?.produtos?.length || 0, 10, data?.camp?.id || "");
 
   if (loading && !data) {
     return <div className="page page-tight"><LoadingState /></div>;
@@ -132,7 +128,7 @@ export default function TabloidEfetividadePage() {
               <span>Venda</span>
             </div>
             <ul className="tef-list">
-              {produtos.map((p) => (
+              {produtos.slice(pager.start, pager.end).map((p) => (
                 <li key={p.product_code} className="tef-prod-row">
                   <span className="tef-prod">{p.product_name}</span>
                   <span className="tef-qtd">{inteiro(p.quantidade)}</span>
@@ -140,6 +136,7 @@ export default function TabloidEfetividadePage() {
                 </li>
               ))}
             </ul>
+            <Pager pager={pager} label="produtos" />
           </section>
         </>
       )}

@@ -39,8 +39,8 @@ export default function LossMetricCards({ totals, sectorsAboveTarget = 0, sector
       />
       <KpiCard
         label="% perda / venda"
-        value={percent(lossSales)}
-        detail={`ant. ${percent(previousLossSales)}`}
+        value={percent(lossSales).replace('+', '')}
+        detail={`ant. ${percent(previousLossSales).replace('+', '')}`}
         icon={BadgePercent}
         tone="purple"
       />

@@ -1,6 +1,7 @@
 import { ArrowDownUp, ChevronDown, ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import { percent } from "../utils/formatters";
+import { sectorShares, shareLabel } from "../utils/sectorShare";
 import ReportValue from "./ReportValue";
 import { getEventMetricFields, visibleSectors } from "../utils/snapshot";
 import { SectorIcon, StatusBadge } from "./dashboard/DashboardPrimitives";
@@ -114,6 +115,12 @@ export default function HierarchyExplorer({
   const sectors = useMemo(
     () => visibleSectors(snapshot, scope),
     [snapshot, scope],
+  );
+
+  // Participação de cada setor na venda atual (só valores monetários positivos)
+  const shares = useMemo(
+    () => (metric === "monetary" ? sectorShares(sectors, fields.current) : null),
+    [sectors, metric, fields.current],
   );
 
   const rising = sectors.filter((sector) => Number(sector.variation_percent || 0) > 0).length;
@@ -264,6 +271,14 @@ export default function HierarchyExplorer({
                   <SectorIcon name={sector.name} />
                   <div>
                     <strong>{sector.name}</strong>
+                    {shares?.get(sectorKey) != null ? (
+                      <span className="hierarchy-share no-print">
+                        <b className="hierarchy-share-track" aria-hidden="true">
+                          <i style={{ width: `${shares.get(sectorKey).toFixed(1)}%` }} />
+                        </b>
+                        <small>{shareLabel(shares.get(sectorKey))} da venda</small>
+                      </span>
+                    ) : null}
                   </div>
                 </div>
                 <RowValues

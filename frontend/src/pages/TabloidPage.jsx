@@ -8,10 +8,12 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { EmptyState, ErrorState, LoadingState } from "../components/States";
+import { Pager, usePager } from "../components/Pager";
 import useAsyncData from "../hooks/useAsyncData";
 import { getActiveTabloid, tabloidCampaignName } from "../services/tabloid";
 import { filterTabloidFamilies } from "../utils/tabloidSearch";
 import { detectProductPriceAnomalies } from "../utils/dataHealth";
+import { storeTag } from "../utils/losses";
 
 const money = new Intl.NumberFormat("pt-BR", {
   style: "currency",
@@ -111,7 +113,7 @@ function MatrixRow({ item, mode, variant = false }) {
         <small>
           {variant
             ? `Cód. ${item.productCode}`
-            : `${item.variants.length} variantes`}
+            : `${item.variants.length} ${item.variants.length === 1 ? 'variante' : 'variantes'}`}
         </small>
         {!variant ? (
           <em className="tabloid-mobile-toggle">Ver variantes</em>
@@ -145,7 +147,7 @@ function MatrixRow({ item, mode, variant = false }) {
   );
 }
 
-function Matrix({ groups, mode, expanded, setExpanded, sort, setSort }) {
+function Matrix({ groups, mode, expanded, setExpanded, sort, setSort, resetKey }) {
   const sorted = useMemo(
     () =>
       [...groups].sort((a, b) => {
@@ -157,6 +159,7 @@ function Matrix({ groups, mode, expanded, setExpanded, sort, setSort }) {
       }),
     [groups, mode, sort],
   );
+  const pager = usePager(sorted.length, 15, [resetKey, mode, sort.key, sort.direction].join("|"));
   const changeSort = (key) =>
     setSort((current) =>
       current.key === key
@@ -189,8 +192,11 @@ function Matrix({ groups, mode, expanded, setExpanded, sort, setSort }) {
         ))}
       </div>
       <div className="tabloid-matrix-body">
-        {sorted.map((group) => (
-          <div className="tabloid-matrix-family" key={group.key}>
+        {sorted.map((group, index) => (
+          <div
+            className={"tabloid-matrix-family" + (pager.inPage(index) ? "" : " pager-off")}
+            key={group.key}
+          >
             <button
               className="tabloid-expand"
               onClick={() =>
@@ -219,11 +225,13 @@ function Matrix({ groups, mode, expanded, setExpanded, sort, setSort }) {
           </div>
         ))}
       </div>
+      <Pager pager={pager} label="produtos" />
     </section>
   );
 }
 
-function Ranking({ groups, totalSales }) {
+function Ranking({ groups, totalSales, resetKey }) {
+  const pager = usePager(groups.length, 15, resetKey);
   return (
     <section className="tabloid-ranking-list">
       <div className="tabloid-ranking-head">
@@ -236,7 +244,10 @@ function Ranking({ groups, totalSales }) {
       {[...groups]
         .sort((a, b) => b.sales - a.sales)
         .map((group, index) => (
-          <div className="tabloid-ranking-row" key={group.key}>
+          <div
+            className={"tabloid-ranking-row" + (pager.inPage(index) ? "" : " pager-off")}
+            key={group.key}
+          >
             <span>{index + 1}</span>
             <strong>{group.name}</strong>
             <span>{number.format(group.quantity)}</span>
@@ -248,6 +259,7 @@ function Ranking({ groups, totalSales }) {
             </span>
           </div>
         ))}
+      <Pager pager={pager} label="produtos" />
     </section>
   );
 }
@@ -399,7 +411,7 @@ export default function TabloidPage() {
           <p>{anomalies.length} registro(s) com preço unitário implícito muito diferente das outras lojas. Os valores da coleta original permanecem visíveis, sem correção automática. Solicite conferência da origem antes de tomar decisões.</p>
           <details><summary>Ver produtos sinalizados</summary>
             <ul>{anomalies.slice(0, 15).map((row) => <li key={`${row.product_code}-${row.store_code}`}>
-              Loja {row.store_code} · {row.product_name} (cód. {row.product_code}) · valor implícito {money.format(row.unit)} por unidade · referência {money.format(row.benchmark)}
+              {storeTag(row.store_code)} · {row.product_name} (cód. {row.product_code}) · valor implícito {money.format(row.unit)} por unidade · referência {money.format(row.benchmark)}
             </li>)}</ul>
           </details>
         </div>
@@ -412,13 +424,14 @@ export default function TabloidPage() {
         </article>
         <article>
           <ShoppingCart size={20} />
-          <span>Quantidade vendida</span>
-          <strong>{number.format(totalQuantity)}</strong>
+          {/* a view não traz a unidade: o total soma unidades e kg, então só serve como volume aproximado */}
+          <span>Quantidade vendida (un + kg)</span>
+          <strong>{Math.round(totalQuantity).toLocaleString("pt-BR")}</strong>
         </article>
         <article className="tabloid-kpi-leader">
           <TrendingUp size={20} />
           <span>Loja com maior venda</span>
-          <strong>{leader ? `Loja ${leader.code}` : "—"}</strong>
+          <strong>{leader ? storeTag(leader.code) : "—"}</strong>
           <small>
             {leader
               ? `${money.format(leader.sales)} · ${leaderShare.toFixed(1)}% do total`
@@ -500,10 +513,11 @@ export default function TabloidPage() {
           setExpanded={setExpanded}
           sort={sort}
           setSort={setSort}
+          resetKey={query}
         />
       ) : null}
       {tab === "ranking" ? (
-        <Ranking groups={filtered} totalSales={totalSales} />
+        <Ranking groups={filtered} totalSales={totalSales} resetKey={query} />
       ) : null}
       {tab === "pesquisa" ? <Detail groups={filtered} mode={mode} /> : null}
     </div>

@@ -1,10 +1,13 @@
-import { Activity, AlertTriangle, CheckCircle2, RefreshCw, ShieldCheck } from 'lucide-react'
+import { Activity, AlertTriangle, CheckCircle2, History, RefreshCw, ShieldCheck } from 'lucide-react'
 import { useMemo } from 'react'
 import { supabase } from '../lib/supabase'
 import { EmptyState, LoadingState } from '../components/States'
 import DataStatusBanner from '../components/DataStatusBanner'
+import { Pager, usePager } from '../components/Pager'
+import ActivityTimeline from '../components/ActivityTimeline'
+import { buildActivityTimeline } from '../utils/activityTimeline'
 import useAsyncData from '../hooks/useAsyncData'
-import { money, periodLabel } from '../utils/formatters'
+import { isoDate, money, periodLabel, qualityLabel } from '../utils/formatters'
 import '../styles/management-intelligence.css'
 
 const SALES = 'superus_period_snapshots'
@@ -13,7 +16,7 @@ const STORES = ['307', '212', '600', '120', '033', '018']
 
 async function fetchHealth() {
   // Consultas enxutas: metadados, sem baixar dezenas de MB de JSONB.
-  const [salesResult, lossesResult, syncResult, anomaliesResult] = await Promise.allSettled([
+  const [salesResult, lossesResult, syncResult, anomaliesResult, plansResult] = await Promise.allSettled([
     supabase.from(SALES)
       .select('reference_date,current_start,current_end,store_count,quality,updated_at')
       .eq('snapshot_type', 'MONTHLY').eq('slug', 'monthly')
@@ -30,6 +33,9 @@ async function fetchHealth() {
       .select('reference_date,store_code,product_code,product_name,quantity,sales_value,implied_unit_price,benchmark_unit_price,difference_from_benchmark')
       .order('reference_date', { ascending: false })
       .order('difference_from_benchmark', { ascending: false }).limit(30),
+    supabase.from('store_action_plans')
+      .select('id,store_code,department,sector,title,owner_name,status,created_at,updated_at')
+      .order('updated_at', { ascending: false }).limit(30),
   ])
   const unwrap = (result) => {
     if (result.status === 'rejected') return { data: null, error: result.reason }
@@ -40,6 +46,7 @@ async function fetchHealth() {
     losses: unwrap(lossesResult),
     syncs: unwrap(syncResult),
     anomalies: unwrap(anomaliesResult),
+    plans: unwrap(plansResult),
   }
 }
 
@@ -71,6 +78,13 @@ export default function DataHealthPage() {
     ...row,
     difference: Number(row.difference_from_benchmark),
   })), [data])
+  const syncs = data?.syncs?.data || []
+  const alertPager = usePager(alerts.length, 10)
+  const syncPager = usePager(syncs.length, 8)
+  const timeline = useMemo(
+    () => buildActivityTimeline({ syncs, plans: data?.plans?.data || [] }, { limit: 30 }),
+    [syncs, data],
+  )
   return (
     <div className="page page-tight manager-page page-view-enter">
       <header className="manager-header">
@@ -92,7 +106,7 @@ export default function DataHealthPage() {
               <small><ShieldCheck size={14} /> Vendas mensais</small>
               <strong>{salesOk ? '6 / 6' : 'Verificar'}</strong>
               <span>{latestSales ? periodLabel(latestSales.current_start, latestSales.current_end) : statusOf(data.sales)}</span>
-              <span>{latestSales?.quality?.status || 'Qualidade indisponível'}</span>
+              <span>{latestSales?.quality?.status ? `Qualidade ${qualityLabel(latestSales.quality.status)}` : 'Qualidade indisponível'}</span>
             </article>
             <article>
               <small><CheckCircle2 size={14} /> Perdas</small>
@@ -125,9 +139,9 @@ export default function DataHealthPage() {
               <div className="manager-table-scroll">
                 <table className="manager-table">
                   <thead><tr><th>Data</th><th>Loja</th><th>Produto</th><th>Venda reportada</th><th>Valor unitário implícito</th><th>Mediana das lojas</th><th>Diferença estimada</th></tr></thead>
-                  <tbody>{alerts.map((row, index) => (
+                  <tbody>{alerts.slice(alertPager.start, alertPager.end).map((row, index) => (
                     <tr key={`${row.reference_date}-${row.store_code}-${row.product_code}-${index}`}>
-                      <td>{row.reference_date}</td>
+                      <td>{isoDate(row.reference_date)}</td>
                       <td>{row.store_code}</td>
                       <td>{row.product_name} <small>({row.product_code})</small></td>
                       <td><Currency value={row.sales_value} /></td>
@@ -137,20 +151,31 @@ export default function DataHealthPage() {
                     </tr>
                   ))}</tbody>
                 </table>
+                <Pager pager={alertPager} label="alertas" />
               </div>
             ) : <div className="manager-empty"><EmptyState message={data.anomalies.error ? 'A consulta de alertas está indisponível.' : 'Nenhuma divergência detectada nos snapshots recentes.'} /></div>}
           </section>
           <section className="manager-panel">
+            <div className="manager-panel-heading">
+              <h2><History size={18} /> Linha do tempo de atividades</h2>
+              <span>Importações e planos de ação, do mais recente</span>
+            </div>
+            <ActivityTimeline
+              events={timeline}
+              emptyMessage={data.syncs.error && data.plans.error ? 'Não foi possível carregar as atividades.' : 'Nenhuma atividade registrada ainda.'}
+            />
+          </section>
+          <section className="manager-panel">
             <div className="manager-panel-heading"><h2>Execuções de sincronização <b className="feature-new-badge">NOVO</b></h2><span>Histórico de auditoria</span></div>
-            {(data.syncs.data || []).length ? (
+            {syncs.length ? (
               <div className="manager-table-scroll"><table className="manager-table">
                 <thead><tr><th>Tipo</th><th>Período</th><th>Resultado</th><th>Início</th><th>Término</th><th>Mensagem</th></tr></thead>
-                <tbody>{data.syncs.data.map((run) => <tr key={run.id}>
-                  <td>{run.sync_type}</td><td>{run.period_start} a {run.period_end}</td>
-                  <td className={run.status === 'FAILED' ? 'manager-negative' : 'manager-positive'}>{run.status}</td>
+                <tbody>{syncs.slice(syncPager.start, syncPager.end).map((run) => <tr key={run.id}>
+                  <td>{run.sync_type}</td><td>{isoDate(run.period_start)} a {isoDate(run.period_end)}</td>
+                  <td className={run.status === 'FAILED' ? 'manager-negative' : run.status === 'SUCCESS' ? 'manager-positive' : undefined}>{run.status}</td>
                   <td>{formatDate(run.started_at)}</td><td>{formatDate(run.finished_at)}</td><td>{run.message || '—'}</td>
                 </tr>)}</tbody>
-              </table></div>
+              </table><Pager pager={syncPager} label="execuções" /></div>
             ) : <p className="manager-empty">{data.syncs.error ? 'Não foi possível carregar o histórico.' : 'Nenhuma execução registrada ainda. Os próximos ciclos do worker preencherão esta tabela.'}</p>}
           </section>
         </>

@@ -7,10 +7,10 @@
   gap: 12px;
   padding: 10px 14px;
   margin-bottom: 12px;
-  border: 1px solid var(--line, #e2e8f0);
+  border: 1px solid var(--line, var(--line-200));
   border-radius: 12px;
   background: var(--surface, #fff);
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.035);
+  box-shadow: 0 4px 14px rgba(25, 32, 28, 0.035);
 }
 
 .daily-history-info {
@@ -18,7 +18,7 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
-  color: var(--primary, #2563eb);
+  color: var(--primary);
 }
 
 .daily-history-info > div {
@@ -27,12 +27,12 @@
 }
 
 .daily-history-info strong {
-  color: #25324a;
+  color: var(--ink-700);
   font-size: 13px;
 }
 
 .daily-history-info span {
-  color: var(--muted, #667085);
+  color: var(--muted, var(--ink-500));
   font-size: 11px;
 }
 
@@ -44,7 +44,7 @@
 }
 
 .daily-history-actions label {
-  color: #475467;
+  color: #4d6157;
   font-size: 12px;
   font-weight: 750;
 }
@@ -52,11 +52,11 @@
 .daily-history-actions select {
   min-width: 190px;
   min-height: 44px;
-  border: 1px solid #d8e2ee;
+  border: 1px solid #e0e6e3;
   border-radius: 8px;
   padding: 0 11px;
   background: var(--surface, #fff);
-  color: #25324a;
+  color: var(--ink-700);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
@@ -65,24 +65,24 @@
 .daily-history-actions select:focus-visible,
 .daily-history-latest:focus-visible,
 .daily-history-error button:focus-visible {
-  outline: 3px solid #1d4ed8;
+  outline: 3px solid var(--brand-green-text);
   outline-offset: 2px;
 }
 
 .daily-history-latest {
   padding: 8px 10px;
   min-height: 36px;
-  border: 1px solid #dbeafe;
+  border: 1px solid var(--brand-green-soft);
   border-radius: 8px;
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: var(--brand-green-soft);
+  color: var(--brand-green-text);
   font-size: 11px;
   font-weight: 750;
 }
 
 .daily-history-message {
   margin: 0 0 10px;
-  color: #64748b;
+  color: var(--ink-500);
   font-size: 11px;
 }
 
@@ -94,7 +94,7 @@
   background: none;
   border: 0;
   padding: 0 2px;
-  color: #1d4ed8;
+  color: var(--brand-green-text);
   font-size: inherit;
   font-weight: 800;
   text-decoration: underline;
