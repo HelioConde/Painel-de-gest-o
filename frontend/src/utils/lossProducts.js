@@ -20,7 +20,8 @@ export function normalizeLossSearch(value) {
 
 export function isExcludedLossProduct(product) {
   const code = String(product?.product_code || '').replace(/\D/g, '')
-  return EXCLUDED_CODES.has(code) || EXCLUDED_NAMES.has(normalizeLossSearch(product?.product_name))
+  const name = normalizeLossSearch(product?.product_name)
+  return EXCLUDED_CODES.has(code) || EXCLUDED_NAMES.has(name) || EXCLUDED_NAME_TERMS.some((term) => name.includes(term))
 }
 
 function productSort(a, b) {

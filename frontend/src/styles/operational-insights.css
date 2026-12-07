@@ -11,7 +11,7 @@
   flex-direction: column;
   gap: 11px;
   min-width: 0;
-  border: 1px solid #e2eaf2;
+  border: 1px solid #e7edea;
   border-radius: 13px;
   padding: 17px;
   background: #fcfdff;
@@ -25,20 +25,20 @@
   font-size: .77rem;
 }
 .opportunity-card-top strong { color: #1f4d40; }
-.opportunity-card-top span { color: #697688; }
+.opportunity-card-top span { color: #5b7467; }
 .opportunity-card h3 {
   font-size: .92rem;
   line-height: 1.4;
-  color: #253448;
+  color: #303d37;
   margin: 0;
 }
 .opportunity-impact { display: grid; gap: 4px; }
-.opportunity-impact small { font-size: .75rem; color: #617081; }
+.opportunity-impact small { font-size: .75rem; color: #5b7467; }
 .opportunity-impact strong {
   font-size: clamp(1.2rem, 2.2vw, 1.5rem);
   font-weight: 800; color: #a63c3f; font-variant-numeric: tabular-nums;
 }
-.opportunity-card p { font-size: .8rem; color: #58677a; line-height: 1.5; margin: 0; flex: 1; }
+.opportunity-card p { font-size: .8rem; color: #5b7467; line-height: 1.5; margin: 0; flex: 1; }
 .opportunity-action, .insight-action {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   text-decoration: none; white-space: nowrap;
@@ -50,7 +50,7 @@
   height: 7px;
   overflow: hidden;
   border-radius: 99px;
-  background: #e4ebf0;
+  background: #e7edea;
   margin-bottom: 4px;
 }
 .insight-meter span {
@@ -63,15 +63,15 @@
   border-radius: 8px; background: #edf1f6;
 }
 .pareto-stack > div { flex: 0 0 auto; min-width: 0; }
-.pareto-stack-A { background: #276f9c; }
-.pareto-stack-B { background: #cf8e3b; }
-.pareto-stack-C { background: #97a7b7; }
+.pareto-stack-A { background: #c0352f; }
+.pareto-stack-B { background: #d99a2b; }
+.pareto-stack-C { background: #a9b5ae; }
 .pareto-legend { display: flex; flex-wrap: wrap; gap: 15px; padding: 0 20px 20px; font-size: .81rem; color: #536276; }
 .pareto-legend span { display: inline-flex; align-items: center; gap: 7px; }
 .pareto-dot { width: 10px; height: 10px; display: inline-block; border-radius: 3px; }
-.pareto-dot-A { background: #276f9c; }
-.pareto-dot-B { background: #cf8e3b; }
-.pareto-dot-C { background: #97a7b7; }
+.pareto-dot-A { background: #c0352f; }
+.pareto-dot-B { background: #d99a2b; }
+.pareto-dot-C { background: #a9b5ae; }
 .pareto-class { display: inline-flex; padding: 3px 9px; border-radius: 7px; font-size: .75rem; }
 .pareto-class-A { background: #e3f0f8; color: #17537f; }
 .pareto-class-B { background: #fff0d9; color: #885b20; }
@@ -90,3 +90,4 @@
   .opportunity-action, .insight-action { display: none !important; }
   .pareto-stack { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+.insight-meter--sales span { background: var(--brand-green, #009742); } /* participação na venda não é alerta */

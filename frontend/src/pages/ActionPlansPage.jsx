@@ -1,10 +1,13 @@
-import { ClipboardCheck, Plus, RefreshCw, Save } from 'lucide-react'
+import { ClipboardCheck, History, Plus, RefreshCw, Save } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { supabase } from '../lib/supabase'
 import { EmptyState, LoadingState } from '../components/States'
+import { Pager, usePager } from '../components/Pager'
 import useAsyncData from '../hooks/useAsyncData'
+import ActivityTimeline from '../components/ActivityTimeline'
+import { buildActivityTimeline } from '../utils/activityTimeline'
 import '../styles/management-intelligence.css'
 
 const STORES = [
@@ -71,11 +74,13 @@ export default function ActionPlansPage() {
   const records = useMemo(() => (data || []).filter((item) =>
     (!storeFilter || item.store_code === storeFilter) &&
     (!statusFilter || item.status === statusFilter)), [data, storeFilter, statusFilter])
+  const planPager = usePager(records.length, 10, storeFilter + '|' + statusFilter)
   const pending = (data || []).filter((plan) => plan.status === 'PENDENTE').length
   const inProgress = (data || []).filter((plan) => plan.status === 'EM_ANDAMENTO').length
   const overdue = (data || []).filter((plan) =>
     plan.due_date && plan.due_date < new Date().toLocaleDateString('en-CA') &&
     !['CONCLUIDO', 'CANCELADO'].includes(plan.status)).length
+  const timeline = useMemo(() => buildActivityTimeline({ plans: data || [] }, { limit: 15 }), [data])
   const setValue = (key, value) => setForm((prev) => ({ ...prev, [key]: value }))
 
   async function savePlan(event) {
@@ -185,7 +190,7 @@ export default function ActionPlansPage() {
             {records.length ? (
               <div className="manager-table-scroll"><table className="manager-table">
                 <thead><tr><th>Loja</th><th>Departamento / setor</th><th>Ação</th><th>Responsável</th><th>Prazo</th><th>Situação</th></tr></thead>
-                <tbody>{records.map((plan) => <tr key={plan.id}>
+                <tbody>{records.slice(planPager.start, planPager.end).map((plan) => <tr key={plan.id}>
                   <td>{plan.store_code}</td><td>{plan.department} · {plan.sector || 'Geral'}</td>
                   <th scope="row"><strong>{plan.title}</strong><small>{plan.description || '—'}</small></th>
                   <td>{plan.owner_name || '—'}</td><td>{plan.due_date || '—'}</td>
@@ -193,9 +198,18 @@ export default function ActionPlansPage() {
                     {STATUSES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
                   </select></td>
                 </tr>)}</tbody>
-              </table></div>
+              </table><Pager pager={planPager} label="planos" /></div>
             ) : <div className="manager-empty"><EmptyState message="Nenhum plano encontrado. Registre a primeira ação para acompanhar seus resultados." /></div>}
           </section>
+          {timeline.length ? (
+            <section className="manager-panel">
+              <div className="manager-panel-heading">
+                <h2><History size={18} /> Linha do tempo</h2>
+                <span>Planos criados e atualizados, do mais recente</span>
+              </div>
+              <ActivityTimeline events={timeline} />
+            </section>
+          ) : null}
         </>
       ) : null}
     </div>

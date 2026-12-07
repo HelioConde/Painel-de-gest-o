@@ -1,10 +1,12 @@
-import { Store, ChevronDown, AlertTriangle } from "lucide-react";
+import { Store, ChevronDown, AlertTriangle, TrendingDown, TrendingUp } from "lucide-react";
+import { SectorIcon } from "../components/dashboard/DashboardPrimitives";
 import { useState } from "react";
 import { EmptyState, ErrorState, LoadingState } from "../components/States";
 import useAsyncData from "../hooks/useAsyncData";
 import { getMonthlySector, getMonthlySectorRange } from "../services/liveSales";
 import { money, percent } from "../utils/formatters";
 import { rollupSetores } from "../utils/vendaSetor";
+import { storeTag } from "../utils/losses";
 import { detectAnomalias } from "../utils/anomalias";
 import "./VendaSetorPage.css";
 
@@ -83,6 +85,8 @@ export default function VendaSetorPage() {
   const { meses, mesAtual, mesAnterior, rollup } = data;
   const { rede, setores } = rollup;
   const anomalias = detectAnomalias(rollup);
+  // Barra relativa ao maior setor: com 17 setores, a maior fatia fica perto de 25%.
+  const maxPart = Math.max(...setores.map((x) => Number(x.participacao) || 0), 1);
 
   function toggle(nome) {
     setExpanded((prev) => {
@@ -133,7 +137,7 @@ export default function VendaSetorPage() {
           <ul>
             {anomalias.slice(0, 4).map((a) => (
               <li key={a.sector_name} className={"vs-anom vs-anom--" + a.severidade}>
-                <span className="vs-anom-dir" aria-hidden="true">{a.direcao === "queda" ? "▼" : "▲"}</span>
+                <span className={"vs-anom-dir " + (a.direcao === "queda" ? "vs-down" : "vs-up")} aria-hidden="true">{a.direcao === "queda" ? <TrendingDown size={15} /> : <TrendingUp size={15} />}</span>
                 <strong className="vs-anom-name">{a.sector_name}</strong>
                 <span className={"vs-anom-var " + classeVar(a.variacao)}>{percent(a.variacao)}</span>
                 <span className="vs-anom-impacto">{money(a.impacto)}</span>
@@ -143,6 +147,7 @@ export default function VendaSetorPage() {
         </section>
       )}
 
+      <section className="vs-panel">
       <div className="vs-colhead" aria-hidden="true">
         <span />
         <span>Setor</span>
@@ -164,11 +169,14 @@ export default function VendaSetorPage() {
                 onClick={() => toggle(s.sector_name)}
               >
                 <ChevronDown className={"vs-chevron" + (open ? " open" : "")} size={16} aria-hidden="true" />
-                <span className="vs-name">{s.sector_name}</span>
+                <span className="vs-name"><SectorIcon name={s.sector_name} size={15} />{s.sector_name}</span>
                 <span className="vs-cur">{money(s.atual)}</span>
                 <span className="vs-prev">{money(s.anterior)}</span>
                 <span className={"vs-var " + classeVar(s.variacao)}>{percent(s.variacao)}</span>
-                <span className="vs-part">{labelPart(s.participacao)}</span>
+                <span className="vs-part">
+                  <b className="vs-part-track" aria-hidden="true"><i style={{ width: `${Math.min(100, ((Number(s.participacao) || 0) / maxPart) * 100)}%` }} /></b>
+                  {labelPart(s.participacao)}
+                </span>
               </button>
               {open && (
                 <table className="vs-lojas">
@@ -183,7 +191,7 @@ export default function VendaSetorPage() {
                   <tbody>
                     {s.lojas.map((l) => (
                       <tr key={l.store_code}>
-                        <td>Loja {l.store_code}</td>
+                        <td>{storeTag(l.store_code)}</td>
                         <td>{money(l.atual)}</td>
                         <td>{money(l.anterior)}</td>
                         <td className={classeVar(l.variacao)}>{percent(l.variacao)}</td>
@@ -196,6 +204,7 @@ export default function VendaSetorPage() {
           );
         })}
       </ul>
+      </section>
     </div>
   );
 }

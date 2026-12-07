@@ -67,7 +67,7 @@
   .hierarchy-panel .hierarchy-summary-values strong { font-size: var(--print-body-size) !important; line-height: 1.25 !important; }
   .hierarchy-panel .hierarchy-name strong { font-weight: 850 !important; color: #1d2d44 !important; }
   .hierarchy-panel .section-heading h2 { font-size: 9.4pt !important; color: var(--print-primary) !important; margin: 0 !important; }
-  .hierarchy-panel .table-legend { font-size: 7.5pt !important; letter-spacing: 0; color: #718098 !important; font-weight: 850 !important; }
+  .hierarchy-panel .table-legend { font-size: 7.5pt !important; letter-spacing: 0; color: #626f84 !important; font-weight: 850 !important; }
   .hierarchy-summary-label { padding: 0 !important; border: 0 !important; }
   .hierarchy-summary-label strong { font-size: 9.2pt !important; text-transform: uppercase !important; }
   .hierarchy-summary-label span, .hierarchy-summary-values small { display: none !important; }
@@ -83,7 +83,7 @@
   .event-store-table tfoot { display: table-footer-group !important; }
   .event-store-table tr { display: table-row !important; break-inside: avoid !important; }
   .event-store-table th, .event-store-table td { display: table-cell !important; width: auto !important; padding: 2.6mm 2.8mm !important; font-size: 8.8pt !important; text-align: right !important; border-bottom: .25mm solid #e7edf5 !important; }
-  .event-store-table th { background: #f4f7fb !important; color: #718098 !important; font-size: 7.8pt !important; text-transform: uppercase !important; font-weight: 900 !important; }
+  .event-store-table th { background: #f4f7fb !important; color: #626f84 !important; font-size: 7.8pt !important; text-transform: uppercase !important; font-weight: 900 !important; }
   .event-store-table th:first-child, .event-store-table td:first-child { width: 34% !important; text-align: left !important; }
   .event-store-table tbody tr.store-307 td { background: #eef4ff !important; }
   .event-store-table tbody tr.store-212 td { background: #eefaf3 !important; }
@@ -126,7 +126,7 @@
   .loss-top-panel .section-heading h2 { font-size: 10.2pt !important; margin: 0 !important; color: #132138 !important; }
   .loss-top-panel .section-heading .loss-top-store-tag,
   .loss-top-panel .section-heading p { display: none !important; }
-  .loss-top-panel .section-kicker { font-size: 7.2pt !important; color: #64748b !important; }
+  .loss-top-panel .section-kicker { font-size: 7.2pt !important; color: #606f85 !important; }
   .loss-top-sector-count { font-size: 7.2pt !important; padding: 1.6mm 2.4mm !important; background: #fff2e6 !important; color: #b54708 !important; }
   .loss-top-masonry { display: block !important; column-count: 2 !important; column-gap: 5mm !important; padding: 0 !important; }
   .loss-top-column { display: contents !important; }
@@ -250,7 +250,7 @@
   }
 
   .kpi-card-top > span {
-    color: #617086 !important;
+    color: #606e84 !important;
     font-size: 6.5pt !important;
     font-weight: 900 !important;
     letter-spacing: .025em !important;
@@ -352,7 +352,7 @@
   }
 
   .section-card-header span {
-    color: #718096 !important;
+    color: #626f82 !important;
     font-size: 6.2pt !important;
     letter-spacing: .07em !important;
   }
@@ -1065,7 +1065,7 @@
     content: "Acima meta";
     font-size: 4.8pt;
     line-height: 1;
-    color: #64748b;
+    color: #606f85;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .02em;
@@ -2376,3 +2376,10 @@
     font-size: 8.2pt !important;
   }
 }
+
+/* Impressão de Perdas: setor sem perda (atual e anterior zerados) não entra no papel. */
+@media print {
+  .loss-summary-table tbody tr.loss-row-empty,
+  .loss-target-row.loss-row-empty { display: none !important; }
+}
+

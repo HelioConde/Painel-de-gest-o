@@ -3,15 +3,17 @@ import { ChartPie, ClipboardPlus, RefreshCw } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { LoadingState, EmptyState } from '../components/States'
+import { Pager, usePager } from '../components/Pager'
 import DataStatusBanner from '../components/DataStatusBanner'
 import useAsyncData from '../hooks/useAsyncData'
 import { getLatestLossRun } from '../services/losses'
 import { money, periodLabel } from '../utils/formatters'
+import { LOSS_STORE_ORDER, storeTag } from '../utils/losses'
 import { actionPlanLink, lossPareto } from '../utils/operationalInsights'
 import '../styles/management-intelligence.css'
 import '../styles/operational-insights.css'
 
-const STORES = [['307','Loja 01'],['212','Loja 02'],['600','Loja 03'],['120','Loja 04'],['033','Loja 05'],['018','Loja 06']]
+const STORES = LOSS_STORE_ORDER.map((code) => [code, storeTag(code)])
 const DECIMAL = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 const asPercent = (value) => DECIMAL.format(value) + '%'
 
@@ -20,7 +22,6 @@ export default function LossParetoPage() {
   const [sector, setSector] = useState('')
   const [classification, setClassification] = useState('')
   const [term, setTerm] = useState('')
-  const [showAll, setShowAll] = useState(false)
   const { data, loading, error, refreshing, refresh } = useAsyncData(() => getLatestLossRun(), [])
 
   const sectors = useMemo(() => [...new Set((data?.rows || [])
@@ -30,7 +31,8 @@ export default function LossParetoPage() {
   const available = pareto.products.filter((item) => (!classification || item.classification === classification) &&
     (!term || (item.code + ' ' + item.name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
       .includes(term.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim())))
-  const visible = showAll ? available.slice(0, 200) : available.slice(0, 40)
+  const pager = usePager(available.length, 20, [store, sector, classification, term].join('|'))
+  const visible = available.slice(pager.start, pager.end)
   const topTenShare = pareto.total > 0 ? pareto.products.slice(0, 10).reduce((sum, item) => sum + item.value, 0) / pareto.total * 100 : 0
 
   function planLink(product) {
@@ -66,13 +68,13 @@ export default function LossParetoPage() {
           <section className="manager-panel">
             <div className="manager-panel-heading"><h2>Escopo da análise</h2><span>Os percentuais são recalculados em cada filtro</span></div>
             <div className="manager-controls">
-              <label className="manager-select">Loja<select value={store} onChange={(event) => { setStore(event.target.value); setSector(''); setShowAll(false) }}>
-                <option value="">Todas as lojas</option>{STORES.map(([code, name]) => <option key={code} value={code}>{name} · {code}</option>)}
+              <label className="manager-select">Loja<select value={store} onChange={(event) => { setStore(event.target.value); setSector('') }}>
+                <option value="">Todas as lojas</option>{STORES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
               </select></label>
-              <label className="manager-select">Setor<select value={sector} onChange={(event) => { setSector(event.target.value); setShowAll(false) }}>
+              <label className="manager-select">Setor<select value={sector} onChange={(event) => { setSector(event.target.value) }}>
                 <option value="">Todos os setores</option>{sectors.map((name) => <option key={name} value={name}>{name}</option>)}
               </select></label>
-              <label className="manager-select">Classe<select value={classification} onChange={(event) => { setClassification(event.target.value); setShowAll(false) }}>
+              <label className="manager-select">Classe<select value={classification} onChange={(event) => { setClassification(event.target.value) }}>
                 <option value="">Todas</option><option value="A">A · concentração principal</option>
                 <option value="B">B · intermediários</option><option value="C">C · demais</option>
               </select></label>
@@ -110,7 +112,7 @@ export default function LossParetoPage() {
                 </tr>
               ))}</tbody>
             </table>
-            {!showAll && available.length > 40 ? <button type="button" className="manager-small-button" onClick={() => setShowAll(true)}>Ver mais resultados (até 200)</button> : null}
+            <Pager pager={pager} label="produtos" />
             </div> : <p className="manager-empty">Não há perdas válidas no recorte selecionado.</p>}
           </section>
           <p className="manager-explanation">A Curva ABC é uma classificação de concentração de custos, não uma medida de causa, desperdício evitável ou margem. Investigue os produtos de maior impacto antes de definir ações.</p>

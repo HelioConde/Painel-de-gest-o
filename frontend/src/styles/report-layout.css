@@ -14,17 +14,17 @@
 
 .table-carousel-store[class*="store-tone-"] strong,
 .table-carousel-store[class*="store-tone-"] .table-carousel-store-kicker {
-  color: #24324a;
+  color: #303e37;
 }
 
 .table-carousel-store[class*="store-tone-"] small {
-  color: #667085;
+  color: var(--ink-500);
 }
 
 .table-carousel-store[class*="store-tone-"] .table-carousel-code,
 .table-carousel-store[class*="store-tone-"] .table-carousel-store-icon {
   background: rgba(var(--store-tone), .1);
-  color: #24324a;
+  color: #303e37;
   border-color: rgba(var(--store-tone), .16);
 }
 
@@ -443,7 +443,7 @@
     font-style: normal;
     font-weight: 800;
     letter-spacing: .02em;
-    color: #667085;
+    color: var(--ink-500);
   }
 
   .page-daily .hierarchy-panel .hierarchy-values > :nth-child(1)::before,
@@ -555,7 +555,7 @@
   .page-daily .hierarchy-panel .hierarchy-summary-values small,
   .page-monthly .hierarchy-panel .hierarchy-summary-values small {
     display: block;
-    color: #667085;
+    color: var(--ink-500);
     font-size: 9px;
     font-weight: 700;
   }

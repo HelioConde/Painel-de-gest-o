@@ -1,11 +1,18 @@
-import { AlertTriangle, RefreshCw, ShieldAlert, TrendingUp, Target } from 'lucide-react'
-import { useMemo } from 'react'
+import { AlertTriangle, ClipboardCheck, Plus, RefreshCw, ShieldAlert, TrendingUp, Target } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useAuth } from '../auth/AuthProvider'
+import { hasPermission } from '../auth/permissions'
+import { supabase } from '../lib/supabase'
 import DataStatusBanner from '../components/DataStatusBanner'
+import { Pager, usePager } from '../components/Pager'
 import { EmptyState, LoadingState } from '../components/States'
 import useAsyncData from '../hooks/useAsyncData'
 import { getLatestLossRun } from '../services/losses'
 import { money, periodLabel } from '../utils/formatters'
+import { storeTag } from '../utils/losses'
 import { buildLossAlerts, buildStoreBenchmark, LOSS_ALERT_THRESHOLDS } from '../utils/lossAnalytics'
+import { followUpSummary, linkPlansToAlerts, occurrencePlanHref } from '../utils/lossOccurrences'
 import '../styles/management-intelligence.css'
 
 const DECIMAL = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
@@ -17,12 +24,62 @@ const TYPE_META = {
   meta: { label: 'Setor acima da meta', icon: Target },
 }
 
+const FOLLOW_UP = {
+  SEM_PLANO: { label: 'Sem plano', tone: 'alert' },
+  PENDENTE: { label: 'Pendente', tone: 'neutral' },
+  EM_ANDAMENTO: { label: 'Em andamento', tone: 'neutral' },
+  VENCIDO: { label: 'Prazo vencido', tone: 'alert' },
+  CONCLUIDO: { label: 'Concluído', tone: 'done' },
+}
+
+const FILTERS = [
+  ['', 'Todas'],
+  ['SEM_PLANO', 'Sem plano'],
+  ['ACOMPANHANDO', 'Em acompanhamento'],
+  ['VENCIDO', 'Prazo vencido'],
+  ['CONCLUIDO', 'Concluídas'],
+]
+
+const matchesFilter = (item, filter) =>
+  !filter ||
+  (filter === 'ACOMPANHANDO' ? ['PENDENTE', 'EM_ANDAMENTO'].includes(item.followUp) : item.followUp === filter)
+
+// Mesma leitura de Planos de ação; se o papel não puder ler a tabela, a tela
+// continua mostrando os alertas, só sem a coluna de acompanhamento preenchida.
+async function fetchLossPlans() {
+  const { data, error } = await supabase
+    .from('store_action_plans')
+    .select('id,store_code,department,sector,title,status,due_date,created_at')
+    .eq('department', 'PERDAS')
+    .order('created_at', { ascending: false })
+    .limit(500)
+  if (error) throw error
+  return data || []
+}
+
 export default function PerdasAlertasPage() {
+  const { role } = useAuth()
+  const canPlan = hasPermission(role, 'planosAcao')
   const { data, loading, error, refreshing, refresh } = useAsyncData(() => getLatestLossRun(), [])
+  const plansState = useAsyncData(() => (canPlan ? fetchLossPlans() : Promise.resolve([])), [canPlan])
+  const [filter, setFilter] = useState('')
 
   const rows = data?.rows || []
-  const alerts = useMemo(() => buildLossAlerts(rows), [rows])
   const benchmark = useMemo(() => buildStoreBenchmark(rows), [rows])
+  const occurrences = useMemo(
+    () =>
+      linkPlansToAlerts(buildLossAlerts(rows), plansState.data || [], {
+        since: String(data?.current_start || '').slice(0, 10),
+        today: new Date().toLocaleDateString('en-CA'),
+      }),
+    [rows, plansState.data, data?.current_start],
+  )
+  const alerts = occurrences
+  const followUp = useMemo(() => followUpSummary(occurrences), [occurrences])
+  const visible = useMemo(() => occurrences.filter((item) => matchesFilter(item, filter)), [occurrences, filter])
+  const competencia = data ? periodLabel(data.current_start, data.current_end) : ''
+  const pager = usePager(visible.length, 10, (data?.current_start || '') + '|' + filter)
+  const plansReady = canPlan && !plansState.error && Boolean(plansState.data)
 
   const altas = alerts.filter((item) => item.severity === 'alta')
   const medias = alerts.filter((item) => item.severity !== 'alta')
@@ -37,11 +94,19 @@ export default function PerdasAlertasPage() {
           </span>
           <h1>Alertas de perda</h1>
           <p>
-            Picos de perda vs ano anterior, lojas acima da média da rede e setores acima da meta —
-            reunidos para triagem rápida.
+            Picos de perda vs ano anterior, lojas acima da média da rede e setores acima da meta.
+            Cada ocorrência mostra se já tem plano de ação e em que situação ele está.
           </p>
         </div>
-        <button type="button" className="manager-refresh" disabled={refreshing} onClick={refresh}>
+        <button
+          type="button"
+          className="manager-refresh"
+          disabled={refreshing || plansState.refreshing}
+          onClick={() => {
+            refresh()
+            plansState.refresh()
+          }}
+        >
           <RefreshCw size={16} /> Atualizar
         </button>
       </header>
@@ -80,9 +145,20 @@ export default function PerdasAlertasPage() {
               <strong>{money(benchmark.network.loss_value)}</strong>
               <span>{asPercent(benchmark.network.loss_percent)} do faturamento</span>
             </article>
+            {plansReady ? (
+              <article>
+                <small>Acompanhamento</small>
+                <strong>
+                  {followUp.covered} de {followUp.total}
+                </strong>
+                <span>
+                  {followUp.SEM_PLANO} sem plano · {followUp.VENCIDO} com prazo vencido
+                </span>
+              </article>
+            ) : null}
             <article>
               <small>Loja com maior % perda</small>
-              <strong>{piorLoja ? piorLoja.store_name : '—'}</strong>
+              <strong className="manager-kpi-text">{piorLoja ? storeTag(piorLoja.store_code) : '—'}</strong>
               <span>
                 {piorLoja ? `${asPercent(piorLoja.loss_percent)} · ${money(piorLoja.loss_value)}` : 'Sem dados'}
               </span>
@@ -94,9 +170,32 @@ export default function PerdasAlertasPage() {
               <h2>Ocorrências</h2>
               <span>Ordenadas por prioridade e valor</span>
             </div>
-            {alerts.length ? (
+            {canPlan && plansState.error ? (
+              <p className="manager-notice manager-notice--warning" role="alert">
+                Não foi possível ler os planos de ação; a situação de cada ocorrência não aparece agora.
+              </p>
+            ) : null}
+            {plansReady && alerts.length ? (
+              <div className="occurrence-filters" role="group" aria-label="Filtrar ocorrências por acompanhamento">
+                {FILTERS.map(([value, label]) => {
+                  const count = occurrences.filter((item) => matchesFilter(item, value)).length
+                  return (
+                    <button
+                      key={value || 'all'}
+                      type="button"
+                      className="manager-small-button"
+                      aria-pressed={filter === value}
+                      onClick={() => setFilter(value)}
+                    >
+                      {label} <b>{count}</b>
+                    </button>
+                  )
+                })}
+              </div>
+            ) : null}
+            {visible.length ? (
               <div className="manager-table-scroll">
-                <table className="manager-table">
+                <table className="manager-table occurrence-table">
                   <thead>
                     <tr>
                       <th>Prioridade</th>
@@ -104,10 +203,11 @@ export default function PerdasAlertasPage() {
                       <th>Loja</th>
                       <th>Detalhe</th>
                       <th>Valor</th>
+                      {plansReady ? <th>Acompanhamento</th> : null}
                     </tr>
                   </thead>
                   <tbody>
-                    {alerts.map((alert, index) => {
+                    {visible.slice(pager.start, pager.end).map((alert, index) => {
                       const meta = TYPE_META[alert.type] || { label: alert.type, icon: AlertTriangle }
                       const Icon = meta.icon
                       const detail =
@@ -119,7 +219,7 @@ export default function PerdasAlertasPage() {
                       return (
                         <tr key={`${alert.type}-${alert.store_code}-${alert.sector || index}`}>
                           <td>
-                            <strong className={`pareto-class pareto-class-${alert.severity === 'alta' ? 'A' : 'B'}`}>
+                            <strong className={`occurrence-status occurrence-status--${alert.severity === 'alta' ? 'alert' : 'warning'}`}>
                               {alert.severity === 'alta' ? 'ALTA' : 'ATENÇÃO'}
                             </strong>
                           </td>
@@ -129,17 +229,38 @@ export default function PerdasAlertasPage() {
                             </span>
                           </td>
                           <th scope="row">
-                            <strong>{alert.store_name}</strong>
-                            <small>Loja {alert.store_code}</small>
+                            <strong>{storeTag(alert.store_code)}</strong>
                           </th>
                           <td>{detail}</td>
                           <td className="manager-negative">{money(alert.loss_value)}</td>
+                          {plansReady ? (
+                            <td>
+                              <div className="occurrence-follow-up">
+                                <span className={`occurrence-status occurrence-status--${FOLLOW_UP[alert.followUp].tone}`}>
+                                  {FOLLOW_UP[alert.followUp].label}
+                                </span>
+                                {alert.plan ? (
+                                  <Link className="occurrence-action" to="/planos-acao" title={alert.plan.title}>
+                                    <ClipboardCheck size={14} aria-hidden="true" /> Ver plano
+                                    {alert.plan.due_date ? <small>prazo {alert.plan.due_date.split('-').reverse().join('/')}</small> : null}
+                                  </Link>
+                                ) : (
+                                  <Link className="occurrence-action occurrence-action--create" to={occurrencePlanHref(alert, competencia)}>
+                                    <Plus size={14} aria-hidden="true" /> Criar plano
+                                  </Link>
+                                )}
+                              </div>
+                            </td>
+                          ) : null}
                         </tr>
                       )
                     })}
                   </tbody>
                 </table>
+                <Pager pager={pager} label="ocorrências" />
               </div>
+            ) : alerts.length ? (
+              <p className="manager-empty">Nenhuma ocorrência nesta situação.</p>
             ) : (
               <p className="manager-empty">
                 Nenhum alerta no período: nenhuma loja com pico YoY ≥ {LOSS_ALERT_THRESHOLDS.yoySpikePercent}%,
@@ -154,7 +275,7 @@ export default function PerdasAlertasPage() {
               <span>Perda sobre faturamento, do maior para o menor</span>
             </div>
             <div className="manager-table-scroll">
-              <table className="manager-table">
+              <table className="manager-table benchmark-table">
                 <thead>
                   <tr>
                     <th>Posição</th>
@@ -169,8 +290,7 @@ export default function PerdasAlertasPage() {
                     <tr key={store.store_code}>
                       <td>{store.rank}</td>
                       <th scope="row">
-                        <strong>{store.store_name}</strong>
-                        <small>Loja {store.store_code}</small>
+                        <strong>{storeTag(store.store_code)}</strong>
                       </th>
                       <td>{asPercent(store.loss_percent)}</td>
                       <td className={store.vs_network_pp > 0 ? 'manager-negative' : 'manager-positive'}>

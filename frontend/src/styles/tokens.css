@@ -1,0 +1,146 @@
+/* ============================================================
+   Design tokens — Painel de Gestão (Primor)
+   Fonte única de cor, tipografia, espaço, raio, sombra e movimento.
+   Documentação: docs/design-system.md
+
+   Cores OFICIAIS da marca, extraídas dos pixels de public/primor-icon.png
+   (mesmos valores nas logos de src/assets). NÃO substituir por outra paleta.
+     Verde Primor    #009742  rgb(0,151,66)
+     Vermelho Primor #D82A23  rgb(216,42,35)
+   Variações abaixo só mudam luminosidade, para cumprir contraste WCAG AA:
+     #009742 em branco = 3,81:1 (não serve para texto pequeno) → texto usa
+     --brand-green-text (#007a35 = 5,48:1). Vermelho em branco = 4,91:1 (ok).
+   ============================================================ */
+:root {
+  /* Marca */
+  --brand-green: #009742;
+  --brand-green-text: #007a35;
+  --brand-green-strong: #006b2e;
+  --brand-green-deep: #0c2418;
+  /* Sidebar: vidro claro (Light Glass). Texto escuro sobre branco ≥ 0,78 →
+     #2f3d36 ≈ 10:1 e #5b6a62 ≈ 5,4:1 (AA). O verde-escuro saturado não era legível. */
+  --sidebar-bg: rgba(255, 255, 255, 0.78);
+  --sidebar-text: #2f3d36;
+  --sidebar-text-muted: #5b6a62;
+  --brand-green-soft: #e7f5ed;
+  --brand-green-line: #b9e2c9;
+  --brand-red: #d82a23;
+  --brand-red-text: #b8221c;
+  --brand-red-soft: #fdeceb;
+  --brand-red-line: #f4c2bf;
+
+  /* Neutros (tingidos de verde muito leve para conversar com a marca) */
+  --ink-900: #14201a;
+  --ink-700: #2f3d36;
+  --ink-500: #5b6a62;
+  --ink-400: #5e6b65;
+  --line-200: #dfe6e2;
+  --line-100: #edf1ef;
+  --surface-0: #ffffff;
+  --surface-50: #f7f9f8;
+  --surface-100: #f1f4f2;
+  --canvas: #f4f6f5;
+
+  /* Semântica */
+  --color-positive: var(--brand-green-text);
+  --color-positive-bg: var(--brand-green-soft);
+  --color-negative: var(--brand-red-text);
+  --color-negative-bg: var(--brand-red-soft);
+  --color-warning: #9a5b00;
+  --color-warning-bg: #fff6e0;
+  --color-focus: var(--brand-green-strong);
+
+  /* Tipografia — escala fixa por papel (6 tamanhos) */
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-xs: 0.75rem;   /* rótulos, badges */
+  --text-sm: 0.8125rem; /* tabelas, legendas */
+  --text-md: 0.9375rem; /* corpo */
+  --text-lg: 1.125rem;  /* títulos de seção */
+  --text-xl: 1.5rem;    /* números de KPI */
+  --text-2xl: 1.875rem; /* título da página */
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+  --weight-medium: 600;
+  --weight-bold: 750;
+  --tracking-label: 0.06em;
+
+  /* Espaço (base 4px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Raio: pouco arredondado, sem "pílula em tudo" */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Sombra: discreta; profundidade vem de borda + superfície */
+  --shadow-sm: 0 1px 2px rgba(20, 32, 26, 0.06);
+  --shadow-md: 0 6px 18px rgba(20, 32, 26, 0.07);
+  --shadow-overlay: 0 18px 48px rgba(12, 36, 24, 0.22);
+
+  /* Light Glass: vidro branco fosco sobre fundo claro com halos da marca.
+     Opacidade 0,72–0,86: o texto fica sobre ~#fbfcfb, contraste igual ao do branco. */
+  --canvas-warm: #f2f5f2;
+  --halo-green: rgba(0, 151, 66, 0.16);
+  --halo-green-soft: rgba(0, 151, 66, 0.1);
+  --halo-red: rgba(216, 42, 35, 0.09);
+  --glass-bg: rgba(255, 255, 255, 0.68);
+  --glass-bg-strong: rgba(255, 255, 255, 0.86);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.5);
+  --glass-border: rgba(255, 255, 255, 0.9);
+  --glass-edge: rgba(20, 32, 26, 0.07);
+  --glass-blur: 20px;
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 1px 2px rgba(20, 32, 26, 0.04),
+    0 10px 30px rgba(20, 32, 26, 0.06);
+  --glass-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 4px rgba(20, 32, 26, 0.05),
+    0 16px 40px rgba(20, 32, 26, 0.09);
+  --radius-xl: 18px;
+
+  /* Movimento */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+
+  /* Linguagem de movimento (skills animation-principles + motion-art-direction):
+     personalidade "Corporate" — rápida, sem overshoot (dado financeiro não quica).
+     Uma curva de entrada, uma de saída, uma de reposicionamento. */
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 150ms;   /* hover/press de botão */
+  --dur-card: 200ms;    /* hover de card, borda, sombra */
+  --dur-menu: 200ms;    /* submenu, popover */
+  --dur-modal: 220ms;   /* modal, backdrop */
+  --dur-page: 260ms;    /* troca de tela */
+  --dur-enter: 300ms;   /* entrada de bloco */
+  --dur-chart: 560ms;   /* barras e medidores */
+  --stagger: 40ms;      /* cascata; teto ~200ms por grupo */
+  --travel: 8px;        /* deslocamento máximo das entradas */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --travel: 0px;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

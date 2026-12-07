@@ -36,6 +36,7 @@ import primorLogoSquare from "../assets/primor-logo-square.png";
 import { useAuth } from "../auth/AuthProvider";
 import "../styles/new-features.css";
 import "../styles/sidebar-groups.css";
+import { watchTableLabels } from "../utils/tableLabels.js";
 import { groupForPath, groupVisibleNavigation, splitReportSections } from "../utils/navigationSections.js";
 
 const NAV = [
@@ -289,6 +290,8 @@ export default function AppShell({ children }) {
   const [installBannerOpen, setInstallBannerOpen] = useState(false);
   const [iosInstallHelp, setIosInstallHelp] = useState(false);
   const installPromptRef = useRef(null);
+  const mainRef = useRef(null);
+  useEffect(() => (mainRef.current ? watchTableLabels(mainRef.current) : undefined), []);
   const navigate = useNavigate();
   const location = useLocation();
   const [expandedSections, setExpandedSections] = useState(() => ({
@@ -299,10 +302,13 @@ export default function AppShell({ children }) {
   const visibleNavigation = NAV.filter((item) =>
     hasPermission(item.permission),
   );
+  // Fechamento Mensal entra logo depois de Venda Mensal (ou na posição 3 se ela não estiver visível).
+  const monthlyIndex = visibleNavigation.findIndex((item) => item.to === "/mensal");
+  const closeAt = monthlyIndex >= 0 ? monthlyIndex + 1 : 3;
   const navigation =
     isMonthlyCloseWindow() && hasPermission("fechamentoMensal")
       ? [
-          ...visibleNavigation.slice(0, 3),
+          ...visibleNavigation.slice(0, closeAt),
           {
             to: "/fechamento-mensal",
             label: "Fechamento Mensal",
@@ -311,7 +317,7 @@ export default function AppShell({ children }) {
             icon: Star,
             permission: "fechamentoMensal",
           },
-          ...visibleNavigation.slice(3),
+          ...visibleNavigation.slice(closeAt),
         ]
       : visibleNavigation;
 
@@ -546,7 +552,7 @@ export default function AppShell({ children }) {
         />
       )}
 
-      <main className="main-area">
+      <main className="main-area" ref={mainRef}>
         <div className="mobile-topbar">
           <button
             className="icon-button"

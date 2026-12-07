@@ -29,7 +29,7 @@
   font-size: 9px;
   font-weight: 800;
   letter-spacing: .105em;
-  color: #8391a5;
+  color: #5f7269;
   user-select: none;
 }
 .app-shell .sidebar .nav-list .nav-section .nav-item {
@@ -73,7 +73,7 @@
   align-items: center;
   gap: 10px;
   padding: 0 10px;
-  border: 1px solid rgba(130, 158, 189, .12);
+  border: 1px solid rgba(148, 171, 160, .12);
   border-radius: 9px;
   background: rgba(255,255,255,.035);
   color: #b6c3d5;
@@ -117,7 +117,7 @@
   gap: 1px;
   margin: 3px 0 2px 16px;
   padding-left: 8px;
-  border-left: 1px solid rgba(154, 175, 201, .24);
+  border-left: 1px solid rgba(168, 187, 178, .24);
 }
 .app-shell .sidebar .nav-list .nav-subitems[hidden] {
   display: none !important;

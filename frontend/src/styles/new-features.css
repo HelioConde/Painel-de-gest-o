@@ -75,16 +75,16 @@
     place-items: center;
     margin: 0;
     padding: 0;
-    border: 1px solid rgba(148, 163, 184, 0.44);
+    border: 1px solid rgba(155, 177, 166, 0.44);
     border-radius: 10px;
-    background: #182235;
-    color: #f1f5f9;
-    box-shadow: 0 5px 14px rgba(15, 23, 42, 0.28);
+    background: #222b27;
+    color: var(--surface-100);
+    box-shadow: 0 5px 14px rgba(25, 32, 28, 0.28);
     cursor: pointer;
     transition: left .22s ease, background .18s ease;
   }
   .app-shell > .sidebar-toggle:hover {
-    background: #2a405f;
+    background: #3c4d44;
   }
   .app-shell.sidebar-is-collapsed > .sidebar-toggle {
     left: calc(82px - 16px);
@@ -94,7 +94,7 @@
     transform: rotate(180deg);
   }
   .app-shell > .sidebar-toggle:focus-visible {
-    outline: 3px solid #60a5fa;
+    outline: 3px solid #7fd6a3;
     outline-offset: 3px;
   }
 }

@@ -5,6 +5,7 @@ import useAsyncData from "../hooks/useAsyncData";
 import { getAvailableDailyRange, getDailyStore } from "../services/liveSales";
 import { money, percent } from "../utils/formatters";
 import { rollupTicket } from "../utils/ticketMedio";
+import { storeTag } from "../utils/losses";
 import "./TicketMedioPage.css";
 
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
@@ -95,6 +96,7 @@ export default function TicketMedioPage() {
 
   const { meses, mesAtual, mesAnterior, rollup } = data;
   const { rede, lojas } = rollup;
+  const maxTicket = Math.max(0, ...lojas.map((l) => Number(l.ticket) || 0));
 
   return (
     <div className="page page-tight tk-page page-view-enter">
@@ -124,6 +126,7 @@ export default function TicketMedioPage() {
         </div>
       </header>
 
+      <section className="tk-panel">
       <div className="tk-colhead" aria-hidden="true">
         <span>Loja</span>
         <span>Ticket médio</span>
@@ -134,7 +137,10 @@ export default function TicketMedioPage() {
       <ul className="tk-list" aria-label="Ticket médio por loja">
         {lojas.map((l) => (
           <li key={l.store_code} className="tk-row">
-            <span className="tk-name">Loja {l.store_code}</span>
+            <span className="tk-name">
+              {storeTag(l.store_code)}
+              <b className="tk-bar" aria-hidden="true"><i style={{ width: `${maxTicket ? Math.min(100, (Number(l.ticket) || 0) / maxTicket * 100) : 0}%` }} /></b>
+            </span>
             <span className="tk-cell" data-label="Ticket médio">
               <strong>{money(l.ticket)}</strong>
               <em className={"tk-var " + classeVar(l.varTicket)}>{percent(l.varTicket)}</em>
@@ -147,6 +153,7 @@ export default function TicketMedioPage() {
           </li>
         ))}
       </ul>
+      </section>
     </div>
   );
 }

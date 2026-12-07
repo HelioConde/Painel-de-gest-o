@@ -4,7 +4,9 @@ import { useEffect, useMemo, useState } from 'react'
 import useAsyncData from '../hooks/useAsyncData'
 import { EmptyState, LoadingState } from '../components/States'
 import DataStatusBanner from '../components/DataStatusBanner'
+import { Pager, usePager } from '../components/Pager'
 import { money, percent, periodLabel, shortIsoDate } from '../utils/formatters'
+import { LOSS_STORE_ORDER, storeTag } from '../utils/losses'
 import {
   getAvailableDailyRange,
   getDailySector,
@@ -14,7 +16,9 @@ import {
 import '../styles/management-intelligence.css'
 import '../styles/operational-insights.css'
 
-const STORES = [['307', 'Loja 01'], ['212', 'Loja 02'], ['600', 'Loja 03'], ['120', 'Loja 04'], ['033', 'Loja 05'], ['018', 'Loja 06']]
+const pctBr = (n, digits) => `${n.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits })}%`
+
+const STORES = LOSS_STORE_ORDER.map((code) => [code, storeTag(code)])
 const INT = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
 const QTD = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
 
@@ -174,9 +178,9 @@ export default function ConsultorVendasPage() {
 
   const filteredProducts = useMemo(() => {
     const needle = term.trim().toLowerCase()
-    const base = needle ? productRows.filter((p) => p.name.toLowerCase().includes(needle)) : productRows
-    return base.slice(0, 60)
+    return needle ? productRows.filter((p) => p.name.toLowerCase().includes(needle)) : productRows
   }, [productRows, term])
+  const productPager = usePager(filteredProducts.length, 20, [selected.join(','), start, end, term].join('|'))
 
   const maxBar = series.reduce((acc, point) => Math.max(acc, point.value), 0)
 
@@ -235,14 +239,14 @@ export default function ConsultorVendasPage() {
             <section className="manager-kpis">
               <article><small>Faturamento</small><strong>{money(totals.fat)}</strong><span><VarBadge value={totals.varFat} /> vs. período anterior</span></article>
               <article><small>Lucro (venda − custo)</small><strong>{money(totals.lucro)}</strong><span><VarBadge value={totals.varLucro} /> vs. período anterior</span></article>
-              <article><small>Margem</small><strong>{totals.margem === null ? '—' : `${totals.margem.toFixed(2)}%`}</strong><span>Anterior: {totals.pMargem === null ? '—' : `${totals.pMargem.toFixed(2)}%`}</span></article>
+              <article><small>Margem</small><strong>{totals.margem === null ? '—' : pctBr(totals.margem, 2)}</strong><span>Anterior: {totals.pMargem === null ? '—' : pctBr(totals.pMargem, 2)}</span></article>
               <article><small>Cupons</small><strong>{INT.format(totals.cupons)}</strong><span><VarBadge value={totals.varCupons} /> vs. período anterior</span></article>
               <article><small>Ticket médio</small><strong>{money(totals.ticket)}</strong><span>Anterior: {money(totals.pTicket)}</span></article>
             </section>
 
             {suspects.length ? (
               <p className="manager-notice manager-notice--warning" role="alert">
-                <strong>⚠ Lucro/margem distorcidos:</strong> {suspects.length} produto(s) desta competência estão com custo provavelmente errado no cadastro (custo maior que o dobro da venda). Margem da competência <strong>sem esses itens: {adjusted?.margem === null || adjusted?.margem === undefined ? '—' : `${adjusted.margem.toFixed(2)}%`}</strong>. Lista detalhada na seção “Produtos”.
+                <strong>⚠ Lucro/margem distorcidos:</strong> {suspects.length} produto(s) desta competência estão com custo provavelmente errado no cadastro (custo maior que o dobro da venda). Margem da competência <strong>sem esses itens: {adjusted?.margem === null || adjusted?.margem === undefined ? '—' : pctBr(adjusted.margem, 2)}</strong>. Lista detalhada na seção “Produtos”.
               </p>
             ) : null}
 
@@ -253,8 +257,8 @@ export default function ConsultorVendasPage() {
                   {series.map((point) => (
                     <div key={point.date} title={`${shortIsoDate(point.date)} · ${money(point.value)}`}
                       style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, minWidth: 18, flex: '1 0 18px' }}>
-                      <div style={{ width: '100%', height: `${maxBar ? Math.max(2, (point.value / maxBar) * 150) : 2}px`, background: 'currentColor', opacity: 0.75, borderRadius: '3px 3px 0 0' }} />
-                      <small style={{ fontSize: 9, opacity: 0.6, whiteSpace: 'nowrap' }}>{point.date.slice(8, 10)}</small>
+                      <div style={{ width: '100%', height: `${maxBar ? Math.max(2, (point.value / maxBar) * 150) : 2}px`, background: 'var(--brand-green)', borderRadius: '3px 3px 0 0' }} />
+                      <small style={{ fontSize: 11, color: 'var(--ink-500, #5b6a62)', whiteSpace: 'nowrap' }}>{point.date.slice(8, 10)}</small>
                     </div>
                   ))}
                 </div>
@@ -269,9 +273,9 @@ export default function ConsultorVendasPage() {
                   <tr key={s.code}>
                     <th scope="row"><strong>{s.name}</strong></th>
                     <td>{money(s.fat)}</td>
-                    <td><div className="insight-meter"><span style={{ width: `${Math.min(s.share, 100)}%` }} /></div>{s.share.toFixed(1)}%</td>
+                    <td><div className="insight-meter insight-meter--sales"><span style={{ width: `${Math.min(s.share, 100)}%` }} /></div>{pctBr(s.share, 1)}</td>
                     <td>{money(s.lucro)}</td>
-                    <td className={s.margem !== null && s.margem < 0 ? 'manager-negative' : undefined}>{s.margem === null ? '—' : `${s.margem.toFixed(1)}%`}</td>
+                    <td className={s.margem !== null && s.margem < 0 ? 'manager-negative' : undefined}>{s.margem === null ? '—' : pctBr(s.margem, 1)}</td>
                     <td>{QTD.format(s.itens)}</td>
                   </tr>
                 ))}</tbody>
@@ -305,18 +309,18 @@ export default function ConsultorVendasPage() {
               </div>
               {filteredProducts.length ? <div className="manager-table-scroll"><table className="manager-table">
                 <thead><tr><th>Produto</th><th>Setor</th><th>Qtd</th><th>Faturamento</th><th>Lucro</th><th>Margem</th><th>Promoção</th></tr></thead>
-                <tbody>{filteredProducts.map((p) => (
+                <tbody>{filteredProducts.slice(productPager.start, productPager.end).map((p) => (
                   <tr key={p.code}>
                     <th scope="row"><strong>{p.name}</strong>{isCostSuspect(p) ? <span title="Custo provavelmente incorreto no cadastro" style={{ color: 'crimson' }}> ⚠</span> : null}<small>cód. {p.code}</small></th>
                     <td>{p.sector || '—'}</td>
                     <td>{QTD.format(p.qtd)}</td>
                     <td>{money(p.fat)}</td>
                     <td>{money(p.lucro)}</td>
-                    <td className={p.margem !== null && p.margem < 0 ? 'manager-negative' : undefined}>{p.margem === null ? '—' : `${p.margem.toFixed(1)}%`}</td>
+                    <td className={p.margem !== null && p.margem < 0 ? 'manager-negative' : undefined}>{p.margem === null ? '—' : pctBr(p.margem, 1)}</td>
                     <td>{p.promoQtd > 0 ? money(p.promoFat) : '—'}</td>
                   </tr>
                 ))}</tbody>
-              </table></div> : <p className="manager-empty">{term ? `Nenhum produto encontrado para “${term}”.` : 'Sem produtos na competência.'}</p>}
+              </table><Pager pager={productPager} label="produtos" /></div> : <p className="manager-empty">{term ? `Nenhum produto encontrado para “${term}”.` : 'Sem produtos na competência.'}</p>}
             </section>
           </>
         ) : <EmptyState message="Nenhuma venda sincronizada para este período ainda. A primeira carga de histórico roda na sincronização das 5h." />

@@ -26,7 +26,7 @@ import {
   getLatestSnapshot,
 } from "../services/sales";
 import { buildLossAnalysisContext } from "../utils/analysisContext";
-import { LOSS_STORE_ORDER } from "../utils/losses";
+import { LOSS_STORE_ORDER, storeTag } from "../utils/losses";
 import { money, percent, periodLabel } from "../utils/formatters";
 import { buildSalesAnalysisContext } from "../utils/salesAnalysisContext";
 import {
@@ -686,7 +686,7 @@ export default function AiAnalysisPage() {
                     key={row.store_code}
                     value={String(row.store_code).padStart(3, "0")}
                   >
-                    {row.store_name || `LOJA ${row.store_code}`}
+                    {storeTag(row.store_code)}
                   </option>
                 ))}
               </select>
@@ -761,7 +761,7 @@ export default function AiAnalysisPage() {
                 />
                 <KpiCard
                   label="Percentual de perda"
-                  value={percent(lossContext.resumo.percentualPerda)}
+                  value={percent(lossContext.resumo.percentualPerda).replace("+", "")}
                   detail={null}
                   icon={AlertTriangle}
                   tone="orange"

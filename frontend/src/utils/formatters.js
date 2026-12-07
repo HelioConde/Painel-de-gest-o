@@ -50,3 +50,9 @@ export function periodLabel(start, end, { short = false } = {}) {
   if (start === end) return format(start)
   return `${format(start)} a ${format(end)}`
 }
+
+// Status de qualidade da coleta vindo do banco (PASS/WARN/FAIL) em pt-BR.
+export function qualityLabel(status) {
+  const key = String(status || '').toUpperCase()
+  return { PASS: 'aprovada', WARN: 'com alerta', WARNING: 'com alerta', FAIL: 'reprovada' }[key] || (status ? String(status) : 'não informada')
+}

@@ -1,15 +1,5 @@
 // Navegação organizada por tarefa, sem alterar rotas nem permissões.
-// "Inteligência" e "Gestão" foram escondidas do menu a pedido (serão reaproveitadas
-// mais tarde). As páginas continuam no código e acessíveis por URL — para trazer
-// de volta, basta remover a rota do HIDDEN_ROUTES. Configurações segue visível.
-const HIDDEN_ROUTES = new Set([
-  // "Inteligência" (escondida por enquanto) — /comparativo e /pareto-perdas
-  // voltaram ao menu no subgrupo ANÁLISE DE PERDAS (dados Oracle já no ar).
-  '/radar', '/consultor-vendas', '/diagnostico-vendas',
-  '/historico-produtos', '/analise-ia',
-  // "Gestão" (escondida por enquanto) — /configuracoes NÃO entra: continua no menu
-  '/planos-acao', '/saude-dados',
-])
+// Todas as telas aparecem no menu (respeitando a permissão de cada perfil).
 
 // Subgrupos dentro de RELATÓRIOS: quebram a lista longa em blocos legíveis.
 // A ordem aqui é a ordem de exibição; a ordem dentro de cada bloco segue a
@@ -24,6 +14,11 @@ const REPORT_SUBSECTIONS = [
     ],
   },
   {
+    key: 'analise-comercial',
+    title: 'ANÁLISE COMERCIAL',
+    routes: ['/radar', '/consultor-vendas', '/diagnostico-vendas', '/analise-ia'],
+  },
+  {
     key: 'produtos',
     title: 'PRODUTOS & PERDAS',
     routes: ['/curva-abc', '/perdas'],
@@ -31,7 +26,7 @@ const REPORT_SUBSECTIONS = [
   {
     key: 'perdas-analytics',
     title: 'ANÁLISE DE PERDAS',
-    routes: ['/perdas-alertas', '/comparativo', '/pareto-perdas'],
+    routes: ['/perdas-alertas', '/comparativo', '/pareto-perdas', '/historico-produtos'],
   },
   {
     key: 'tabloide',
@@ -41,7 +36,7 @@ const REPORT_SUBSECTIONS = [
   {
     key: 'sistema',
     title: 'SISTEMA',
-    routes: ['/configuracoes'],
+    routes: ['/planos-acao', '/saude-dados', '/configuracoes'],
   },
 ]
 
@@ -50,14 +45,9 @@ const KNOWN_REPORT_ROUTES = new Set(
 )
 
 export function groupVisibleNavigation(items = []) {
-  const reports = []
-  for (const item of items) {
-    if (HIDDEN_ROUTES.has(item.to)) continue // escondido do menu (página mantida)
-    reports.push(item) // o que sobra fica no bloco "Relatórios"
-  }
-  // "Inteligência" e "Gestão" seguem escondidas: seções vazias para o AppShell
-  // não montar grupos recolhíveis.
-  return { reports, intelligence: [], management: [] }
+  // Tudo fica em "Relatórios" (dividido em subgrupos por splitReportSections);
+  // seções vazias para o AppShell não montar grupos recolhíveis.
+  return { reports: [...items], intelligence: [], management: [] }
 }
 
 // Divide os relatórios visíveis em subgrupos com título (VENDAS, PRODUTOS…),

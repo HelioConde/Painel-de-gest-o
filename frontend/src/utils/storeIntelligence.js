@@ -130,7 +130,7 @@ export function buildStoreIntelligence({ salesSnapshot = null, lossRun = null } 
     ]
     return {
       code,
-      label: `Loja ${String(index + 1).padStart(2, '0')} · ${code}`,
+      label: `${String(index + 1).padStart(2, '0')} · ${code}`,
       name: sale?.store_name || loss?.store_name || `Loja ${code}`,
       salesValue: saleCurrent,
       salesVariation,

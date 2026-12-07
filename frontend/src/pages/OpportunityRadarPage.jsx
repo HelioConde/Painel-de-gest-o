@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { LoadingState, EmptyState } from '../components/States'
 import DataStatusBanner from '../components/DataStatusBanner'
+import { Pager, usePager } from '../components/Pager'
 import useAsyncData from '../hooks/useAsyncData'
 import { getLatestMonthlySnapshot } from '../services/sales'
 import { getLatestLossRun } from '../services/losses'
@@ -14,6 +15,7 @@ import '../styles/management-intelligence.css'
 import '../styles/operational-insights.css'
 
 function OpportunitySection({ heading, description, items, department, empty }) {
+  const pager = usePager(items.length, 8)
   return (
     <section className="manager-panel">
       <div className="manager-panel-heading">
@@ -22,7 +24,7 @@ function OpportunitySection({ heading, description, items, department, empty }) 
       <p className="manager-explanation">{description}</p>
       {items.length ? (
         <div className="opportunity-grid">
-          {items.slice(0, 24).map((item) => (
+          {items.slice(pager.start, pager.end).map((item) => (
             <article className="opportunity-card" key={item.kind + '-' + item.storeCode + '-' + item.sector}>
               <div className="opportunity-card-top">
                 <strong>{item.storeName}</strong>
@@ -43,6 +45,7 @@ function OpportunitySection({ heading, description, items, department, empty }) 
           ))}
         </div>
       ) : <p className="manager-empty">{empty}</p>}
+      <Pager pager={pager} label="oportunidades" />
     </section>
   )
 }

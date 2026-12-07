@@ -7,6 +7,7 @@ import useAsyncData from '../hooks/useAsyncData'
 import { getLatestLossRun } from '../services/losses'
 import { getLatestMonthlySnapshot } from '../services/sales'
 import { money, percent, periodLabel } from '../utils/formatters'
+import { storeTag } from '../utils/losses'
 import { buildStoreIntelligence } from '../utils/storeIntelligence'
 import '../styles/management-intelligence.css'
 
@@ -125,7 +126,7 @@ export default function StoreIntelligencePage() {
                     </article>
                     <article>
                       <small>Perdas sobre vendas · período de Perdas</small>
-                      <strong>{percent(analysis.totals.lossRate)}</strong>
+                      <strong>{percent(analysis.totals.lossRate).replace('+', '')}</strong>
                       <span>Taxa ponderada pelo faturamento da coleta de Perdas</span>
                     </article>
                   </>
@@ -173,7 +174,7 @@ export default function StoreIntelligencePage() {
                     <tbody>
                       {stores.map((row) => (
                         <tr key={row.code}>
-                          <th scope="row"><strong>{row.label}</strong><small>{row.name}</small></th>
+                          <th scope="row"><strong>{row.label}</strong></th>
                           {canSeeSales ? <td>{money(row.salesValue)}</td> : null}
                           {canSeeSales ? (
                             <td className={row.salesVariation !== null && row.salesVariation < 0 ? 'manager-negative' : 'manager-positive'}>
@@ -181,9 +182,17 @@ export default function StoreIntelligencePage() {
                             </td>
                           ) : null}
                           {canSeeLosses ? <td>{money(row.lossValue)}</td> : null}
-                          {canSeeLosses ? <td>{percent(row.lossRate)}</td> : null}
+                          {canSeeLosses ? <td>{percent(row.lossRate).replace('+', '')}</td> : null}
                           {canSeeLosses ? <td>{row.missingLoss ? 'Sem coleta' : row.exceededTargets}</td> : null}
-                          <td title={row.alerts.join(' · ')}>{row.missingSales || row.missingLoss ? 'Incompleto' : row.alerts.length ? row.alerts.join(' · ') : 'Sem alertas detectados'}</td>
+                          <td title={row.alerts.join(' · ')}>
+                            <span className="manager-situation">
+                              {row.missingSales || row.missingLoss
+                                ? <span className="occurrence-status occurrence-status--neutral">Incompleto</span>
+                                : row.alerts.length
+                                  ? row.alerts.map((alert) => <span key={alert} className={`occurrence-status occurrence-status--${/queda/i.test(alert) ? 'alert' : 'warning'}`}>{alert}</span>)
+                                  : <span className="occurrence-status occurrence-status--done">Sem alertas</span>}
+                            </span>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -248,7 +257,7 @@ export default function StoreIntelligencePage() {
                   <div className="manager-hotspots">
                     {analysis.hotspots.slice(0, 8).map((item) => (
                       <article key={`${item.code}-${item.sector}`}>
-                        <span>Loja {item.code} · {item.sector}</span>
+                        <span>{storeTag(item.code)} · {item.sector}</span>
                         <strong>{percent(item.current)} <small>meta {percent(item.target)}</small></strong>
                         <em>Excesso teórico: {money(item.theoreticalExcess)}</em>
                       </article>

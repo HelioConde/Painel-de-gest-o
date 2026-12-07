@@ -2,7 +2,7 @@ import { AlertTriangle, Database, LoaderCircle } from 'lucide-react'
 
 export function LoadingState() {
   return (
-    <div className="state-card">
+    <div className="state-card state-loading" role="status" aria-live="polite">
       <LoaderCircle className="spin" size={28} />
       <strong>Carregando dados</strong>
       <span>Consultando o snapshot mais recente no Supabase.</span>

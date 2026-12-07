@@ -2,6 +2,7 @@ import { History, RefreshCw, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { EmptyState, LoadingState } from '../components/States'
+import { Pager, usePager } from '../components/Pager'
 import useAsyncData from '../hooks/useAsyncData'
 import { money, periodLabel } from '../utils/formatters'
 import '../styles/management-intelligence.css'
@@ -50,14 +51,15 @@ export default function ProductLossHistoryPage() {
   const [search, setSearch] = useState('')
   const [storeCode, setStoreCode] = useState('')
   const [selectedProduct, setSelectedProduct] = useState(null)
-  const [showAll, setShowAll] = useState(false)
   const { data, loading, refreshing, error, refresh } = useAsyncData(
     () => getProductHistory({ term: search, storeCode }), [search, storeCode],
   )
   const products = useMemo(() => aggregateByProduct(data || []), [data])
   const selected = products.find((item) => item.code === selectedProduct) || products[0]
   const rows = selected ? [...selected.records].sort((a, b) => b.month_start.localeCompare(a.month_start) || a.store_code.localeCompare(b.store_code)) : []
-  const display = showAll ? products : products.slice(0, 25)
+  const productPager = usePager(products.length, 15, search + '|' + storeCode)
+  const display = products.slice(productPager.start, productPager.end)
+  const rowPager = usePager(rows.length, 12, selected?.code || '')
   return (
     <div className="page page-tight manager-page page-view-enter">
       <header className="manager-header">
@@ -102,11 +104,11 @@ export default function ProductLossHistoryPage() {
                       <th scope="row"><strong>{item.name}</strong><small>Cód. {item.code}</small></th>
                       <td>{item.monthCount}</td><td>{item.storeCount}</td>
                       <td className="manager-negative">{money(item.total)}</td>
-                      <td><button type="button" className="manager-small-button" onClick={() => { setSelectedProduct(item.code); setShowAll(false) }}>Ver lojas e meses</button></td>
+                      <td><button type="button" className="manager-small-button" onClick={() => setSelectedProduct(item.code)}>Ver lojas e meses</button></td>
                     </tr>
                   ))}</tbody>
                 </table>
-                {!showAll && products.length > 25 ? <button type="button" className="manager-small-button" onClick={() => setShowAll(true)}>Mostrar mais produtos</button> : null}
+                <Pager pager={productPager} label="produtos" />
               </div>
             ) : <div className="manager-empty"><EmptyState message="Digite um nome ou código e clique em Buscar para consultar o histórico do produto." /></div>}
           </section>
@@ -116,7 +118,7 @@ export default function ProductLossHistoryPage() {
               <div className="manager-table-scroll">
                 <table className="manager-table">
                   <thead><tr><th>Mês</th><th>Período incluído</th><th>Loja</th><th>Setor</th><th>Quantidade perdida</th><th>Valor da perda</th></tr></thead>
-                  <tbody>{rows.map((row, index) => (
+                  <tbody>{rows.slice(rowPager.start, rowPager.end).map((row, index) => (
                     <tr key={`${row.month_start}-${row.store_code}-${row.sector}-${index}`}>
                       <td>{row.month_start.slice(0, 7)}</td>
                       <td>{periodLabel(row.current_start, row.current_end)}</td>
@@ -127,6 +129,7 @@ export default function ProductLossHistoryPage() {
                     </tr>
                   ))}</tbody>
                 </table>
+                <Pager pager={rowPager} label="registros" />
               </div>
             </section>
           ) : null}
