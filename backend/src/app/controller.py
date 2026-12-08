@@ -718,6 +718,40 @@ def run_loss_live_command(today: date | None = None, stores: str | None = None) 
     return 0 if result['status'] == 'PASS' else 2
 
 
+def run_tabloid_live_command(today: date | None = None, stores: str | None = None) -> int:
+    """Sincroniza a venda do Tabloide (campanha ativa até hoje) a partir do Oracle
+    — produtos_movimento, TIPOPROMOCAO=1 — e grava nas mesmas tabelas que a tela
+    de Tabloide já consome, sem abrir o SUPERUS. Fora de campanha, é no-op (0).
+    """
+    from src.supabase.tabloid_live_repository import TabloidLiveRepository
+    from src.supabase.tabloid_live_sync import sync_tabloid_live
+
+    settings = initialize()
+    reference = today or datetime.now(UTC).astimezone().date()
+    selected = [code.strip().zfill(3) for code in stores.split(',')] if stores else None
+
+    try:
+        campaign = get_active_tabloid_campaign(settings, reference)
+    except Exception as error:  # noqa: BLE001
+        print(f'tabloide-live: sem campanha ativa em {reference.isoformat()} — no-op ({error})')
+        return 0
+
+    try:
+        with oracle_run_query(settings) as run_query:
+            repository = TabloidLiveRepository(settings)
+            result = sync_tabloid_live(
+                run_query, repository, today=reference, campaign=campaign, stores=selected
+            )
+    except ConfigurationError as error:
+        print(f'config: {error}')
+        return 2
+
+    print(f"tabloide-live: {result['status']} ({result['product_count']} produto(s), {result['store_count']} loja(s))")
+    print(f"  período: {result['period_start']} -> {result['period_end']} (ref {result['reference_date']})")
+    print(f"  venda: R$ {result['summary']['sales_value']} | read-back {result['read_back']['checks']}")
+    return 0 if result['status'] == 'PASS' else 2
+
+
 def run_realtime_command(today: date | None = None) -> int:
     """Gera o snapshot de Venda em Tempo Real (dia corrente) a partir do Oracle
     e grava no Supabase. Pensado para rodar a cada ~60s no horário de loja.
@@ -790,6 +824,7 @@ def run(argv: list[str] | None = None) -> int:
     parser.add_argument('--serve-loss-live', action='store_true', help='Inicia a API ao vivo das Perdas (datas livres, via Funnel).')
     parser.add_argument('--import-tabloide', metavar='ARQUIVO', help='Importa um HTM Vendas Promoção/TABLOIDE.')
     parser.add_argument('--collect-tabloide', action='store_true', help='Coleta Vendas Promoção da campanha ativa no SUPERUS e importa no Supabase.')
+    parser.add_argument('--sync-tabloide-live', action='store_true', help='Sincroniza o Tabloide (campanha ativa até hoje) a partir do Oracle (TIPOPROMOCAO=1), sem raspar tela.')
     parser.add_argument('--tabloide-campaign-id', metavar='UUID', help='Campanha de tabloide para a importação.')
     args = parser.parse_args(argv)
 
@@ -821,6 +856,9 @@ def run(argv: list[str] | None = None) -> int:
 
     if args.collect_tabloide:
         return collect_tabloid_command(args.today, dry_run=args.dry_run)
+
+    if args.sync_tabloide_live:
+        return run_tabloid_live_command(args.today, args.lojas)
 
     if args.inspect_superus:
         return inspect_superus()

@@ -13,9 +13,10 @@ param(
 # job chama direto os comandos Oracle — independentes e aditivos (a falha de um
 # NAO impede os outros). Nada aqui abre o SUPERUS, logo nada pode travar nele.
 #
-# Observacao sobre o Tabloide: a coleta de "Vendas Promocao" (--collect-tabloide)
-# ainda depende do SUPERUS e por isso foi retirada deste job — ela roda isolada,
-# para que uma travada da tela nunca mais segure os relatorios. Ver o PR/README.
+# Tabloide: a venda de "Vendas Promocao" tambem migrou para o Oracle
+# (--sync-tabloide-live, produtos_movimento com TIPOPROMOCAO=1, paridade provada
+# a virgula contra o relatorio antigo). Com isso o SUPERUS sai 100% do painel:
+# NENHUM passo deste job abre a tela. Fora de campanha o passo e no-op (0).
 
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
@@ -59,11 +60,15 @@ try {
     # 3) Perdas do Oracle (NEXO_MIP + vendas) — fonte canonica, sem SUPERUS.
     if ((Invoke-SyncStep -Label 'perdas' -SyncFlag '--sync-loss-live') -ne 0) { $failures++ }
 
+    # 4) Tabloide do Oracle (produtos_movimento TIPOPROMOCAO=1). Fora de campanha,
+    #    o comando e no-op (retorna 0). Ultima dependencia do SUPERUS, agora extinta.
+    if ((Invoke-SyncStep -Label 'tabloide' -SyncFlag '--sync-tabloide-live') -ne 0) { $failures++ }
+
     if ($failures -gt 0) {
         Write-Warning ("{0} passo(s) Oracle falharam nesta execucao." -f $failures)
         exit 2
     }
-    Write-Host ("[{0}] sincronizacao diaria Oracle concluida (relatorios + consultor + perdas)." -f (Get-Date -Format 'HH:mm:ss'))
+    Write-Host ("[{0}] sincronizacao diaria Oracle concluida (relatorios + consultor + perdas + tabloide)." -f (Get-Date -Format 'HH:mm:ss'))
     exit 0
 }
 finally {
