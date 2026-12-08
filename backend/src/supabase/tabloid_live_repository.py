@@ -17,6 +17,9 @@ from src.supabase.client import SupabaseHttpError, SupabaseRestClient
 
 SNAPSHOT_CONFLICT = 'campaign_id,reference_date'
 PRODUCT_CONFLICT = 'snapshot_id,store_code,product_code,product_name'
+# O PostgREST corta cada resposta em no máximo 1000 linhas (max-rows), ignorando
+# um limit maior. Para reler um snapshot inteiro, pagina-se com este tamanho.
+READ_BACK_PAGE = 1000
 
 
 def _same_number(left: Any, right: Any, tolerance: Decimal = Decimal('0.01')) -> bool:
@@ -51,12 +54,20 @@ class TabloidLiveRepository:
     def read_back(
         self, snapshot_id: Any, *, product_count: int, summary: dict[str, Any]
     ) -> dict[str, Any]:
-        stored = self.client.select(
-            'tabloid_product_sales',
-            select='sales_value',
-            filters={'snapshot_id': f'eq.{snapshot_id}'},
-            limit=100000,
-        )
+        stored: list[dict[str, Any]] = []
+        offset = 0
+        while True:
+            page = self.client.select(
+                'tabloid_product_sales',
+                select='sales_value',
+                filters={'snapshot_id': f'eq.{snapshot_id}'},
+                limit=READ_BACK_PAGE,
+                offset=offset,
+            )
+            stored.extend(page)
+            if len(page) < READ_BACK_PAGE:
+                break
+            offset += READ_BACK_PAGE
         total = round(sum(float(row.get('sales_value') or 0) for row in stored), 2)
         checks = {
             'product_count': len(stored) == product_count,

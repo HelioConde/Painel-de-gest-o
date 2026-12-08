@@ -225,11 +225,14 @@ class SupabaseRestClient:
         select: str,
         filters: dict[str, str],
         limit: int | None = None,
+        offset: int | None = None,
     ) -> list[dict[str, Any]]:
         query = {'select': select}
         query.update(filters)
         if limit is not None:
             query['limit'] = str(limit)
+        if offset is not None:
+            query['offset'] = str(offset)
         result = self.request('GET', table, query=query)
         if not isinstance(result, list):
             raise SupabaseHttpError(f'Select retornou formato inesperado: {type(result).__name__}')
