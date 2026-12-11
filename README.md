@@ -15,6 +15,14 @@ Um projeto com **dois módulos independentes**: um frontend para visualizar indi
 
 > **Acesso controlado:** as rotinas de coleta são específicas de um ambiente com SUPERUS instalado e permissão de uso. O repositório não fornece acesso ao sistema, credenciais, dados privados nem conexão automática a qualquer supermercado.
 
+## Da exportação manual ao painel
+
+**Antes:** acompanhar vendas e perdas exigia exportar relatórios separadamente e conferir loja, período e origem antes de consolidar os números.
+
+**O que automatizei:** rotinas em Python para planejar coletas, identificar arquivos recém-exportados e validar os relatórios antes do processamento. No frontend em React e TypeScript, organizei a consulta por loja e período e a impressão de relatórios de eventos.
+
+**O que isso melhora:** menos etapas repetitivas de coleta e conferência, sem confundir relatórios recentes com arquivos de uma execução anterior. A implantação integrada continua condicionada à infraestrutura e às permissões de cada ambiente.
+
 ## Arquitetura
 
 ```text
