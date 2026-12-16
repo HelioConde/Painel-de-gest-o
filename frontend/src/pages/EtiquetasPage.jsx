@@ -152,11 +152,11 @@ function EtiquetasWorkspace({ visualQa, model, setModel }) {
     <div className="page page-cartazes page-etiquetas page-view-enter">
       <div className="poster-screen">
         <header className="poster-page-header">
-          <div><span className="poster-page-kicker">Comunicação de preços</span><h1>Etiquetas</h1><p>Crie, confira e imprima etiquetas de granel e padaria.</p></div>
+          <div><span className="poster-page-kicker">Comunicação de preços</span><h1>Etiquetas</h1><p>Crie, confira e imprima etiquetas de empório e padaria.</p></div>
           <div className="poster-header-stat"><strong>{count}</strong><span>etiquetas para imprimir</span></div>
         </header>
         <nav className="poster-module-nav" aria-label="Etiquetas">
-          <button type="button" className={bakery ? '' : 'active'} aria-pressed={!bakery} onClick={() => setModel('granel')}>Granel</button>
+          <button type="button" className={bakery ? '' : 'active'} aria-pressed={!bakery} onClick={() => setModel('granel')}>Empório</button>
           <button type="button" className={bakery ? 'active' : ''} aria-pressed={bakery} onClick={() => setModel('padaria')}><Wheat size={16} /> Padaria e Confeitaria</button>
           <button type="button" onClick={clear}><LayoutGrid size={16} /> Nova lista</button>
           <button type="button" className="poster-format-chip">A4 · 90 × 40 mm</button>
@@ -167,7 +167,7 @@ function EtiquetasWorkspace({ visualQa, model, setModel }) {
             <section className="poster-panel poster-input-panel">
               <div className="poster-panel-heading poster-input-heading">
                 <div><span className="poster-section-kicker">Entrada rápida</span><h2>Cole seus produtos</h2><p>{bakery ? 'Uma linha por etiqueta: código, nome KG ou UN e preço de venda. Produtos por KG são convertidos automaticamente para 100 g ao gerar. O ícone é identificado automaticamente.' : 'Uma linha por etiqueta: código, nome KG e preço por kg. Repita o código para imprimir mais etiquetas. A conversão para 100 g é automática.'}</p></div>
-                <span className="poster-current-format">{bakery ? 'Padaria · A4' : 'Granel · A4'}</span>
+                <span className="poster-current-format">{bakery ? 'Padaria · A4' : 'Empório · A4'}</span>
               </div>
               <div className="poster-search-block">
                 <span className="poster-input-subtitle">Buscar no sistema da loja · {bakery ? 'KG ou unidade de venda' : 'somente KG'}</span>

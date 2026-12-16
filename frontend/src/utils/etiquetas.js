@@ -123,7 +123,7 @@ export function parseLabelSource(source, previous = [], model = 'granel') {
     const bakery = model === 'padaria'
     const unit = bakery ? bakerySaleUnit({ nome: name }) : (isKgProduct({ nome: name }) ? 'KG' : '')
     if (parts.length !== 3 || !/^\d{1,12}$/.test(code || '') || !unit) {
-      errors.push('Linha ' + (index + 1) + ': informe código | nome ' + (bakery ? 'KG ou UN | preço de venda.' : 'KG | preço por kg (somente granel).'))
+      errors.push('Linha ' + (index + 1) + ': informe código | nome ' + (bakery ? 'KG ou UN | preço de venda.' : 'KG | preço por kg (somente empório).'))
       return
     }
     const value = unit === 'KG' ? kgTo100gPrice(price) : labelPrice(price)
