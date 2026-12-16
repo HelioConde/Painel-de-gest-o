@@ -42,3 +42,44 @@ export function readLabels(storage) {
   } catch { /* armazenamento indisponível */ }
   return INITIAL_LABELS.map(label => ({ ...label }))
 }
+
+// A API usada pelos Cartazes informa nome, código e preço final por produto.
+// Quando há unidade explícita, ela prevalece; sem unidade, exige KG separado
+// no fim da descrição (não confundir com pacotes de 1 kg, 5kg etc.).
+export function isKgProduct(item) {
+  const unit = String(item?.unidade ?? item?.unidadeVenda ?? item?.unidadeMedida ?? item?.unidade_venda ?? '').trim().toUpperCase()
+  const name = String(item?.nome ?? '').trim()
+  const weightPackage = /\d\s*KG\s*(?:\([^)]*\))?$/i.test(name)
+  if (unit) return /^(KG|KILO|QUILO)$/.test(unit) && !weightPackage
+  return /\sKG\s*(?:\([^)]*\))?$/i.test(name) && !weightPackage
+}
+
+export function kgTo100gPrice(value) {
+  if (value == null || String(value).trim() === '') return ''
+  const raw = String(value).trim().replace(/^R\$\s*/, '')
+  if (!/^\d+([,.]\d+)?$/.test(raw)) return ''
+  const numeric = Number(raw.replace(',', '.'))
+  if (!Number.isFinite(numeric) || numeric <= 0) return ''
+  // Preço em centavos por kg / 10, arredondado ao centavo mais próximo.
+  const cents = Math.round(Math.round(numeric * 100) / 10)
+  return (cents / 100).toFixed(2).replace('.', ',')
+}
+
+export function productToLabel(item, loja) {
+  if (!isKgProduct(item)) return null
+  const code = String(item.codigo ?? '').trim()
+  if (!/^\d{1,12}$/.test(code)) return null
+  return {
+    id: 'kg-' + code,
+    name: String(item.nome ?? '').trim().replace(/\sKG(?=\s*(?:\([^)]*\))?$)/i, '').trim().toLocaleUpperCase('pt-BR'),
+    code, price: kgTo100gPrice(item.precoFinal), unit: 'A CADA 100G', copies: '1',
+    sourceStore: loja?.nome ?? '', kgPrice: String(item.precoFinal ?? ''),
+  }
+}
+
+export function upsertKgLabel(rows, label) {
+  if (!label) return rows
+  const existing = rows.find(row => row.code === label.code)
+  if (!existing) return [...rows, label]
+  return rows.map(row => row === existing ? { ...row, ...label, id: row.id, copies: Number(row.copies) > 0 ? row.copies : '1' } : row)
+}

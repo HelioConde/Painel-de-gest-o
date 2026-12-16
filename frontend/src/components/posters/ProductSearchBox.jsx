@@ -8,7 +8,7 @@ const DEBOUNCE_MS = 300
 
 // Busca de produto para a Cartazes: digita nome ou código de barras, vai listando
 // do servidor da loja. O dropdown mostra só o NOME (o preço entra ao selecionar).
-export default function ProductSearchBox({ loja, onPick, disabled }) {
+export default function ProductSearchBox({ loja, onPick, disabled, filterProduct, emptyMessage = 'Nenhum produto encontrado.', searchPlaceholder }) {
   const [termo, setTermo] = useState('')
   const [itens, setItens] = useState([])
   const [aberto, setAberto] = useState(false)
@@ -20,20 +20,22 @@ export default function ProductSearchBox({ loja, onPick, disabled }) {
 
   useEffect(() => {
     const t = termo.trim()
-    if (t.length < MIN_LETRAS) {
+    if (disabled || t.length < MIN_LETRAS) {
       setItens([]); setAberto(false); setErro(''); setCarregando(false)
       return undefined
     }
+    const ac = new AbortController()
+    abortRef.current = ac
+    setItens([]); setAberto(false); setAtivo(-1)
     const timer = window.setTimeout(async () => {
-      abortRef.current?.abort()
-      const ac = new AbortController()
-      abortRef.current = ac
       setCarregando(true); setErro('')
       try {
-        const res = ordenarPromoPrimeiro(await buscarProdutos(t, loja, { signal: ac.signal }))
+        const products = await buscarProdutos(t, loja, { signal: ac.signal })
+        if (ac.signal.aborted) return
+        const res = ordenarPromoPrimeiro(filterProduct ? products.filter(filterProduct) : products)
         setItens(res); setAberto(true); setAtivo(res.length ? 0 : -1)
       } catch (e) {
-        if (e.name !== 'AbortError') {
+        if (!ac.signal.aborted && e.name !== 'AbortError') {
           setErro('Sem conexão com o servidor da loja. O PC da loja está ligado?')
           setItens([]); setAberto(true)
         }
@@ -41,8 +43,8 @@ export default function ProductSearchBox({ loja, onPick, disabled }) {
         if (abortRef.current === ac) setCarregando(false)
       }
     }, DEBOUNCE_MS)
-    return () => window.clearTimeout(timer)
-  }, [termo, loja])
+    return () => { window.clearTimeout(timer); ac.abort() }
+  }, [termo, loja, disabled, filterProduct])
 
   useEffect(() => {
     const aoClicarFora = (e) => { if (boxRef.current && !boxRef.current.contains(e.target)) setAberto(false) }
@@ -73,7 +75,7 @@ export default function ProductSearchBox({ loja, onPick, disabled }) {
           type="search"
           value={termo}
           disabled={disabled}
-          placeholder={disabled ? 'Escolha a loja para buscar produtos' : 'Buscar por nome ou código de barras…'}
+          placeholder={disabled ? 'Escolha a loja para buscar produtos' : (searchPlaceholder || 'Buscar por nome ou código de barras…')}
           onChange={(e) => setTermo(e.target.value)}
           onKeyDown={aoTeclar}
           onFocus={() => itens.length && setAberto(true)}
@@ -105,7 +107,7 @@ export default function ProductSearchBox({ loja, onPick, disabled }) {
               </button>
             </li>
           )) : (
-            <li className="poster-search-msg">Nenhum produto encontrado.</li>
+            <li className="poster-search-msg">{emptyMessage}</li>
           )}
         </ul>
       ) : null}

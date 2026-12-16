@@ -5,7 +5,7 @@ import { listarLojas } from '../../lib/coletor'
 
 // Escolha da loja das placas. Aparece na 1ª vez (obrigatório) e também nas
 // Configurações da placa para trocar depois. O preço vem da loja escolhida.
-export default function CartazLojaPicker({ open, current, onChoose, onClose, required }) {
+export default function CartazLojaPicker({ open, current, onChoose, onClose, required, moduleName = 'cartazes' }) {
   const [lojas, setLojas] = useState([])
   const [carregando, setCarregando] = useState(false)
   const [erro, setErro] = useState('')
@@ -30,7 +30,7 @@ export default function CartazLojaPicker({ open, current, onChoose, onClose, req
       role="presentation"
       onMouseDown={(e) => { if (e.target === e.currentTarget && !required) onClose?.() }}
     >
-      <section className="poster-modal poster-loja-modal" role="dialog" aria-modal="true" aria-label="Escolher loja das placas">
+      <section className="poster-modal poster-loja-modal" role="dialog" aria-modal="true" aria-label={"Escolher loja de " + moduleName}>
         <header>
           <div>
             <span className="poster-modal-kicker"><Store size={14} /> Preço por loja</span>
@@ -38,7 +38,7 @@ export default function CartazLojaPicker({ open, current, onChoose, onClose, req
           </div>
           {required ? null : <button type="button" className="poster-icon-button" onClick={onClose} aria-label="Fechar"><X size={18} /></button>}
         </header>
-        <p className="poster-loja-help">O preço dos cartazes vem da loja escolhida. Depois é só alterar nas Configurações da placa.</p>
+        <p className="poster-loja-help">O preço de {moduleName === 'etiquetas' ? 'cada etiqueta' : 'cada cartaz'} vem da loja escolhida. Você pode trocar de loja depois.</p>
         {erro ? <p className="poster-import-error" role="alert">{erro}</p> : null}
         {carregando ? (
           <p className="poster-loja-loading">Carregando lojas…</p>
