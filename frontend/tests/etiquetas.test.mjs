@@ -23,7 +23,7 @@ test('12 por A4 e paginação sem perda de cópias', () => {
 })
 test('cadastro vazio persistido não restaura exemplos', () => {
   assert.deepEqual(readLabels({ getItem: () => '[]' }), [])
-  assert.equal(readLabels({ getItem: () => 'invalid' }).length, 3)
+  assert.equal(readLabels({ getItem: () => 'invalid' }).length, 0)
 })
 test('rota mantém acesso dos Cartazes e grupo de navegação', () => {
   for (const role of ['admin', 'gerencia', 'atendimento']) assert.equal(canAccessRoute(role, '/etiquetas'), true)
@@ -55,4 +55,15 @@ test('conversão de kg para 100g, arredondamento e preço final', () => {
   const updated = upsertKgLabel(INITIAL_LABELS, row)
   assert.equal(updated.length, 3)
   assert.equal(updated[0].id, INITIAL_LABELS[0].id)
+})
+
+import { parseLabelSource, EXAMPLE_LABEL_SOURCE, labelsToSource, productSourceLine } from '../src/utils/etiquetas.js'
+test('entrada rápida: exemplo converte somente ao gerar', () => {
+  const result = parseLabelSource(EXAMPLE_LABEL_SOURCE)
+  assert.deepEqual(result.errors, [])
+  assert.deepEqual(result.rows.map(x => x.price), ['7,99', '6,99', '6,99'])
+  assert.deepEqual(parseLabelSource(labelsToSource(result.rows)).rows.map(x => x.price), ['7,99', '6,99', '6,99'])
+  assert.equal(parseLabelSource('1 | Arroz 5 kg | 19,90').errors.length, 1)
+  assert.equal(parseLabelSource(EXAMPLE_LABEL_SOURCE + '\n5403 | TEMPERO KG | 10').errors.length, 1)
+  assert.equal(productSourceLine({ codigo: 123, nome: 'Amendoim kg', precoFinal: 39.9 }), '123 | Amendoim KG | 39,9')
 })

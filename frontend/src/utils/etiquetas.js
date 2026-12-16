@@ -40,7 +40,7 @@ export function readLabels(storage) {
       if (Array.isArray(rows) && rows.every(row => row && ['id', 'name', 'code', 'price', 'unit', 'copies'].every(key => typeof row[key] === 'string'))) return rows
     }
   } catch { /* armazenamento indisponível */ }
-  return INITIAL_LABELS.map(label => ({ ...label }))
+  return []
 }
 
 // A API usada pelos Cartazes informa nome, código e preço final por produto.
@@ -82,4 +82,47 @@ export function upsertKgLabel(rows, label) {
   const existing = rows.find(row => row.code === label.code)
   if (!existing) return [...rows, label]
   return rows.map(row => row === existing ? { ...row, ...label, id: row.id, copies: Number(row.copies) > 0 ? row.copies : '1' } : row)
+}
+
+export const EXAMPLE_LABEL_SOURCE = '5403 | TEMPERO ALHO/SALSA/CEBOLA KG | 79,90\n3047 | CHIMICHURRI C/ PIMENTA KG | 69,90\n3168 | TEMPERO SALSA/CEBOLA/BACON KG | 69,90'
+
+export function productSourceLine(item) {
+  if (!isKgProduct(item)) return ''
+  const code = String(item.codigo ?? '').trim()
+  if (!/^\d{1,12}$/.test(code)) return ''
+  const name = String(item.nome ?? '').trim().replace(/\sKG(?=\s*(?:\([^)]*\))?$)/i, '').trim()
+  const raw = String(item.precoFinal ?? '').trim()
+  return [code, name + ' KG', raw.replace('.', ',')].join(' | ')
+}
+
+export function labelsToSource(rows) {
+  return rows.map(row => {
+    const n = Number(String(row.price).replace(',', '.'))
+    const kg = row.kgPrice && kgTo100gPrice(row.kgPrice) === labelPrice(row.price) ? row.kgPrice : (row.price && Number.isFinite(n) ? (Math.round(n * 100) / 10).toFixed(2) : '')
+    return [row.code, row.name + ' KG', String(kg).replace('.', ',')].join(' | ')
+  }).join('\n')
+}
+
+export function parseLabelSource(source, previous = []) {
+  const rows = [], errors = []
+  const seen = new Set()
+  String(source || '').split(/\r?\n/).forEach((line, index) => {
+    if (!line.trim()) return
+    const parts = line.includes('|') || line.includes(';') || line.includes('\t')
+      ? line.split(/[|;\t]/).map(x => x.trim())
+      : line.trim().match(/^(\d+)\s+(.+?)\s+(\d+(?:[,.]\d{1,2})?)$/)?.slice(1) || []
+    const [code, name, price] = parts
+    if (parts.length !== 3 || !/^\d{1,12}$/.test(code || '') || !isKgProduct({ nome: name })) {
+      errors.push('Linha ' + (index + 1) + ': informe código | nome KG | preço por kg (somente granel).')
+      return
+    }
+    const value = kgTo100gPrice(price)
+    if (!value || !labelPrice(value)) { errors.push('Linha ' + (index + 1) + ': preço por kg inválido.'); return }
+    if (seen.has(code)) { errors.push('Linha ' + (index + 1) + ': código repetido ' + code + '.'); return }
+    const old = previous.find(row => row.code === code)
+    const row = { id: old?.id || 'kg-' + code, code, name: name.replace(/\sKG(?=\s*(?:\([^)]*\))?$)/i, '').trim().toLocaleUpperCase('pt-BR'), price: value, unit: 'A CADA 100G', copies: old?.copies || '1', kgPrice: price }
+    if (row.name.length > 70 || !row.name) { errors.push('Linha ' + (index + 1) + ': nome inválido (até 70 caracteres).'); return }
+    seen.add(code); rows.push(row)
+  })
+  return { rows, errors }
 }

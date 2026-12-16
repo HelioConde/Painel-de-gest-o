@@ -54,6 +54,7 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         {visualQaEnabled ? <Route path="/visual-qa/cartazes" element={<PosterVisualQaPage />} /> : null}
+        {visualQaEnabled ? <Route path="/visual-qa/etiquetas" element={<div className="app-shell"><main className="main-area" style={{marginLeft: 0}}><EtiquetasPage visualQa /></main></div>} /> : null}
         <Route element={<ProtectedShell />}>
           <Route path="/" element={<RoleHome />} />
           <Route path="/diaria" element={<ProtectedRoute permission="vendaDiaria"><DailyPage /></ProtectedRoute>} />

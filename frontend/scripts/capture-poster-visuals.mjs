@@ -81,6 +81,27 @@ await fs.writeFile(
   }, null, 2),
 )
 
+// Etiquetas usa o mesmo fluxo de entrada e revisão, com dados fictícios e sem autenticação apenas no build QA.
+for (const [device, viewport] of [['desktop', { width: 1366, height: 768 }], ['mobile', { width: 390, height: 844 }]]) {
+  const page = await browser.newPage({ viewport, deviceScaleFactor: 1 })
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  await page.goto(baseUrl + '/#/visual-qa/etiquetas', { waitUntil: 'networkidle' })
+  await page.locator('.page-etiquetas textarea').waitFor()
+  await page.getByRole('button', { name: 'Mais ações para a lista de produtos' }).click()
+  await page.screenshot({ path: path.join(outDir, 'latest-etiquetas-' + device + '-menu.png'), fullPage: true })
+  await page.getByRole('menuitem', { name: /Usar exemplo/ }).click()
+  if (await page.locator('.etiquetas-edit-row').count() !== 0) throw new Error('Exemplo gerou lista antes do clique')
+  await page.screenshot({ path: path.join(outDir, 'latest-etiquetas-' + device + '-entrada.png'), fullPage: true })
+  await page.getByRole('button', { name: 'Gerar etiquetas' }).click()
+  if (await page.locator('.etiquetas-edit-row').count() !== 3) throw new Error('Lista de etiquetas incorreta')
+  if (await page.locator('.etiquetas-paper-preview .etiqueta-card').count() !== 3) throw new Error('Prévia incorreta')
+  const overflow = await page.locator('.page-etiquetas').evaluate(el => el.scrollWidth > el.clientWidth + 2)
+  await page.screenshot({ path: path.join(outDir, 'latest-etiquetas-' + device + '-geradas.png'), fullPage: true })
+  await page.locator('.etiquetas-paper-preview').screenshot({ path: path.join(outDir, 'latest-etiquetas-' + device + '-folha.png') })
+  if (errors.length || overflow) throw new Error('Etiquetas ' + device + ': ' + JSON.stringify({ errors, overflow }))
+  await page.close()
+}
 await browser.close()
 
 // O SRA3 deve renderizar tipografia fisicamente maior que o A3,
