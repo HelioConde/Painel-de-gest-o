@@ -135,3 +135,18 @@
   body.etiquetas-active .etiqueta-sheet[data-rounded="true"] .etiqueta-card { border-radius: 3mm; }
   body.etiquetas-active .etiqueta-sheet[data-rounded="false"] .etiqueta-card { border-radius: 0; }
 }
+
+/* Prioridade visual do preço; mesma escala relativa na prévia e no papel. */
+.etiqueta-card { grid-template-rows: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, .75fr); }
+.etiqueta-card .etiqueta-name { font-size: 5.1cqw; line-height: 1.08; }
+.etiqueta-card .etiqueta-price { font-size: 10.5cqw; line-height: 1; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.etiqueta-card .etiqueta-price[data-price-size="medium"] { font-size: 9.5cqw; }
+.etiqueta-card .etiqueta-price[data-price-size="long"] { font-size: 8.5cqw; }
+.etiqueta-card .etiqueta-footer { font-size: 4.6cqw; line-height: 1.05; }
+@media print {
+  body.etiquetas-active .etiqueta-card .etiqueta-name { font-size: 5.1cqw; }
+  body.etiquetas-active .etiqueta-card .etiqueta-price { font-size: 10.5cqw; }
+  body.etiquetas-active .etiqueta-card .etiqueta-price[data-price-size="medium"] { font-size: 9.5cqw; }
+  body.etiquetas-active .etiqueta-card .etiqueta-price[data-price-size="long"] { font-size: 8.5cqw; }
+  body.etiquetas-active .etiqueta-card .etiqueta-footer { font-size: 4.6cqw; }
+}

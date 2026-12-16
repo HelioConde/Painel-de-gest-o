@@ -88,6 +88,31 @@ for (const [device, viewport] of [['desktop', { width: 1366, height: 768 }], ['m
   page.on('pageerror', e => errors.push(e.message))
   await page.goto(baseUrl + '/#/visual-qa/etiquetas', { waitUntil: 'networkidle' })
   await page.locator('.page-etiquetas textarea').waitFor()
+  // Teste de busca em sequência com respostas fictícias, sem depender da loja.
+  await page.route('**/api/buscar?**', async route => {
+    const code = new URL(route.request().url()).searchParams.get('q')
+    const produtos = [
+      { codigo: Number(code), nome: 'Produto QA ' + code + ' kg', precoFinal: 39.9, unidade: 'KG' },
+      { codigo: 9999, nome: 'Pacote 5 kg', precoFinal: 9.9, unidade: 'UN' },
+    ]
+    await route.fulfill({ json: { produtos }, headers: { 'access-control-allow-origin': '*' } })
+  })
+  const search = page.getByRole('combobox', { name: 'Buscar produto' })
+  const textarea = page.locator('.page-etiquetas textarea')
+  await search.fill('2501')
+  await page.getByRole('option').first().waitFor()
+  if (await page.getByRole('option').count() !== 1) throw new Error('Filtro KG incorreto')
+  await search.press('Enter')
+  if (await search.inputValue() !== '' || !(await search.evaluate(el => document.activeElement === el))) throw new Error('Busca perdeu foco após Enter')
+  await page.keyboard.type('2502')
+  await page.getByRole('option').first().waitFor()
+  await page.keyboard.press('Enter')
+  if (!(await search.evaluate(el => document.activeElement === el)) || !(await textarea.inputValue()).includes('2501') || !(await textarea.inputValue()).includes('2502')) throw new Error('Busca consecutiva falhou')
+  await page.keyboard.type('2503')
+  await page.getByRole('option').first().waitFor()
+  await page.getByRole('option').first().locator('button').click()
+  if (!(await search.evaluate(el => document.activeElement === el)) || !(await textarea.inputValue()).includes('2503')) throw new Error('Busca perdeu foco após clique')
+
   await page.getByRole('button', { name: 'Mais ações para a lista de produtos' }).click()
   await page.screenshot({ path: path.join(outDir, 'latest-etiquetas-' + device + '-menu.png'), fullPage: true })
   await page.getByRole('menuitem', { name: /Usar exemplo/ }).click()
@@ -100,6 +125,12 @@ for (const [device, viewport] of [['desktop', { width: 1366, height: 768 }], ['m
   await page.screenshot({ path: path.join(outDir, 'latest-etiquetas-' + device + '-geradas.png'), fullPage: true })
   await page.locator('.etiquetas-paper-preview').screenshot({ path: path.join(outDir, 'latest-etiquetas-' + device + '-folha.png') })
   const sheet = page.locator('.etiquetas-paper-preview .etiqueta-sheet')
+  const priceMetrics = await sheet.locator('.etiqueta-card').evaluateAll(cards => cards.map(card => {
+    const price = card.querySelector('.etiqueta-price')
+    const name = card.querySelector('.etiqueta-name')
+    return { ratio: parseFloat(getComputedStyle(price).fontSize) / card.clientWidth, larger: parseFloat(getComputedStyle(price).fontSize) > parseFloat(getComputedStyle(name).fontSize), overflow: price.scrollWidth > card.clientWidth + 1 }
+  }))
+  if (priceMetrics.some(m => m.ratio < .10 || !m.larger || m.overflow)) throw new Error('Preço da etiqueta: ' + JSON.stringify(priceMetrics))
   const select = page.getByLabel('Tipo de corte')
   const rounded = page.getByLabel('Cantos arredondados')
   if (await select.inputValue() !== 'tesoura' || !(await rounded.isChecked())) throw new Error('Padrão de corte incorreto')

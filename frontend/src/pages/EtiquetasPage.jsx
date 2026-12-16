@@ -11,7 +11,9 @@ import '../styles/posters.css'
 import '../styles/etiquetas.css'
 
 function Label({ label }) {
-  return <div className="etiqueta-card"><div className="etiqueta-name">{label.name}</div><div className="etiqueta-price">R$ {labelPrice(label.price)}</div><div className="etiqueta-footer"><span>CÓD: {label.code}</span><span>{label.unit}</span></div></div>
+  const price = labelPrice(label.price) || ''
+  const priceSize = price.length <= 4 ? 'short' : price.length <= 6 ? 'medium' : 'long'
+  return <div className="etiqueta-card"><div className="etiqueta-name">{label.name}</div><div className="etiqueta-price" data-price-size={priceSize}>R$ {price}</div><div className="etiqueta-footer"><span>CÓD: {label.code}</span><span>{label.unit}</span></div></div>
 }
 function Sheet({ labels, cut }) {
   const { slots, marks } = cutGeometry(labels.length, cut.mode)
@@ -86,8 +88,7 @@ export default function EtiquetasPage({ visualQa = false }) {
       else lines.push(line)
       return lines.join('\n')
     })
-    setMessage('Produto inserido na entrada. Clique em Gerar etiquetas para revisar.')
-    sourceRef.current?.focus()
+    setMessage('Produto inserido. Digite o próximo código ou nome.')
   }
   function generate() {
     const result = parseLabelSource(sourceText, labels)
@@ -136,7 +137,7 @@ export default function EtiquetasPage({ visualQa = false }) {
               </div>
               <div className="poster-search-block">
                 <span className="poster-input-subtitle">Buscar no sistema da loja · somente KG</span>
-                <ProductSearchBox loja={loja?.codigo} disabled={!loja} onPick={handlePick} filterProduct={isKgProduct} searchPlaceholder="Buscar por nome ou código…" emptyMessage="Nenhum produto vendido por kg encontrado." />
+                <ProductSearchBox loja={loja?.codigo} disabled={!loja} onPick={handlePick} filterProduct={isKgProduct} keepSearchFocus searchPlaceholder="Buscar por nome ou código…" emptyMessage="Nenhum produto vendido por kg encontrado." />
                 {loja ? <span className="poster-search-foot">Preço da loja <b>{loja.nome}</b> · preço final por kg.</span> : <button type="button" className="poster-search-foot poster-search-foot-link" onClick={() => setLojaOpen(true)}>Escolha a loja para buscar produtos.</button>}
               </div>
               <label className="poster-textarea-field"><span className="poster-input-subtitle">Uma linha por produto</span>
