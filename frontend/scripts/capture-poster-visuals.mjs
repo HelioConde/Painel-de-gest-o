@@ -209,7 +209,7 @@ for (const [device, viewport] of [['desktop', { width: 1366, height: 768 }], ['m
   await page.getByRole('button', { name: 'Gerar etiquetas' }).click()
   const cards = page.locator('.etiquetas-paper-preview .etiqueta-padaria')
   if (await cards.count() !== 4) throw new Error('Etiquetas padaria ausentes')
-  const actual = await cards.evaluateAll(elements => elements.map(el => [el.dataset.category, el.querySelector('.padaria-price').textContent, el.querySelector('.padaria-footer span').textContent]))
+  const actual = await cards.evaluateAll(elements => elements.map(el => [el.dataset.category, el.querySelector('.padaria-price').textContent, el.querySelector('.padaria-footer span:last-child').textContent]))
   if (JSON.stringify(actual) !== JSON.stringify([['pao','R$ 10,90','POR KG'],['massa','R$ 35,90','POR KG'],['doce','R$ 3,99','UNIDADE'],['bolo','R$ 36,90','POR KG']])) throw new Error('Categorias ou preços incorretos: ' + JSON.stringify(actual))
   await page.waitForFunction(() => [...document.querySelectorAll('.etiquetas-paper-preview .padaria-brand img')].every(img => img.complete && img.naturalWidth > 0))
   await page.locator('.etiquetas-paper-preview').screenshot({ path: path.join(outDir, 'latest-padaria-' + device + '-folha.png') })

@@ -25,7 +25,7 @@ function Label({ label, model }) {
       <div className="padaria-brand"><img src={primorLogo} alt="Primor supermercado" /></div>
       <div className="padaria-name" data-long={label.name.length > 35}>{label.name}</div>
       <div className="padaria-price" data-price-size={priceSize}>R$ {price}</div>
-      <div className="padaria-footer"><span>{label.unit}</span><span>CÓD: {label.code}</span></div>
+      <div className="padaria-footer"><span>CÓD: {label.code}</span><span>{label.unit}</span></div>
     </div>
   }
   return <div className="etiqueta-card"><div className="etiqueta-name">{label.name}</div><div className="etiqueta-price" data-price-size={priceSize}>R$ {price}</div><div className="etiqueta-footer"><span>CÓD: {label.code}</span><span>{label.unit}</span></div></div>
