@@ -193,7 +193,6 @@ export default function EtiquetasPage({ visualQa = false }) {
               <div className="etiquetas-preview-stage"><div className="etiquetas-paper-preview"><Sheet labels={pages[currentPage] || []} cut={cut} /></div>{!count && <div className="etiquetas-empty-preview">Sua prévia aparecerá aqui</div>}</div>
               {count > 0 && <button type="button" className="poster-preview-open" onClick={() => setExpanded(true)}><Maximize2 size={15} /> Ampliar folha</button>}
               <div className="poster-preview-nav"><button type="button" className="poster-icon-button" aria-label="Folha anterior" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}><ChevronLeft size={18} /></button><span><strong>{pages.length ? currentPage + 1 : 0}</strong> / {pages.length}</span><button type="button" className="poster-icon-button" aria-label="Próxima folha" disabled={currentPage >= pages.length - 1} onClick={() => setPage(currentPage + 1)}><ChevronRight size={18} /></button></div>
-              <button type="button" className="poster-button poster-button-primary poster-print-action" disabled={invalid || !count} onClick={print}><Printer size={17} /> Imprimir etiquetas</button>
               {invalid && <p className="etiquetas-error">Corrija os campos antes de imprimir.</p>}
               <p>A4 · escala 100% · sem cabeçalhos e rodapés · gráficos de fundo ativados.</p>
             </section>
@@ -202,6 +201,14 @@ export default function EtiquetasPage({ visualQa = false }) {
       </div>
       <CartazLojaPicker open={lojaOpen} current={loja} onChoose={chooseStore} onClose={() => setLojaOpen(false)} moduleName="etiquetas" />
       {expanded && createPortal(<div className="poster-modal-backdrop etiquetas-expanded" onClick={e => { if (e.target === e.currentTarget) setExpanded(false) }}><section className="poster-modal" role="dialog" aria-modal="true" aria-label="Folha ampliada"><header><h2>Folha {currentPage + 1} de {pages.length}</h2><button type="button" className="poster-button poster-button-secondary" onClick={() => setExpanded(false)}>Fechar</button></header><div className="etiquetas-paper-preview"><Sheet labels={pages[currentPage] || []} cut={cut} /></div></section></div>, document.body)}
+      {!expanded && !lojaOpen && createPortal(
+        <div className="etiquetas-print-dock" role="region" aria-label="Impressão rápida">
+          <div className="etiquetas-print-dock-summary">
+            <strong>{count} {count === 1 ? 'etiqueta' : 'etiquetas'}</strong>
+            <span>{pages.length} {pages.length === 1 ? 'folha' : 'folhas'} A4{invalid ? ' · Corrija os campos' : ''}</span>
+          </div>
+          <button type="button" className="poster-button poster-button-primary" disabled={invalid || !count} onClick={print}><Printer size={18} /> Imprimir etiquetas</button>
+        </div>, document.body)}
       {createPortal(<div className="etiquetas-print-root" aria-hidden="true">{!invalid && pages.map((items, index) => <Sheet key={index} labels={items} cut={cut} />)}</div>, document.body)}
     </div>
   )

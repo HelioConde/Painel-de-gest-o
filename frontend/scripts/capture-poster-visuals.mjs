@@ -124,6 +124,22 @@ for (const [device, viewport] of [['desktop', { width: 1366, height: 768 }], ['m
   await page.getByRole('button', { name: 'Gerar etiquetas' }).click()
   if (await page.locator('.etiquetas-edit-row').count() !== 30) throw new Error('Lista truncada')
   if (await page.locator('.etiquetas-print-root .etiqueta-sheet').count() !== 3) throw new Error('Paginação incorreta para 30 produtos')
+  const printButton = page.getByRole('button', { name: 'Imprimir etiquetas' })
+  const assertPrintVisible = async () => {
+    const visible = await printButton.evaluate(el => {
+      const r = el.getBoundingClientRect()
+      return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && !el.disabled && el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
+    })
+    if (!visible) throw new Error('Botão imprimir fora da tela ou obstruído: ' + device)
+  }
+  for (const index of [0, 14, 29]) {
+    await page.locator('.etiquetas-edit-row').nth(index).evaluate(el => el.scrollIntoView({ block: 'center' }))
+    await assertPrintVisible()
+  }
+  await page.screenshot({ path: path.join(outDir, 'latest-etiquetas-' + device + '-imprimir-fixo.png') })
+  await page.evaluate(() => { window.__qaPrintCalls = 0; window.print = () => { window.__qaPrintCalls++ } })
+  await printButton.click()
+  if (await page.evaluate(() => window.__qaPrintCalls) !== 1) throw new Error('Botão fixo não chamou impressão')
   await page.getByRole('button', { name: 'Próxima folha' }).click()
   await page.getByRole('button', { name: 'Próxima folha' }).click()
   if (await page.locator('.etiquetas-paper-preview .etiqueta-card').count() !== 6) throw new Error('Última folha incorreta')
@@ -163,6 +179,7 @@ for (const [device, viewport] of [['desktop', { width: 1366, height: 768 }], ['m
   await select.selectOption('tesoura')
   await rounded.check()
   await page.emulateMedia({ media: 'print' })
+  if (await page.locator('.etiquetas-print-dock').isVisible()) throw new Error('Barra de impressão apareceu no papel')
   const printSheet = page.locator('.etiquetas-print-root .etiqueta-sheet').first()
   const dimensions = await printSheet.locator('.etiqueta-card').first().evaluate(el => { const r = el.getBoundingClientRect(); return [r.width, r.height] })
   if (Math.abs(dimensions[0] - 90 * 96 / 25.4) > 1 || Math.abs(dimensions[1] - 40 * 96 / 25.4) > 1) throw new Error('Dimensões de impressão incorretas: ' + dimensions)

@@ -150,3 +150,30 @@
   body.etiquetas-active .etiqueta-card .etiqueta-price[data-price-size="long"] { font-size: 8.5cqw; }
   body.etiquetas-active .etiqueta-card .etiqueta-footer { font-size: 4.6cqw; }
 }
+
+/* Impressão sempre acessível, independente da rolagem da lista.
+   Portal no body evita recorte/transformação do layout do painel. */
+@media screen {
+  .page-etiquetas { padding-bottom: 104px; }
+  .etiquetas-print-dock {
+    position: fixed; z-index: 45;
+    right: max(16px, env(safe-area-inset-right, 0px));
+    bottom: max(14px, env(safe-area-inset-bottom, 0px));
+    display: flex; align-items: center; gap: 12px;
+    max-width: calc(100vw - 32px); box-sizing: border-box;
+    padding: 9px 12px; background: #fff;
+    border: 1px solid #d8e5dc; border-radius: 12px;
+    box-shadow: 0 5px 24px rgba(20,32,26,.18);
+  }
+  .etiquetas-print-dock-summary { display: grid; gap: 2px; min-width: 0; color: #34465f; font-size: 11px; line-height: 1.3; }
+  .etiquetas-print-dock-summary strong { font-size: 13px; color: #172033; }
+  .etiquetas-print-dock .poster-button { min-height: 40px; white-space: nowrap; flex-shrink: 0; justify-content: center; font-size: 12px; }
+  @media (max-width: 600px) {
+    .etiquetas-print-dock { left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); max-width: none; gap: 8px; padding: 8px; }
+    .etiquetas-print-dock-summary { flex: 1; }
+    .etiquetas-print-dock .poster-button { padding-inline: 10px; }
+  }
+}
+@media print {
+  .etiquetas-print-dock { display: none !important; }
+}
