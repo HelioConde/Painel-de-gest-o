@@ -166,13 +166,13 @@ function EtiquetasWorkspace({ visualQa, model, setModel }) {
           <div className="poster-editor-column">
             <section className="poster-panel poster-input-panel">
               <div className="poster-panel-heading poster-input-heading">
-                <div><span className="poster-section-kicker">Entrada rápida</span><h2>Cole seus produtos</h2><p>{bakery ? 'Uma linha por etiqueta: código, nome KG ou UN e preço de venda. O ícone é identificado automaticamente. Não há conversão para 100 g.' : 'Uma linha por etiqueta: código, nome KG e preço por kg. Repita o código para imprimir mais etiquetas. A conversão para 100 g é automática.'}</p></div>
+                <div><span className="poster-section-kicker">Entrada rápida</span><h2>Cole seus produtos</h2><p>{bakery ? 'Uma linha por etiqueta: código, nome KG ou UN e preço de venda. Produtos por KG são convertidos automaticamente para 100 g ao gerar. O ícone é identificado automaticamente.' : 'Uma linha por etiqueta: código, nome KG e preço por kg. Repita o código para imprimir mais etiquetas. A conversão para 100 g é automática.'}</p></div>
                 <span className="poster-current-format">{bakery ? 'Padaria · A4' : 'Granel · A4'}</span>
               </div>
               <div className="poster-search-block">
                 <span className="poster-input-subtitle">Buscar no sistema da loja · {bakery ? 'KG ou unidade de venda' : 'somente KG'}</span>
                 <ProductSearchBox loja={loja?.codigo} disabled={!loja} onPick={handlePick} filterProduct={bakery ? bakeryFilter : isKgProduct} keepSearchFocus strictCode searchPlaceholder="Buscar por nome ou código interno…" emptyMessage={bakery ? "Nenhum produto com unidade de venda identificada." : "Nenhum produto vendido por kg encontrado."} />
-                {loja ? <span className="poster-search-foot">Preço da loja <b>{loja.nome}</b> · {bakery ? 'preço final de venda.' : 'preço final por kg.'}</span> : <button type="button" className="poster-search-foot poster-search-foot-link" onClick={() => setLojaOpen(true)}>Escolha a loja para buscar produtos.</button>}
+                {loja ? <span className="poster-search-foot">Preço da loja <b>{loja.nome}</b> · {bakery ? 'preço final de venda antes da conversão para 100 g.' : 'preço final por kg.'}</span> : <button type="button" className="poster-search-foot poster-search-foot-link" onClick={() => setLojaOpen(true)}>Escolha a loja para buscar produtos.</button>}
               </div>
               <label className="poster-textarea-field"><span className="poster-input-subtitle">Uma linha por etiqueta (códigos podem repetir)</span>
                 <textarea ref={sourceRef} value={sourceText} onChange={e => changeSource(e.target.value)} placeholder={example} rows={5} onKeyDown={e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && inputCount) { e.preventDefault(); generate() } }} />
@@ -185,13 +185,13 @@ function EtiquetasWorkspace({ visualQa, model, setModel }) {
               </div>
             </section>
             <section className="poster-panel poster-products-panel etiquetas-products">
-              <div className="poster-panel-heading poster-table-heading"><div><span className="poster-section-kicker">Conteúdo interpretado</span><h2>Lista de etiquetas</h2><p>{bakery ? 'Revise nome, código, preço de venda e quantidade antes de imprimir.' : 'Revise nome, código, preço por 100 g e quantidade antes de imprimir.'}</p></div><span className="poster-product-badge">{labels.length}</span></div>
+              <div className="poster-panel-heading poster-table-heading"><div><span className="poster-section-kicker">Conteúdo interpretado</span><h2>Lista de etiquetas</h2><p>{bakery ? 'Revise nome, código, preço por 100 g ou unidade e quantidade antes de imprimir.' : 'Revise nome, código, preço por 100 g e quantidade antes de imprimir.'}</p></div><span className="poster-product-badge">{labels.length}</span></div>
               {storageError && <p role="alert">Não foi possível salvar a lista neste navegador.</p>}
               {labels.length ? <div className="etiquetas-list">
                 {labels.map((label, index) => <div className="etiquetas-edit-row" key={label.id}>
                   <label className="etiquetas-product-name">Produto<input maxLength={70} value={label.name} onChange={e => update(label.id, 'name', e.target.value.toLocaleUpperCase('pt-BR'))} /></label>
                   <label>Código<input inputMode="numeric" maxLength={12} value={label.code} onChange={e => update(label.id, 'code', e.target.value)} /></label>
-                  <label>{bakery ? 'Preço de venda (R$)' : 'Preço / 100 g (R$)'}<input inputMode="decimal" maxLength={8} value={label.price} onChange={e => update(label.id, 'price', e.target.value)} /></label>
+                  <label>{label.unit === 'A CADA 100G' ? 'Preço / 100 g (R$)' : 'Preço de venda (R$)'}<input inputMode="decimal" maxLength={8} value={label.price} onChange={e => update(label.id, 'price', e.target.value)} /></label>
                   <label>Unidade<input value={label.unit} readOnly /></label>
                   {bakery && <small className="padaria-unit-review">{label.unit} · ícone automático</small>}
                   <label>Quantidade<input type="number" min="0" max="99" value={label.copies} onChange={e => update(label.id, 'copies', e.target.value)} /></label>

@@ -198,7 +198,7 @@ for (const [device, viewport] of [['desktop', { width: 1366, height: 768 }], ['m
   if (errors.length || overflow) throw new Error('Etiquetas ' + device + ': ' + JSON.stringify({ errors, overflow }))
   await page.close()
 }
-// Padaria: verifica logo original, ícones, unidades, preço integral e impressão.
+// Padaria: verifica logo original, ícones, conversão para 100 g, unidade e impressão.
 for (const [device, viewport] of [['desktop', { width: 1366, height: 768 }], ['mobile', { width: 390, height: 844 }]]) {
   const page = await browser.newPage({ viewport, deviceScaleFactor: 1 })
   const errors = []
@@ -232,13 +232,14 @@ for (const [device, viewport] of [['desktop', { width: 1366, height: 768 }], ['m
   const cards = page.locator('.etiquetas-paper-preview .etiqueta-padaria')
   if (await cards.count() !== 4) throw new Error('Etiquetas padaria ausentes')
   const actual = await cards.evaluateAll(elements => elements.map(el => [el.dataset.category, el.querySelector('.padaria-price').textContent, el.querySelector('.padaria-footer span:last-child').textContent]))
-  if (JSON.stringify(actual) !== JSON.stringify([['pao','R$ 10,90','POR KG'],['massa','R$ 35,90','POR KG'],['doce','R$ 3,99','UNIDADE'],['bolo','R$ 36,90','POR KG']])) throw new Error('Categorias ou preços incorretos: ' + JSON.stringify(actual))
+  if (JSON.stringify(actual) !== JSON.stringify([['pao','R$ 1,09','A CADA 100G'],['massa','R$ 3,59','A CADA 100G'],['doce','R$ 3,99','UNIDADE'],['bolo','R$ 3,69','A CADA 100G']])) throw new Error('Categorias ou preços incorretos: ' + JSON.stringify(actual))
   await page.waitForFunction(() => [...document.querySelectorAll('.etiquetas-paper-preview .padaria-brand img')].every(img => img.complete && img.naturalWidth > 0))
   await page.locator('.etiquetas-paper-preview').screenshot({ path: path.join(outDir, 'latest-padaria-' + device + '-folha.png') })
   await page.screenshot({ path: path.join(outDir, 'latest-padaria-' + device + '-tela.png'), fullPage: true })
   await page.emulateMedia({ media: 'print' })
   const printed = page.locator('.etiquetas-print-root .etiqueta-padaria')
   if (await printed.count() !== 4) throw new Error('Impressão padaria incompleta')
+  if (await printed.first().locator('.padaria-price').textContent() !== 'R$ 1,09' || await printed.first().locator('.padaria-footer span:last-child').textContent() !== 'A CADA 100G') throw new Error('Conversão ausente na impressão')
   const background = await printed.first().evaluate(el => getComputedStyle(el).backgroundColor)
   if (background !== 'rgb(255, 245, 226)') throw new Error('Fundo da padaria incorreto na impressão: ' + background)
   if (errors.length) throw new Error('Padaria: ' + errors.join('; '))

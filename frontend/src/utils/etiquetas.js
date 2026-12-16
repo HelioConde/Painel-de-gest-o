@@ -38,7 +38,7 @@ export function readLabels(storage, key = STORAGE_KEY) {
     const raw = storage.getItem(key)
     if (raw !== null) {
       const rows = JSON.parse(raw)
-      if (Array.isArray(rows) && rows.every(row => row && ['id', 'name', 'code', 'price', 'unit', 'copies'].every(key => typeof row[key] === 'string'))) return rows
+      if (Array.isArray(rows) && rows.every(row => row && ['id', 'name', 'code', 'price', 'unit', 'copies'].every(key => typeof row[key] === 'string'))) return key === BAKERY_STORAGE_KEY ? rows.map(migrateBakeryLabel) : rows
     }
   } catch { /* armazenamento indisponível */ }
   return []
@@ -126,7 +126,7 @@ export function parseLabelSource(source, previous = [], model = 'granel') {
       errors.push('Linha ' + (index + 1) + ': informe código | nome ' + (bakery ? 'KG ou UN | preço de venda.' : 'KG | preço por kg (somente granel).'))
       return
     }
-    const value = bakery ? labelPrice(price) : kgTo100gPrice(price)
+    const value = unit === 'KG' ? kgTo100gPrice(price) : labelPrice(price)
     if (!value || !labelPrice(value) || Number(String(price).replace(',', '.')) <= 0) { errors.push('Linha ' + (index + 1) + ': preço inválido.'); return }
     const labelName = stripBakeryUnit(name, unit).trim().toLocaleUpperCase('pt-BR')
     if (labelName.length > 70 || !labelName) { errors.push('Linha ' + (index + 1) + ': nome inválido (até 70 caracteres).'); return }
@@ -142,7 +142,7 @@ export function parseLabelSource(source, previous = [], model = 'granel') {
       while (usedIds.has(id) || reservedIds.has(id)) id = base + '-' + suffix++
     }
     usedIds.add(id)
-    rows.push({ id, code, name: labelName, price: value, unit: bakery ? BAKERY_UNIT_TEXT[unit] : 'A CADA 100G', copies: old?.copies ?? '1', kgPrice: bakery ? '' : price })
+    rows.push({ id, code, name: labelName, price: value, unit: bakery ? BAKERY_UNIT_TEXT[unit] : 'A CADA 100G', copies: old?.copies ?? '1', kgPrice: unit === 'KG' ? price : '' })
   })
   return { rows, errors }
 }
@@ -163,7 +163,7 @@ export function addProductToSource(source, item, model = 'granel') {
 export const BAKERY_STORAGE_KEY = 'primor-etiquetas-padaria-v1'
 export const BAKERY_DRAFT_KEY = 'primor-etiquetas-padaria-entrada-v1'
 export const BAKERY_EXAMPLE = '500 | PÃO FRANCÊS KG | 10,90\n1290 | ROSCA CREME KG | 35,90\n999001 | SONHO DE CREME UN | 3,99'
-export const BAKERY_UNIT_TEXT = { KG: 'POR KG', UN: 'UNIDADE', BD: 'BANDEJA', PC: 'PACOTE' }
+export const BAKERY_UNIT_TEXT = { KG: 'A CADA 100G', UN: 'UNIDADE', BD: 'BANDEJA', PC: 'PACOTE' }
 
 const normalizeBakery = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim()
 const unitAliases = { KG:'KG', KILO:'KG', QUILO:'KG', UN:'UN', UND:'UN', UNID:'UN', UNIDADE:'UN', BD:'BD', BANDEJA:'BD', PC:'PC', PCT:'PC', PACOTE:'PC' }
@@ -190,9 +190,19 @@ export function bakeryProductSourceLine(item) {
   const name = unit === 'KG' ? stripBakeryUnit(item.nome) : String(item.nome ?? '').replace(/\s(?:UN|UND|UNID|UNIDADE|BD|BANDEJA|PC|PCT|PACOTE)\s*$/i, '').trim()
   return [code, name + ' ' + unit, String(item.precoFinal ?? '').replace('.', ',')].join(' | ')
 }
+// Migra etiquetas antigas por KG exatamente uma vez, mantendo código e cópias.
+// Não altera valores inválidos: deixa a revisão bloquear a impressão.
+export function migrateBakeryLabel(row) {
+  if (row.unit !== 'POR KG') return row
+  const converted = kgTo100gPrice(row.price)
+  if (!converted || !labelPrice(converted)) return { ...row, unit: 'A CADA 100G', kgPrice: String(row.price ?? ''), price: '' }
+  return { ...row, unit: 'A CADA 100G', kgPrice: String(row.price), price: converted }
+}
 export function bakeryLabelsToSource(rows) {
-  return rows.map(row => {
+  return rows.map(original => {
+    const row = migrateBakeryLabel(original)
     const unit = Object.keys(BAKERY_UNIT_TEXT).find(key => BAKERY_UNIT_TEXT[key] === row.unit) || ''
+    if (unit === 'KG') return labelsToSource([row])
     return [row.code, row.name + ' ' + unit, String(row.price).replace('.', ',')].join(' | ')
   }).join('\n')
 }

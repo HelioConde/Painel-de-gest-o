@@ -134,7 +134,7 @@ test('mesmo código repetido gera etiquetas independentes e preserva quantidades
 })
 
 import { bakeryCategory, bakerySaleUnit, bakeryProductSourceLine, BAKERY_EXAMPLE, bakeryLabelsToSource } from '../src/utils/etiquetas.js'
-test('padaria: classificação automática e unidade sem divisão por dez', () => {
+test('padaria: classificação automática, KG convertido para 100 g e unidade preservada', () => {
   assert.equal(bakeryCategory('Pão Francês'), 'pao')
   assert.equal(bakeryCategory('Rosca Creme'), 'massa')
   assert.equal(bakeryCategory('Sonho de Creme'), 'doce')
@@ -147,7 +147,7 @@ test('padaria: classificação automática e unidade sem divisão por dez', () =
   assert.equal(bakerySaleUnit({ nome: 'Sonho' }), '')
   const rows = parseLabelSource(BAKERY_EXAMPLE, [], 'padaria')
   assert.deepEqual(rows.errors, [])
-  assert.deepEqual(rows.rows.map(r => [r.code,r.price,r.unit]), [['500','10,90','POR KG'],['1290','35,90','POR KG'],['999001','3,99','UNIDADE']])
+  assert.deepEqual(rows.rows.map(r => [r.code,r.price,r.unit]), [['500','1,09','A CADA 100G'],['1290','3,59','A CADA 100G'],['999001','3,99','UNIDADE']])
   assert.deepEqual(parseLabelSource(bakeryLabelsToSource(rows.rows), rows.rows, 'padaria').rows, rows.rows)
   assert.equal(bakeryProductSourceLine({codigo:500,nome:'Pão Francês kg',precoFinal:10.9}), '500 | Pão Francês KG | 10,9')
   assert.equal(parseLabelSource('500 | Pão Francês KG | 10,90').rows[0].price, '1,09')
@@ -169,6 +169,29 @@ test('código interno exato e KG no meio do nome: não confundir 3890 com 704', 
   assert.equal(result.errors.length, 0)
   assert.equal(result.rows[0].code, '3890')
   assert.equal(result.rows[0].name, 'SALG QUIBE FRITO')
-  assert.equal(result.rows[0].price, '31,90')
+  assert.equal(result.rows[0].price, '3,19')
+  assert.equal(result.rows[0].unit, 'A CADA 100G')
   assert.equal(bakerySaleUnit({nome:'ARROZ 5 KG TIPO 1'}), '')
+})
+
+import { migrateBakeryLabel, BAKERY_STORAGE_KEY } from '../src/utils/etiquetas.js'
+test('padaria: converte entrada manual e busca uma única vez, migra listas antigas sem perder cópias', () => {
+  const item = {codigo:500,nome:'Pão Francês KG',precoFinal:16.9}
+  const source = addProductToSource('',item,'padaria').source
+  assert.equal(source,'500 | Pão Francês KG | 16,9')
+  const result = parseLabelSource(source, [], 'padaria')
+  assert.deepEqual(result.errors,[])
+  assert.equal(result.rows[0].price,'1,69')
+  assert.equal(result.rows[0].unit,'A CADA 100G')
+  assert.equal(parseLabelSource(bakeryLabelsToSource(result.rows), result.rows, 'padaria').rows[0].price,'1,69')
+  assert.equal(parseLabelSource('500 Pão Francês kg 16,90', [], 'padaria').rows[0].price,'1,69')
+  const legacy = {...result.rows[0],price:'16,90',unit:'POR KG',kgPrice:'',copies:'3'}
+  const migrated = readLabels({getItem:()=>JSON.stringify([legacy])},BAKERY_STORAGE_KEY)[0]
+  assert.equal(migrated.price,'1,69')
+  assert.equal(migrated.copies,'3')
+  assert.deepEqual(migrateBakeryLabel(migrated),migrated)
+  assert.equal(parseLabelSource(bakeryLabelsToSource([legacy]),[migrated],'padaria').rows[0].price,'1,69')
+  assert.equal(parseLabelSource('123 | SONHO UN | 3,99', [], 'padaria').rows[0].price,'3,99')
+  assert.equal(parseLabelSource('123 | BOLO BANDEJA | 25,90', [], 'padaria').rows[0].price,'25,90')
+  assert.equal(parseLabelSource('123 | BISCOITO PACOTE | 8,90', [], 'padaria').rows[0].price,'8,90')
 })
