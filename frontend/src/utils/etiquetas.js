@@ -33,9 +33,9 @@ export function paginateLabels(labels) {
   return pages
 }
 
-export function readLabels(storage) {
+export function readLabels(storage, key = STORAGE_KEY) {
   try {
-    const raw = storage.getItem(STORAGE_KEY)
+    const raw = storage.getItem(key)
     if (raw !== null) {
       const rows = JSON.parse(raw)
       if (Array.isArray(rows) && rows.every(row => row && ['id', 'name', 'code', 'price', 'unit', 'copies'].every(key => typeof row[key] === 'string'))) return rows
@@ -104,7 +104,7 @@ export function labelsToSource(rows) {
   }).join('\n')
 }
 
-export function parseLabelSource(source, previous = []) {
+export function parseLabelSource(source, previous = [], model = 'granel') {
   const rows = [], errors = []
   const previousByCode = new Map()
   const reservedIds = new Set(previous.map(row => row.id))
@@ -120,13 +120,15 @@ export function parseLabelSource(source, previous = []) {
       ? line.split(/[|;\t]/).map(x => x.trim())
       : line.trim().match(/^(\d+)\s+(.+?)\s+(\d+(?:[,.]\d{1,2})?)$/)?.slice(1) || []
     const [code, name, price] = parts
-    if (parts.length !== 3 || !/^\d{1,12}$/.test(code || '') || !isKgProduct({ nome: name })) {
-      errors.push('Linha ' + (index + 1) + ': informe código | nome KG | preço por kg (somente granel).')
+    const bakery = model === 'padaria'
+    const unit = bakery ? bakerySaleUnit({ nome: name }) : (isKgProduct({ nome: name }) ? 'KG' : '')
+    if (parts.length !== 3 || !/^\d{1,12}$/.test(code || '') || !unit) {
+      errors.push('Linha ' + (index + 1) + ': informe código | nome ' + (bakery ? 'KG ou UN | preço de venda.' : 'KG | preço por kg (somente granel).'))
       return
     }
-    const value = kgTo100gPrice(price)
-    if (!value || !labelPrice(value)) { errors.push('Linha ' + (index + 1) + ': preço por kg inválido.'); return }
-    const labelName = name.replace(/\sKG(?=\s*(?:\([^)]*\))?$)/i, '').trim().toLocaleUpperCase('pt-BR')
+    const value = bakery ? labelPrice(price) : kgTo100gPrice(price)
+    if (!value || !labelPrice(value) || Number(String(price).replace(',', '.')) <= 0) { errors.push('Linha ' + (index + 1) + ': preço inválido.'); return }
+    const labelName = (bakery ? stripBakeryUnit(name) : name.replace(/\sKG(?=\s*(?:\([^)]*\))?$)/i, '')).trim().toLocaleUpperCase('pt-BR')
     if (labelName.length > 70 || !labelName) { errors.push('Linha ' + (index + 1) + ': nome inválido (até 70 caracteres).'); return }
     // Cada ocorrência é uma etiqueta independente, inclusive códigos repetidos.
     const occurrence = occurrences.get(code) || 0
@@ -140,20 +142,64 @@ export function parseLabelSource(source, previous = []) {
       while (usedIds.has(id) || reservedIds.has(id)) id = base + '-' + suffix++
     }
     usedIds.add(id)
-    rows.push({ id, code, name: labelName, price: value, unit: 'A CADA 100G', copies: old?.copies ?? '1', kgPrice: price })
+    rows.push({ id, code, name: labelName, price: value, unit: bakery ? BAKERY_UNIT_TEXT[unit] : 'A CADA 100G', copies: old?.copies ?? '1', kgPrice: bakery ? '' : price })
   })
   return { rows, errors }
 }
 
-export function readLabelDraft(storage, fallback = '') {
-  try { return storage.getItem(DRAFT_STORAGE_KEY) ?? fallback }
+export function readLabelDraft(storage, fallback = '', key = DRAFT_STORAGE_KEY) {
+  try { return storage.getItem(key) ?? fallback }
   catch { return fallback }
 }
 
 // Não há limite de produtos na entrada: apenas 12 etiquetas por folha.
-export function addProductToSource(source, item) {
-  const line = productSourceLine(item)
+export function addProductToSource(source, item, model = 'granel') {
+  const line = model === 'padaria' ? bakeryProductSourceLine(item) : productSourceLine(item)
   if (!line) return { source, status: 'invalid' }
   const base = String(source || '').trimEnd()
   return { source: base ? base + '\n' + line : line, status: 'added' }
+}
+
+export const BAKERY_STORAGE_KEY = 'primor-etiquetas-padaria-v1'
+export const BAKERY_DRAFT_KEY = 'primor-etiquetas-padaria-entrada-v1'
+export const BAKERY_EXAMPLE = '500 | PÃO FRANCÊS KG | 10,90\n1290 | ROSCA CREME KG | 35,90\n999001 | SONHO DE CREME UN | 3,99'
+export const BAKERY_UNIT_TEXT = { KG: 'POR KG', UN: 'UNIDADE', BD: 'BANDEJA', PC: 'PACOTE' }
+
+const normalizeBakery = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim()
+const unitAliases = { KG:'KG', KILO:'KG', QUILO:'KG', UN:'UN', UND:'UN', UNID:'UN', UNIDADE:'UN', BD:'BD', BANDEJA:'BD', PC:'PC', PCT:'PC', PACOTE:'PC' }
+const bakerySuffix = /\s(KG|KILO|QUILO|UN|UND|UNID|UNIDADE|BD|BANDEJA|PC|PCT|PACOTE)\s*$/i
+function stripBakeryUnit(name) {
+  return String(name ?? '').replace(bakerySuffix, '').trim()
+}
+export function bakerySaleUnit(item) {
+  const explicit = normalizeBakery(item?.unidade ?? item?.unidadeVenda ?? item?.unidadeMedida ?? item?.unidade_venda)
+  const name = String(item?.nome ?? '').trim()
+  if (explicit) return unitAliases[explicit] || ''
+  const suffix = name.match(bakerySuffix)?.[1]?.toUpperCase()
+  if (suffix === 'KG' && !isKgProduct({ nome: name })) return ''
+  return unitAliases[suffix] || ''
+}
+export function bakeryProductSourceLine(item) {
+  const unit = bakerySaleUnit(item)
+  const code = String(item?.codigo ?? '').trim()
+  if (!unit || !/^\d{1,12}$/.test(code)) return ''
+  const name = stripBakeryUnit(item.nome)
+  return [code, name + ' ' + unit, String(item.precoFinal ?? '').replace('.', ',')].join(' | ')
+}
+export function bakeryLabelsToSource(rows) {
+  return rows.map(row => {
+    const unit = Object.keys(BAKERY_UNIT_TEXT).find(key => BAKERY_UNIT_TEXT[key] === row.unit) || ''
+    return [row.code, row.name + ' ' + unit, String(row.price).replace('.', ',')].join(' | ')
+  }).join('\n')
+}
+// A classificação visual não altera a unidade nem o preço.
+export function bakeryCategory(name) {
+  const text = normalizeBakery(name).replace(/[^A-Z0-9 ]/g, ' ')
+  if (/\b(BOLO|BOLOS|TORTA|TORTAS|CUPCAKE|MUFFIN|BROWNIE|ROC AMBOLE|ROCAMBOLE)\b/.test(text)) return 'bolo'
+  if (/\b(SONHO|SONHOS|BRIGADEIRO|BEIJINHO|QUINDIM|CAROLINA|BOMBA|DOCE|DOCES|CHURROS|PUDIM)\b/.test(text) && !/\b(PAO|ROSCA)\b/.test(text)) return 'doce'
+  if (/\b(COXINHA|EMPADA|EMPADAO|ESFIHA|ESFIRRA|PASTEL|QUIBE|KIBE|SALGADO|SALGADOS|ENROLADINHO|RISSOLE)\b/.test(text)) return 'salgado'
+  if (/\b(BISCOITO|BISCOITOS|COOKIE|COOKIES|SEQUILHO|SEQUILHOS|BROA|BROAS|ROSQUINHA)\b/.test(text)) return 'biscoito'
+  if (/\b(ROSCA|ROSCAS|CROISSANT|CROISSANTS|BRIOCHE|PANETONE|CHOCOTONE)\b/.test(text) || /\bPAO DOCE\b/.test(text)) return 'massa'
+  if (/\b(PAO|PAES|BAGUETE|BAGUETES|CIABATTA|TORRADA)\b/.test(text)) return 'pao'
+  return 'pao'
 }

@@ -177,3 +177,25 @@
 @media print {
   .etiquetas-print-dock { display: none !important; }
 }
+
+/* Padaria: identidade da loja, logo original e mesma geometria de corte do Granel. */
+.etiqueta-card.etiqueta-padaria, body.etiquetas-active .etiqueta-card.etiqueta-padaria {
+  background: #fff5e2 !important; color: #482613 !important;
+  grid-template-rows: 0.72fr 0.73fr 1fr 1.45fr 0.65fr;
+  overflow: hidden; padding: 0; align-items: stretch;
+  box-shadow: inset 0 0 0 .3mm #704326;
+}
+.padaria-heading { display: flex; align-items: center; justify-content: space-between; padding: 0 4cqw; background: #704326; color: white; font-size: 4.25cqw; font-weight: 800; line-height: 1; white-space: nowrap; }
+.padaria-heading svg { width: 5.5cqw; height: 5.5cqw; color: #ffd378; flex: 0 0 auto; }
+.padaria-brand { display: flex; align-items: center; justify-content: center; min-height: 0; }
+.padaria-brand img { width: 32cqw; height: 100%; max-height: 6.3cqw; object-fit: contain; display: block; }
+.padaria-name { display: grid; place-items: center; margin: 0 3cqw; min-height: 0; font-size: 5.3cqw; font-weight: 800; line-height: 1.02; overflow-wrap: anywhere; }
+.padaria-name[data-long="true"] { font-size: 4.1cqw; }
+.padaria-price { display: grid; place-items: center; margin: .45cqw 5cqw; background: #c92335; color: #fff; border-radius: 1.6cqw; font-size: 11.4cqw; line-height: 1; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.padaria-price[data-price-size="medium"] { font-size: 10.4cqw; }
+.padaria-price[data-price-size="long"] { font-size: 8.6cqw; }
+.padaria-footer { display: flex; justify-content: space-between; align-items: center; padding: 0 4cqw; background: #ffd378; color: #482613; font-size: 4.1cqw; line-height: 1; font-weight: 800; }
+.padaria-unit-review { grid-column: 1 / -1; font-size: 11px; color: #52647d; }
+@media print {
+  .etiqueta-padaria, .etiqueta-padaria * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

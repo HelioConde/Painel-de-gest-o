@@ -132,3 +132,23 @@ test('mesmo código repetido gera etiquetas independentes e preserva quantidades
   assert.equal(restored.rows.length, 15)
   assert.equal(restored.rows[1].copies, '3')
 })
+
+import { bakeryCategory, bakerySaleUnit, bakeryProductSourceLine, BAKERY_EXAMPLE, bakeryLabelsToSource } from '../src/utils/etiquetas.js'
+test('padaria: classificação automática e unidade sem divisão por dez', () => {
+  assert.equal(bakeryCategory('Pão Francês'), 'pao')
+  assert.equal(bakeryCategory('Rosca Creme'), 'massa')
+  assert.equal(bakeryCategory('Sonho de Creme'), 'doce')
+  assert.equal(bakeryCategory('Bolo de Chocolate'), 'bolo')
+  assert.equal(bakeryCategory('Pão doce'), 'massa')
+  assert.equal(bakeryCategory('Coxinha'), 'salgado')
+  assert.equal(bakeryCategory('Cookie'), 'biscoito')
+  assert.equal(bakerySaleUnit({ nome: 'Arroz 5 kg' }), '')
+  assert.equal(bakerySaleUnit({ nome: 'Sonho', unidade: 'UN' }), 'UN')
+  assert.equal(bakerySaleUnit({ nome: 'Sonho' }), '')
+  const rows = parseLabelSource(BAKERY_EXAMPLE, [], 'padaria')
+  assert.deepEqual(rows.errors, [])
+  assert.deepEqual(rows.rows.map(r => [r.code,r.price,r.unit]), [['500','10,90','POR KG'],['1290','35,90','POR KG'],['999001','3,99','UNIDADE']])
+  assert.deepEqual(parseLabelSource(bakeryLabelsToSource(rows.rows), rows.rows, 'padaria').rows, rows.rows)
+  assert.equal(bakeryProductSourceLine({codigo:500,nome:'Pão Francês kg',precoFinal:10.9}), '500 | Pão Francês KG | 10,9')
+  assert.equal(parseLabelSource('500 | Pão Francês KG | 10,90').rows[0].price, '1,09')
+})

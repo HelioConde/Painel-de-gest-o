@@ -1,25 +1,40 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronLeft, ChevronRight, LayoutGrid, Maximize2, Printer, Scissors, Store, Trash2 } from 'lucide-react'
-import { labelError, labelPrice, paginateLabels, readLabels, STORAGE_KEY, LABELS_PER_SHEET, isKgProduct, addProductToSource, readLabelDraft, DRAFT_STORAGE_KEY, labelsToSource, parseLabelSource, EXAMPLE_LABEL_SOURCE } from '../utils/etiquetas'
+import { ChevronLeft, ChevronRight, LayoutGrid, Maximize2, Printer, Scissors, Store, Trash2, Wheat, Croissant, CakeSlice, Candy, Sandwich, Cookie } from 'lucide-react'
+import { labelError, labelPrice, paginateLabels, readLabels, STORAGE_KEY, LABELS_PER_SHEET, isKgProduct, addProductToSource, readLabelDraft, DRAFT_STORAGE_KEY, labelsToSource, parseLabelSource, EXAMPLE_LABEL_SOURCE, BAKERY_STORAGE_KEY, BAKERY_DRAFT_KEY, BAKERY_EXAMPLE, bakerySaleUnit, bakeryLabelsToSource, bakeryCategory } from '../utils/etiquetas'
 import { CUT_AREA, CUT_STORAGE_KEY, DEFAULT_CUT, readCutSettings, cutGeometry } from '../utils/etiquetaCut'
 import ProductSearchBox from '../components/posters/ProductSearchBox'
 import PosterInputActionsMenu from '../components/posters/PosterInputActionsMenu'
 import CartazLojaPicker from '../components/posters/CartazLojaPicker'
 import { getLojaSalva, salvarLoja } from '../utils/cartazLoja'
+import primorLogo from '../assets/primor-logo-wide.png'
 import '../styles/posters.css'
 import '../styles/etiquetas.css'
 
-function Label({ label }) {
+const BAKERY_ICONS = { pao: Wheat, massa: Croissant, bolo: CakeSlice, doce: Candy, salgado: Sandwich, biscoito: Cookie }
+const bakeryFilter = item => Boolean(bakerySaleUnit(item))
+
+function Label({ label, model }) {
   const price = labelPrice(label.price) || ''
   const priceSize = price.length <= 4 ? 'short' : price.length <= 6 ? 'medium' : 'long'
+  if (model === 'padaria') {
+    const category = bakeryCategory(label.name)
+    const Icon = BAKERY_ICONS[category] || Wheat
+    return <div className="etiqueta-card etiqueta-padaria" data-category={category}>
+      <div className="padaria-heading"><Icon aria-hidden="true" /><span>PADARIA E CONFEITARIA</span><Icon aria-hidden="true" /></div>
+      <div className="padaria-brand"><img src={primorLogo} alt="Primor supermercado" /></div>
+      <div className="padaria-name" data-long={label.name.length > 35}>{label.name}</div>
+      <div className="padaria-price" data-price-size={priceSize}>R$ {price}</div>
+      <div className="padaria-footer"><span>{label.unit}</span><span>CÓD: {label.code}</span></div>
+    </div>
+  }
   return <div className="etiqueta-card"><div className="etiqueta-name">{label.name}</div><div className="etiqueta-price" data-price-size={priceSize}>R$ {price}</div><div className="etiqueta-footer"><span>CÓD: {label.code}</span><span>{label.unit}</span></div></div>
 }
-function Sheet({ labels, cut }) {
+function Sheet({ labels, cut, model }) {
   const { slots, marks } = cutGeometry(labels.length, cut.mode)
   return (
     <div className="etiqueta-sheet" data-cut-mode={cut.mode} data-rounded={cut.rounded}>
-      {labels.map(label => <Label key={label.printId} label={label} />)}
+      {labels.map(label => <Label key={label.printId} label={label} model={model} />)}
       {cut.mode !== 'nenhum' && labels.length > 0 && (
         <svg className="etiqueta-cut-guides" viewBox={`0 0 ${CUT_AREA.width} ${CUT_AREA.height}`} aria-hidden="true">
           {cut.mode === 'tesoura' && slots.map((slot, index) => <rect key={index} {...slot} rx={cut.rounded ? 3 : 0} fill="none" stroke="#737373" strokeWidth=".22" strokeDasharray="1.6 1.1" />)}
@@ -31,8 +46,17 @@ function Sheet({ labels, cut }) {
 }
 
 export default function EtiquetasPage({ visualQa = false }) {
-  const [labels, setLabels] = useState(() => visualQa ? [] : readLabels(window.localStorage))
-  const [sourceText, setSourceText] = useState(() => visualQa ? '' : readLabelDraft(window.localStorage, labelsToSource(labels)))
+  const [model, setModel] = useState('granel')
+  return <EtiquetasWorkspace key={model} model={model} setModel={setModel} visualQa={visualQa} />
+}
+
+function EtiquetasWorkspace({ visualQa, model, setModel }) {
+  const bakery = model === 'padaria'
+  const storageKey = bakery ? BAKERY_STORAGE_KEY : STORAGE_KEY
+  const draftKey = bakery ? BAKERY_DRAFT_KEY : DRAFT_STORAGE_KEY
+  const example = bakery ? BAKERY_EXAMPLE : EXAMPLE_LABEL_SOURCE
+  const [labels, setLabels] = useState(() => visualQa ? [] : readLabels(window.localStorage, storageKey))
+  const [sourceText, setSourceText] = useState(() => visualQa ? '' : readLabelDraft(window.localStorage, bakery ? bakeryLabelsToSource(labels) : labelsToSource(labels), draftKey))
   const [page, setPage] = useState(0)
   const [storageError, setStorageError] = useState(false)
   const [loja, setLoja] = useState(() => visualQa ? { codigo: 2, nome: 'SUPERMERCADO PRIMOR 02 212 (QA)' } : getLojaSalva())
@@ -53,13 +77,13 @@ export default function EtiquetasPage({ visualQa = false }) {
   const inputCount = sourceText.split(/\r?\n/).filter(line => line.trim()).length
   useEffect(() => {
     if (visualQa) return
-    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(labels)); setStorageError(false) }
+    try { window.localStorage.setItem(storageKey, JSON.stringify(labels)); setStorageError(false) }
     catch { setStorageError(true) }
-  }, [labels, visualQa])
+  }, [labels, visualQa, storageKey])
   useEffect(() => {
     if (visualQa) return
-    try { window.localStorage.setItem(DRAFT_STORAGE_KEY, sourceText) } catch { /* a entrada continua disponível na sessão */ }
-  }, [sourceText, visualQa])
+    try { window.localStorage.setItem(draftKey, sourceText) } catch { /* a entrada continua disponível na sessão */ }
+  }, [sourceText, visualQa, draftKey])
   useEffect(() => {
     if (visualQa) return
     try { window.localStorage.setItem(CUT_STORAGE_KEY, JSON.stringify(cut)) } catch { /* preferências continuam disponíveis na sessão */ }
@@ -87,9 +111,9 @@ export default function EtiquetasPage({ visualQa = false }) {
     setSourceText(value)
   }
   function handlePick(item) {
-    const result = addProductToSource(draftRef.current, item)
+    const result = addProductToSource(draftRef.current, item, model)
     if (result.status === 'invalid') {
-      setMessage('Produto não vendido por kg ou sem código válido. Nenhuma linha foi removida.')
+      setMessage(bakery ? 'Unidade de venda não identificada ou código inválido. Confira o cadastro.' : 'Produto não vendido por kg ou sem código válido. Nenhuma linha foi removida.')
       return
     }
     changeSource(result.source)
@@ -99,7 +123,7 @@ export default function EtiquetasPage({ visualQa = false }) {
     })
   }
   function generate() {
-    const result = parseLabelSource(sourceText, labels)
+    const result = parseLabelSource(sourceText, labels, model)
     if (result.errors.length) { setMessage(result.errors.join(' ')); return }
     setLabels(result.rows); setPage(0); setMessage('')
   }
@@ -107,7 +131,7 @@ export default function EtiquetasPage({ visualQa = false }) {
   function action(id) {
     if (id === 'file') fileRef.current?.click()
     if (id === 'excel') excelRef.current?.click()
-    if (id === 'example') { changeSource(EXAMPLE_LABEL_SOURCE); setMessage('Exemplo inserido. Clique em Gerar etiquetas.'); sourceRef.current?.focus() }
+    if (id === 'example') { changeSource(example); setMessage('Exemplo inserido. Clique em Gerar etiquetas.'); sourceRef.current?.focus() }
     if (id === 'clear') clear()
   }
   async function importFile(file) {
@@ -120,7 +144,7 @@ export default function EtiquetasPage({ visualQa = false }) {
         const rows = xlsx.utils.sheet_to_json(book.Sheets[book.SheetNames[0]], { header: 1, defval: '', raw: false })
         content = rows.filter(row => row.some(x => String(x).trim())).filter((row, i) => !(i === 0 && /c[oó]digo/i.test(String(row[0])))).map(row => row.slice(0, 3).join(' | ')).join('\n')
       } else content = await file.text()
-      changeSource(content); setMessage('Arquivo inserido. Confira código, nome KG e preço por kg antes de gerar.')
+      changeSource(content); setMessage('Arquivo inserido. Confira código, nome, unidade de venda e preço antes de gerar.')
     } catch { setMessage('Não foi possível ler o arquivo.') }
   }
   const print = () => window.print()
@@ -128,11 +152,13 @@ export default function EtiquetasPage({ visualQa = false }) {
     <div className="page page-cartazes page-etiquetas page-view-enter">
       <div className="poster-screen">
         <header className="poster-page-header">
-          <div><span className="poster-page-kicker">Comunicação de preços</span><h1>Etiquetas</h1><p>Crie, confira e imprima etiquetas de produtos a granel.</p></div>
+          <div><span className="poster-page-kicker">Comunicação de preços</span><h1>Etiquetas</h1><p>Crie, confira e imprima etiquetas de granel e padaria.</p></div>
           <div className="poster-header-stat"><strong>{count}</strong><span>etiquetas para imprimir</span></div>
         </header>
         <nav className="poster-module-nav" aria-label="Etiquetas">
-          <button type="button" className="active" onClick={clear}><LayoutGrid size={16} /> Nova lista</button>
+          <button type="button" className={bakery ? '' : 'active'} aria-pressed={!bakery} onClick={() => setModel('granel')}>Granel</button>
+          <button type="button" className={bakery ? 'active' : ''} aria-pressed={bakery} onClick={() => setModel('padaria')}><Wheat size={16} /> Padaria e Confeitaria</button>
+          <button type="button" onClick={clear}><LayoutGrid size={16} /> Nova lista</button>
           <button type="button" className="poster-format-chip">A4 · 90 × 40 mm</button>
           <button type="button" className="poster-format-chip poster-loja-chip" onClick={() => setLojaOpen(true)}><Store size={15} /> {loja ? 'Loja: ' + loja.nome : 'Definir loja'} <span>· Alterar</span></button>
         </nav>
@@ -140,16 +166,16 @@ export default function EtiquetasPage({ visualQa = false }) {
           <div className="poster-editor-column">
             <section className="poster-panel poster-input-panel">
               <div className="poster-panel-heading poster-input-heading">
-                <div><span className="poster-section-kicker">Entrada rápida</span><h2>Cole seus produtos</h2><p>Uma linha por etiqueta: código, nome KG e preço por kg. Repita o código para imprimir mais etiquetas. A conversão para 100 g é automática.</p></div>
-                <span className="poster-current-format">Granel · A4</span>
+                <div><span className="poster-section-kicker">Entrada rápida</span><h2>Cole seus produtos</h2><p>{bakery ? 'Uma linha por etiqueta: código, nome KG ou UN e preço de venda. O ícone é identificado automaticamente. Não há conversão para 100 g.' : 'Uma linha por etiqueta: código, nome KG e preço por kg. Repita o código para imprimir mais etiquetas. A conversão para 100 g é automática.'}</p></div>
+                <span className="poster-current-format">{bakery ? 'Padaria · A4' : 'Granel · A4'}</span>
               </div>
               <div className="poster-search-block">
-                <span className="poster-input-subtitle">Buscar no sistema da loja · somente KG</span>
-                <ProductSearchBox loja={loja?.codigo} disabled={!loja} onPick={handlePick} filterProduct={isKgProduct} keepSearchFocus searchPlaceholder="Buscar por nome ou código…" emptyMessage="Nenhum produto vendido por kg encontrado." />
-                {loja ? <span className="poster-search-foot">Preço da loja <b>{loja.nome}</b> · preço final por kg.</span> : <button type="button" className="poster-search-foot poster-search-foot-link" onClick={() => setLojaOpen(true)}>Escolha a loja para buscar produtos.</button>}
+                <span className="poster-input-subtitle">Buscar no sistema da loja · {bakery ? 'KG ou unidade de venda' : 'somente KG'}</span>
+                <ProductSearchBox loja={loja?.codigo} disabled={!loja} onPick={handlePick} filterProduct={bakery ? bakeryFilter : isKgProduct} keepSearchFocus searchPlaceholder="Buscar por nome ou código…" emptyMessage={bakery ? "Nenhum produto com unidade de venda identificada." : "Nenhum produto vendido por kg encontrado."} />
+                {loja ? <span className="poster-search-foot">Preço da loja <b>{loja.nome}</b> · {bakery ? 'preço final de venda.' : 'preço final por kg.'}</span> : <button type="button" className="poster-search-foot poster-search-foot-link" onClick={() => setLojaOpen(true)}>Escolha a loja para buscar produtos.</button>}
               </div>
               <label className="poster-textarea-field"><span className="poster-input-subtitle">Uma linha por etiqueta (códigos podem repetir)</span>
-                <textarea ref={sourceRef} value={sourceText} onChange={e => changeSource(e.target.value)} placeholder={'5403 | TEMPERO ALHO/SALSA/CEBOLA KG | 79,90\n3047 | CHIMICHURRI C/ PIMENTA KG | 69,90'} rows={5} onKeyDown={e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && inputCount) { e.preventDefault(); generate() } }} />
+                <textarea ref={sourceRef} value={sourceText} onChange={e => changeSource(e.target.value)} placeholder={example} rows={5} onKeyDown={e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && inputCount) { e.preventDefault(); generate() } }} />
               </label>
               <input ref={fileRef} className="poster-visually-hidden" type="file" accept=".txt,.csv,.xls,.xlsx" onChange={e => { importFile(e.target.files?.[0]); e.target.value = '' }} />
               <input ref={excelRef} className="poster-visually-hidden" type="file" accept=".xls,.xlsx" onChange={e => { importFile(e.target.files?.[0]); e.target.value = '' }} />
@@ -159,14 +185,15 @@ export default function EtiquetasPage({ visualQa = false }) {
               </div>
             </section>
             <section className="poster-panel poster-products-panel etiquetas-products">
-              <div className="poster-panel-heading poster-table-heading"><div><span className="poster-section-kicker">Conteúdo interpretado</span><h2>Lista de etiquetas</h2><p>Revise nome, código, preço por 100 g e quantidade antes de imprimir.</p></div><span className="poster-product-badge">{labels.length}</span></div>
+              <div className="poster-panel-heading poster-table-heading"><div><span className="poster-section-kicker">Conteúdo interpretado</span><h2>Lista de etiquetas</h2><p>{bakery ? 'Revise nome, código, preço de venda e quantidade antes de imprimir.' : 'Revise nome, código, preço por 100 g e quantidade antes de imprimir.'}</p></div><span className="poster-product-badge">{labels.length}</span></div>
               {storageError && <p role="alert">Não foi possível salvar a lista neste navegador.</p>}
               {labels.length ? <div className="etiquetas-list">
                 {labels.map((label, index) => <div className="etiquetas-edit-row" key={label.id}>
                   <label className="etiquetas-product-name">Produto<input maxLength={70} value={label.name} onChange={e => update(label.id, 'name', e.target.value.toLocaleUpperCase('pt-BR'))} /></label>
                   <label>Código<input inputMode="numeric" maxLength={12} value={label.code} onChange={e => update(label.id, 'code', e.target.value)} /></label>
-                  <label>Preço / 100 g (R$)<input inputMode="decimal" maxLength={8} value={label.price} onChange={e => update(label.id, 'price', e.target.value)} /></label>
+                  <label>{bakery ? 'Preço de venda (R$)' : 'Preço / 100 g (R$)'}<input inputMode="decimal" maxLength={8} value={label.price} onChange={e => update(label.id, 'price', e.target.value)} /></label>
                   <label>Unidade<input value={label.unit} readOnly /></label>
+                  {bakery && <small className="padaria-unit-review">{label.unit} · ícone automático</small>}
                   <label>Quantidade<input type="number" min="0" max="99" value={label.copies} onChange={e => update(label.id, 'copies', e.target.value)} /></label>
                   <button type="button" className="poster-button poster-button-danger" aria-label={'Excluir ' + label.name} onClick={() => setLabels(rows => rows.filter(row => row.id !== label.id))}><Trash2 size={16} /></button>
                   {errors[index] && <p className="etiquetas-error" role="alert">{errors[index]}</p>}
@@ -188,7 +215,7 @@ export default function EtiquetasPage({ visualQa = false }) {
                 <label className="etiquetas-cut-rounded"><input type="checkbox" checked={cut.rounded} onChange={e => setCut(old => ({ ...old, rounded: e.target.checked }))} /> Cantos arredondados</label>
                 <small>{cut.mode === 'tesoura' ? 'Contorno pontilhado em cada etiqueta, com 4 mm de separação.' : cut.mode === 'guilhotina' ? (cut.rounded ? 'Sem espaço entre etiquetas. Cortes retos deixam os cantos brancos; desmarque para cantos retos.' : 'Sem espaço entre etiquetas. Use as marcas nas extremidades para alinhar a guilhotina.') : 'Etiquetas separadas por 4 mm, sem marcas de corte.'}</small>
               </fieldset>
-              <div className="etiquetas-preview-stage"><div className="etiquetas-paper-preview"><Sheet labels={pages[currentPage] || []} cut={cut} /></div>{!count && <div className="etiquetas-empty-preview">Sua prévia aparecerá aqui</div>}</div>
+              <div className="etiquetas-preview-stage"><div className="etiquetas-paper-preview"><Sheet labels={pages[currentPage] || []} cut={cut} model={model} /></div>{!count && <div className="etiquetas-empty-preview">Sua prévia aparecerá aqui</div>}</div>
               {count > 0 && <button type="button" className="poster-preview-open" onClick={() => setExpanded(true)}><Maximize2 size={15} /> Ampliar folha</button>}
               <div className="poster-preview-nav"><button type="button" className="poster-icon-button" aria-label="Folha anterior" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}><ChevronLeft size={18} /></button><span><strong>{pages.length ? currentPage + 1 : 0}</strong> / {pages.length}</span><button type="button" className="poster-icon-button" aria-label="Próxima folha" disabled={currentPage >= pages.length - 1} onClick={() => setPage(currentPage + 1)}><ChevronRight size={18} /></button></div>
               {invalid && <p className="etiquetas-error">Corrija os campos antes de imprimir.</p>}
@@ -198,7 +225,7 @@ export default function EtiquetasPage({ visualQa = false }) {
         </div>
       </div>
       <CartazLojaPicker open={lojaOpen} current={loja} onChoose={chooseStore} onClose={() => setLojaOpen(false)} moduleName="etiquetas" />
-      {expanded && createPortal(<div className="poster-modal-backdrop etiquetas-expanded" onClick={e => { if (e.target === e.currentTarget) setExpanded(false) }}><section className="poster-modal" role="dialog" aria-modal="true" aria-label="Folha ampliada"><header><h2>Folha {currentPage + 1} de {pages.length}</h2><button type="button" className="poster-button poster-button-secondary" onClick={() => setExpanded(false)}>Fechar</button></header><div className="etiquetas-paper-preview"><Sheet labels={pages[currentPage] || []} cut={cut} /></div></section></div>, document.body)}
+      {expanded && createPortal(<div className="poster-modal-backdrop etiquetas-expanded" onClick={e => { if (e.target === e.currentTarget) setExpanded(false) }}><section className="poster-modal" role="dialog" aria-modal="true" aria-label="Folha ampliada"><header><h2>Folha {currentPage + 1} de {pages.length}</h2><button type="button" className="poster-button poster-button-secondary" onClick={() => setExpanded(false)}>Fechar</button></header><div className="etiquetas-paper-preview"><Sheet labels={pages[currentPage] || []} cut={cut} model={model} /></div></section></div>, document.body)}
       {!expanded && !lojaOpen && createPortal(
         <div className="etiquetas-print-dock" role="region" aria-label="Impressão rápida">
           <div className="etiquetas-print-dock-summary">
@@ -207,7 +234,7 @@ export default function EtiquetasPage({ visualQa = false }) {
           </div>
           <button type="button" className="poster-button poster-button-primary" disabled={invalid || !count} onClick={print}><Printer size={18} /> Imprimir etiquetas</button>
         </div>, document.body)}
-      {createPortal(<div className="etiquetas-print-root" aria-hidden="true">{!invalid && pages.map((items, index) => <Sheet key={index} labels={items} cut={cut} />)}</div>, document.body)}
+      {createPortal(<div className="etiquetas-print-root" aria-hidden="true">{!invalid && pages.map((items, index) => <Sheet key={index} labels={items} cut={cut} model={model} />)}</div>, document.body)}
     </div>
   )
 }

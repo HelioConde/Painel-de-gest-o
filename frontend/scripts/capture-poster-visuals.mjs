@@ -198,6 +198,30 @@ for (const [device, viewport] of [['desktop', { width: 1366, height: 768 }], ['m
   if (errors.length || overflow) throw new Error('Etiquetas ' + device + ': ' + JSON.stringify({ errors, overflow }))
   await page.close()
 }
+// Padaria: verifica logo original, ícones, unidades, preço integral e impressão.
+for (const [device, viewport] of [['desktop', { width: 1366, height: 768 }], ['mobile', { width: 390, height: 844 }]]) {
+  const page = await browser.newPage({ viewport, deviceScaleFactor: 1 })
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  await page.goto(baseUrl + '/#/visual-qa/etiquetas', { waitUntil: 'networkidle' })
+  await page.getByRole('button', { name: 'Padaria e Confeitaria' }).click()
+  await page.locator('.page-etiquetas textarea').fill('500 | PÃO FRANCÊS KG | 10,90\n1290 | ROSCA CREME KG | 35,90\n999001 | SONHO DE CREME UN | 3,99\n999002 | BOLO DE CHOCOLATE KG | 36,90')
+  await page.getByRole('button', { name: 'Gerar etiquetas' }).click()
+  const cards = page.locator('.etiquetas-paper-preview .etiqueta-padaria')
+  if (await cards.count() !== 4) throw new Error('Etiquetas padaria ausentes')
+  const actual = await cards.evaluateAll(elements => elements.map(el => [el.dataset.category, el.querySelector('.padaria-price').textContent, el.querySelector('.padaria-footer span').textContent]))
+  if (JSON.stringify(actual) !== JSON.stringify([['pao','R$ 10,90','POR KG'],['massa','R$ 35,90','POR KG'],['doce','R$ 3,99','UNIDADE'],['bolo','R$ 36,90','POR KG']])) throw new Error('Categorias ou preços incorretos: ' + JSON.stringify(actual))
+  await page.waitForFunction(() => [...document.querySelectorAll('.etiquetas-paper-preview .padaria-brand img')].every(img => img.complete && img.naturalWidth > 0))
+  await page.locator('.etiquetas-paper-preview').screenshot({ path: path.join(outDir, 'latest-padaria-' + device + '-folha.png') })
+  await page.screenshot({ path: path.join(outDir, 'latest-padaria-' + device + '-tela.png'), fullPage: true })
+  await page.emulateMedia({ media: 'print' })
+  const printed = page.locator('.etiquetas-print-root .etiqueta-padaria')
+  if (await printed.count() !== 4) throw new Error('Impressão padaria incompleta')
+  const background = await printed.first().evaluate(el => getComputedStyle(el).backgroundColor)
+  if (background !== 'rgb(255, 245, 226)') throw new Error('Fundo da padaria incorreto na impressão: ' + background)
+  if (errors.length) throw new Error('Padaria: ' + errors.join('; '))
+  await page.close()
+}
 await browser.close()
 
 // O SRA3 deve renderizar tipografia fisicamente maior que o A3,
