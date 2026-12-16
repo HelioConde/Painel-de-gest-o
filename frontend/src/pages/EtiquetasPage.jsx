@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronLeft, ChevronRight, LayoutGrid, Maximize2, Printer, Store, Trash2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, LayoutGrid, Maximize2, Printer, Scissors, Store, Trash2 } from 'lucide-react'
 import { labelError, labelPrice, paginateLabels, readLabels, STORAGE_KEY, LABELS_PER_SHEET, isKgProduct, productSourceLine, labelsToSource, parseLabelSource, EXAMPLE_LABEL_SOURCE } from '../utils/etiquetas'
+import { CUT_AREA, CUT_STORAGE_KEY, DEFAULT_CUT, readCutSettings, cutGeometry } from '../utils/etiquetaCut'
 import ProductSearchBox from '../components/posters/ProductSearchBox'
 import PosterInputActionsMenu from '../components/posters/PosterInputActionsMenu'
 import CartazLojaPicker from '../components/posters/CartazLojaPicker'
@@ -12,8 +13,19 @@ import '../styles/etiquetas.css'
 function Label({ label }) {
   return <div className="etiqueta-card"><div className="etiqueta-name">{label.name}</div><div className="etiqueta-price">R$ {labelPrice(label.price)}</div><div className="etiqueta-footer"><span>CÓD: {label.code}</span><span>{label.unit}</span></div></div>
 }
-function Sheet({ labels }) {
-  return <div className="etiqueta-sheet">{labels.map(label => <Label key={label.printId} label={label} />)}</div>
+function Sheet({ labels, cut }) {
+  const { slots, marks } = cutGeometry(labels.length, cut.mode)
+  return (
+    <div className="etiqueta-sheet" data-cut-mode={cut.mode} data-rounded={cut.rounded}>
+      {labels.map(label => <Label key={label.printId} label={label} />)}
+      {cut.mode !== 'nenhum' && labels.length > 0 && (
+        <svg className="etiqueta-cut-guides" viewBox={`0 0 ${CUT_AREA.width} ${CUT_AREA.height}`} aria-hidden="true">
+          {cut.mode === 'tesoura' && slots.map((slot, index) => <rect key={index} {...slot} rx={cut.rounded ? 3 : 0} fill="none" stroke="#737373" strokeWidth=".22" strokeDasharray="1.6 1.1" />)}
+          {marks.map(([x1, y1, x2, y2], index) => <line key={index} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#333" strokeWidth=".3" />)}
+        </svg>
+      )}
+    </div>
+  )
 }
 
 export default function EtiquetasPage({ visualQa = false }) {
@@ -26,6 +38,7 @@ export default function EtiquetasPage({ visualQa = false }) {
   const [message, setMessage] = useState('')
   const [actionsOpen, setActionsOpen] = useState(false)
   const [expanded, setExpanded] = useState(false)
+  const [cut, setCut] = useState(() => visualQa ? { ...DEFAULT_CUT } : readCutSettings(window.localStorage))
   const sourceRef = useRef(null)
   const fileRef = useRef(null)
   const excelRef = useRef(null)
@@ -40,6 +53,10 @@ export default function EtiquetasPage({ visualQa = false }) {
     try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(labels)); setStorageError(false) }
     catch { setStorageError(true) }
   }, [labels, visualQa])
+  useEffect(() => {
+    if (visualQa) return
+    try { window.localStorage.setItem(CUT_STORAGE_KEY, JSON.stringify(cut)) } catch { /* preferências continuam disponíveis na sessão */ }
+  }, [cut, visualQa])
   useEffect(() => {
     document.body.classList.add('etiquetas-active')
     return () => document.body.classList.remove('etiquetas-active')
@@ -151,7 +168,18 @@ export default function EtiquetasPage({ visualQa = false }) {
           <aside className="poster-preview-column">
             <section className="poster-panel poster-preview-panel etiquetas-preview">
               <div className="poster-preview-heading"><div><span className="poster-section-kicker">Pré-visualização</span><h2>Folha {pages.length ? currentPage + 1 : 0} de {pages.length}</h2><div className="poster-preview-meta"><span>A4</span><span>{LABELS_PER_SHEET} etiquetas por folha</span><span>90 × 40 mm</span></div></div><span>{count}</span></div>
-              <div className="etiquetas-preview-stage"><div className="etiquetas-paper-preview"><Sheet labels={pages[currentPage] || []} /></div>{!count && <div className="etiquetas-empty-preview">Sua prévia aparecerá aqui</div>}</div>
+              <fieldset className="etiquetas-cut-settings">
+                <legend><Scissors size={14} /> Configurações de corte</legend>
+                <label htmlFor="etiquetas-cut-mode">Tipo de corte</label>
+                <select id="etiquetas-cut-mode" value={cut.mode} onChange={e => setCut(old => ({ ...old, mode: e.target.value }))}>
+                  <option value="tesoura">Tesoura — linhas pontilhadas</option>
+                  <option value="guilhotina">Guilhotina — cortes compartilhados</option>
+                  <option value="nenhum">Sem guias de corte</option>
+                </select>
+                <label className="etiquetas-cut-rounded"><input type="checkbox" checked={cut.rounded} onChange={e => setCut(old => ({ ...old, rounded: e.target.checked }))} /> Cantos arredondados</label>
+                <small>{cut.mode === 'tesoura' ? 'Contorno pontilhado em cada etiqueta, com 4 mm de separação.' : cut.mode === 'guilhotina' ? (cut.rounded ? 'Sem espaço entre etiquetas. Cortes retos deixam os cantos brancos; desmarque para cantos retos.' : 'Sem espaço entre etiquetas. Use as marcas nas extremidades para alinhar a guilhotina.') : 'Etiquetas separadas por 4 mm, sem marcas de corte.'}</small>
+              </fieldset>
+              <div className="etiquetas-preview-stage"><div className="etiquetas-paper-preview"><Sheet labels={pages[currentPage] || []} cut={cut} /></div>{!count && <div className="etiquetas-empty-preview">Sua prévia aparecerá aqui</div>}</div>
               {count > 0 && <button type="button" className="poster-preview-open" onClick={() => setExpanded(true)}><Maximize2 size={15} /> Ampliar folha</button>}
               <div className="poster-preview-nav"><button type="button" className="poster-icon-button" aria-label="Folha anterior" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}><ChevronLeft size={18} /></button><span><strong>{pages.length ? currentPage + 1 : 0}</strong> / {pages.length}</span><button type="button" className="poster-icon-button" aria-label="Próxima folha" disabled={currentPage >= pages.length - 1} onClick={() => setPage(currentPage + 1)}><ChevronRight size={18} /></button></div>
               <button type="button" className="poster-button poster-button-primary poster-print-action" disabled={invalid || !count} onClick={print}><Printer size={17} /> Imprimir etiquetas</button>
@@ -162,8 +190,8 @@ export default function EtiquetasPage({ visualQa = false }) {
         </div>
       </div>
       <CartazLojaPicker open={lojaOpen} current={loja} onChoose={chooseStore} onClose={() => setLojaOpen(false)} moduleName="etiquetas" />
-      {expanded && createPortal(<div className="poster-modal-backdrop etiquetas-expanded" onClick={e => { if (e.target === e.currentTarget) setExpanded(false) }}><section className="poster-modal" role="dialog" aria-modal="true" aria-label="Folha ampliada"><header><h2>Folha {currentPage + 1} de {pages.length}</h2><button type="button" className="poster-button poster-button-secondary" onClick={() => setExpanded(false)}>Fechar</button></header><div className="etiquetas-paper-preview"><Sheet labels={pages[currentPage] || []} /></div></section></div>, document.body)}
-      {createPortal(<div className="etiquetas-print-root" aria-hidden="true">{!invalid && pages.map((items, index) => <Sheet key={index} labels={items} />)}</div>, document.body)}
+      {expanded && createPortal(<div className="poster-modal-backdrop etiquetas-expanded" onClick={e => { if (e.target === e.currentTarget) setExpanded(false) }}><section className="poster-modal" role="dialog" aria-modal="true" aria-label="Folha ampliada"><header><h2>Folha {currentPage + 1} de {pages.length}</h2><button type="button" className="poster-button poster-button-secondary" onClick={() => setExpanded(false)}>Fechar</button></header><div className="etiquetas-paper-preview"><Sheet labels={pages[currentPage] || []} cut={cut} /></div></section></div>, document.body)}
+      {createPortal(<div className="etiquetas-print-root" aria-hidden="true">{!invalid && pages.map((items, index) => <Sheet key={index} labels={items} cut={cut} />)}</div>, document.body)}
     </div>
   )
 }

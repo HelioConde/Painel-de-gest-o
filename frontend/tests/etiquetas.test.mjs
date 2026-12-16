@@ -67,3 +67,27 @@ test('entrada rápida: exemplo converte somente ao gerar', () => {
   assert.equal(parseLabelSource(EXAMPLE_LABEL_SOURCE + '\n5403 | TEMPERO KG | 10').errors.length, 1)
   assert.equal(productSourceLine({ codigo: 123, nome: 'Amendoim kg', precoFinal: 39.9 }), '123 | Amendoim KG | 39,9')
 })
+
+import { cutGeometry, readCutSettings, DEFAULT_CUT, CUT_AREA } from '../src/utils/etiquetaCut.js'
+test('preferências padrão: tesoura e cantos arredondados; opções persistíveis', () => {
+  assert.deepEqual(readCutSettings({ getItem: () => null }), DEFAULT_CUT)
+  assert.deepEqual(readCutSettings({ getItem: () => '{"mode":"guilhotina","rounded":false}' }), { mode: 'guilhotina', rounded: false })
+  assert.deepEqual(readCutSettings({ getItem: () => '{"mode":"invalido","rounded":7}' }), DEFAULT_CUT)
+})
+test('geometria de corte: 12 etiquetas de 90 × 40 mm sem ultrapassar área útil', () => {
+  for (const mode of ['tesoura', 'guilhotina', 'nenhum']) {
+    const { slots, marks, gap } = cutGeometry(12, mode)
+    assert.equal(slots.length, 12)
+    assert.equal(gap, mode === 'guilhotina' ? 0 : 4)
+    for (const { x, y, width, height } of slots) {
+      assert.equal(width, 90); assert.equal(height, 40)
+      assert.ok(x >= 0 && x + width <= CUT_AREA.width && y >= 0 && y + height <= CUT_AREA.height)
+    }
+    assert.equal(slots[1].x - slots[0].x, 90 + gap)
+    assert.equal(slots[2].y - slots[0].y, 40 + gap)
+    assert.equal(marks.length, mode === 'guilhotina' ? 20 : 0)
+  }
+  assert.equal(cutGeometry(0, 'guilhotina').marks.length, 0)
+  assert.equal(cutGeometry(1, 'guilhotina').marks.length, 8)
+  assert.equal(cutGeometry(3, 'tesoura').slots.length, 3)
+})

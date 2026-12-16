@@ -13,6 +13,7 @@ on:
       - 'frontend/src/pages/PosterVisualQaPage.jsx'
       - 'frontend/src/pages/EtiquetasPage.jsx'
       - 'frontend/src/utils/etiquetas.js'
+      - 'frontend/src/utils/etiquetaCut.js'
       - 'frontend/src/styles/etiquetas.css'
       - 'frontend/src/App.jsx'
       - 'frontend/scripts/capture-poster-visuals.mjs'
