@@ -21,6 +21,7 @@ const DataHealthPage = lazy(() => import('./pages/DataHealthPage'))
 const ActionPlansPage = lazy(() => import('./pages/ActionPlansPage'))
 const ProductLossHistoryPage = lazy(() => import('./pages/ProductLossHistoryPage'))
 const CartazesPage = lazy(() => import('./pages/CartazesPage'))
+const EtiquetasPage = lazy(() => import('./pages/EtiquetasPage'))
 const CartazesLayoutAdminPage = lazy(() => import('./pages/CartazesLayoutAdminPage'))
 const AiAnalysisPage = lazy(() => import('./pages/AiAnalysisPage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
@@ -72,6 +73,7 @@ export default function App() {
           <Route path="/pareto-perdas" element={<ProtectedRoute permission="paretoPerdas"><LossParetoPage /></ProtectedRoute>} />
           <Route path="/comparativo" element={<ProtectedRoute permission="comparativoLojas"><StoreIntelligencePage /></ProtectedRoute>} />
           <Route path="/analise-ia" element={<ProtectedRoute permission="aiAccess"><AiAnalysisPage /></ProtectedRoute>} />
+          <Route path="/etiquetas" element={<ProtectedRoute permission="cartazes"><EtiquetasPage /></ProtectedRoute>} />
           <Route path="/cartazes" element={<ProtectedRoute permission="cartazes"><CartazesPage /></ProtectedRoute>} />
           <Route path="/cartazes/admin-layout" element={<ProtectedRoute permission="cartazesAdmin"><CartazesLayoutAdminPage /></ProtectedRoute>} />
           <Route path="/configuracoes" element={<ProtectedRoute permission="configuracoes"><SettingsPage /></ProtectedRoute>} />

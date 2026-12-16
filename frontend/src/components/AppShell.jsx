@@ -8,6 +8,7 @@ import {
   ChevronDown,
   Download,
   FileText,
+  Tag,
   LogOut,
   Layers3,
   Menu,
@@ -222,6 +223,15 @@ const NAV = [
     tone: "posters",
     icon: FileText,
     permission: "cartazes",
+  },
+  {
+    to: "/etiquetas",
+    label: "Etiquetas",
+    initial: "ET",
+    tone: "posters",
+    icon: Tag,
+    permission: "cartazes",
+    isNew: true,
   },
   {
     to: "/configuracoes",

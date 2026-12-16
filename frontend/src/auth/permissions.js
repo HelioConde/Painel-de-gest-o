@@ -110,6 +110,7 @@ const ROUTE_PERMISSIONS = [
   { path: '/configuracoes', permission: 'configuracoes' },
   { path: '/tabloide', permission: 'tabloide' },
   { path: '/cartazes', permission: 'cartazes' },
+  { path: '/etiquetas', permission: 'cartazes' },
   { path: '/analise-ia', permission: 'aiAccess' },
   { path: '/radar', permission: 'radarOportunidades' },
   { path: '/consultor-vendas', permission: 'consultorVendas' },

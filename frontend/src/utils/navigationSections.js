@@ -31,7 +31,7 @@ const REPORT_SUBSECTIONS = [
   {
     key: 'tabloide',
     title: 'TABLOIDE & CARTAZES',
-    routes: ['/tabloide', '/tabloide-efetividade', '/cartazes'],
+    routes: ['/tabloide', '/tabloide-efetividade', '/cartazes', '/etiquetas'],
   },
   {
     key: 'sistema',
