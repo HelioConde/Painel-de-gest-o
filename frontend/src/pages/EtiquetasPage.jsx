@@ -93,9 +93,7 @@ export default function EtiquetasPage({ visualQa = false }) {
       return
     }
     changeSource(result.source)
-    setMessage(result.status === 'updated'
-      ? 'Código ' + item.codigo + ' já estava na lista: dados atualizados, sem duplicar. Digite o próximo.'
-      : 'Produto ' + item.codigo + ' inserido. Digite o próximo código ou nome.')
+    setMessage('Produto ' + item.codigo + ' adicionado. Cada seleção gera mais uma etiqueta, inclusive do mesmo código.')
     requestAnimationFrame(() => {
       if (sourceRef.current) sourceRef.current.scrollTop = sourceRef.current.scrollHeight
     })
@@ -142,7 +140,7 @@ export default function EtiquetasPage({ visualQa = false }) {
           <div className="poster-editor-column">
             <section className="poster-panel poster-input-panel">
               <div className="poster-panel-heading poster-input-heading">
-                <div><span className="poster-section-kicker">Entrada rápida</span><h2>Cole seus produtos</h2><p>Uma linha por produto: código, nome KG e preço por kg. A conversão para 100 g é automática.</p></div>
+                <div><span className="poster-section-kicker">Entrada rápida</span><h2>Cole seus produtos</h2><p>Uma linha por etiqueta: código, nome KG e preço por kg. Repita o código para imprimir mais etiquetas. A conversão para 100 g é automática.</p></div>
                 <span className="poster-current-format">Granel · A4</span>
               </div>
               <div className="poster-search-block">
@@ -150,13 +148,13 @@ export default function EtiquetasPage({ visualQa = false }) {
                 <ProductSearchBox loja={loja?.codigo} disabled={!loja} onPick={handlePick} filterProduct={isKgProduct} keepSearchFocus searchPlaceholder="Buscar por nome ou código…" emptyMessage="Nenhum produto vendido por kg encontrado." />
                 {loja ? <span className="poster-search-foot">Preço da loja <b>{loja.nome}</b> · preço final por kg.</span> : <button type="button" className="poster-search-foot poster-search-foot-link" onClick={() => setLojaOpen(true)}>Escolha a loja para buscar produtos.</button>}
               </div>
-              <label className="poster-textarea-field"><span className="poster-input-subtitle">Uma linha por produto</span>
+              <label className="poster-textarea-field"><span className="poster-input-subtitle">Uma linha por etiqueta (códigos podem repetir)</span>
                 <textarea ref={sourceRef} value={sourceText} onChange={e => changeSource(e.target.value)} placeholder={'5403 | TEMPERO ALHO/SALSA/CEBOLA KG | 79,90\n3047 | CHIMICHURRI C/ PIMENTA KG | 69,90'} rows={5} onKeyDown={e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && inputCount) { e.preventDefault(); generate() } }} />
               </label>
               <input ref={fileRef} className="poster-visually-hidden" type="file" accept=".txt,.csv,.xls,.xlsx" onChange={e => { importFile(e.target.files?.[0]); e.target.value = '' }} />
               <input ref={excelRef} className="poster-visually-hidden" type="file" accept=".xls,.xlsx" onChange={e => { importFile(e.target.files?.[0]); e.target.value = '' }} />
               {message && <p className="etiquetas-message" role="status">{message}</p>}
-              <div className="poster-input-footer"><div className="poster-input-meta"><PosterInputActionsMenu open={actionsOpen} onOpenChange={setActionsOpen} onAction={action} /><span><strong>{inputCount}</strong> {inputCount === 1 ? 'produto' : 'produtos'} · sem limite de lista · Ctrl+Enter</span></div>
+              <div className="poster-input-footer"><div className="poster-input-meta"><PosterInputActionsMenu open={actionsOpen} onOpenChange={setActionsOpen} onAction={action} /><span><strong>{inputCount}</strong> {inputCount === 1 ? 'linha' : 'linhas'} · sem limite de lista · Ctrl+Enter</span></div>
                 <button type="button" className="poster-button poster-button-primary" disabled={!inputCount} onClick={generate}><LayoutGrid size={17} /> {labels.length ? 'Atualizar pré-visualização' : 'Gerar etiquetas'}</button>
               </div>
             </section>

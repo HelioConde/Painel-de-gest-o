@@ -64,7 +64,7 @@ test('entrada rápida: exemplo converte somente ao gerar', () => {
   assert.deepEqual(result.rows.map(x => x.price), ['7,99', '6,99', '6,99'])
   assert.deepEqual(parseLabelSource(labelsToSource(result.rows)).rows.map(x => x.price), ['7,99', '6,99', '6,99'])
   assert.equal(parseLabelSource('1 | Arroz 5 kg | 19,90').errors.length, 1)
-  assert.equal(parseLabelSource(EXAMPLE_LABEL_SOURCE + '\n5403 | TEMPERO KG | 10').errors.length, 1)
+  assert.equal(parseLabelSource(EXAMPLE_LABEL_SOURCE + '\n5403 | TEMPERO KG | 10').rows.length, 4)
   assert.equal(productSourceLine({ codigo: 123, nome: 'Amendoim kg', precoFinal: 39.9 }), '123 | Amendoim KG | 39,9')
 })
 
@@ -93,7 +93,7 @@ test('geometria de corte: 12 etiquetas de 90 × 40 mm sem ultrapassar área úti
 })
 
 import { addProductToSource, readLabelDraft } from '../src/utils/etiquetas.js'
-test('entrada sem limite de 15 produtos: 100 códigos, paginação e atualização de duplicados', () => {
+test('entrada sem limite de 15 produtos: 100 códigos, paginação e inclusão de repetidos', () => {
   let source = ''
   for (let i = 1; i <= 100; i++) {
     const result = addProductToSource(source, { codigo: i, nome: 'Tempero QA kg', precoFinal: 39.9 })
@@ -101,12 +101,34 @@ test('entrada sem limite de 15 produtos: 100 códigos, paginação e atualizaç�
     source = result.source
   }
   const repeated = addProductToSource(source, { codigo: 16, nome: 'Tempero atualizado kg', precoFinal: 49.9 })
-  assert.equal(repeated.status, 'updated')
+  assert.equal(repeated.status, 'added')
   const parsed = parseLabelSource(repeated.source)
   assert.equal(parsed.errors.length, 0)
-  assert.equal(parsed.rows.length, 100)
-  assert.equal(parsed.rows[15].price, '4,99')
-  assert.deepEqual(paginateLabels(parsed.rows).map(p => p.length), [12,12,12,12,12,12,12,12,4])
+  assert.equal(parsed.rows.length, 101)
+  assert.equal(parsed.rows[15].price, '3,99')
+  assert.equal(parsed.rows[100].price, '4,99')
+  assert.deepEqual(paginateLabels(parsed.rows).map(p => p.length), [12,12,12,12,12,12,12,12,5])
+  assert.equal(new Set(parsed.rows.map(row => row.id)).size, 101)
   assert.equal(readLabelDraft({ getItem: () => source }), source)
   assert.equal(addProductToSource(source, { codigo: 101, nome: 'Pacote 5 kg', precoFinal: 1 }).source, source)
+})
+
+test('mesmo código repetido gera etiquetas independentes e preserva quantidades ao regenerar', () => {
+  const item = { codigo: 2501, nome: 'Farinha Mandioca Fina Branca kg', precoFinal: 12.9 }
+  let source = ''
+  for (let i = 0; i < 15; i++) source = addProductToSource(source, item).source
+  const first = parseLabelSource(source)
+  assert.equal(first.errors.length, 0)
+  assert.equal(first.rows.length, 15)
+  assert.ok(first.rows.every(row => row.code === '2501' && row.price === '1,29'))
+  assert.deepEqual(paginateLabels(first.rows).map(p => p.length), [12, 3])
+  assert.equal(new Set(paginateLabels(first.rows).flat().map(row => row.printId)).size, 15)
+  first.rows[1].copies = '3'
+  const regenerated = parseLabelSource(source, first.rows)
+  assert.deepEqual(regenerated.rows.map(row => row.id), first.rows.map(row => row.id))
+  assert.equal(regenerated.rows[1].copies, '3')
+  assert.deepEqual(paginateLabels(regenerated.rows).map(p => p.length), [12, 5])
+  const restored = parseLabelSource(labelsToSource(regenerated.rows), regenerated.rows)
+  assert.equal(restored.rows.length, 15)
+  assert.equal(restored.rows[1].copies, '3')
 })
