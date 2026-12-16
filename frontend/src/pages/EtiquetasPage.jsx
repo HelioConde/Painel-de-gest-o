@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight, LayoutGrid, Maximize2, Printer, Scissors, Store, Trash2 } from 'lucide-react'
-import { labelError, labelPrice, paginateLabels, readLabels, STORAGE_KEY, LABELS_PER_SHEET, isKgProduct, productSourceLine, labelsToSource, parseLabelSource, EXAMPLE_LABEL_SOURCE } from '../utils/etiquetas'
+import { labelError, labelPrice, paginateLabels, readLabels, STORAGE_KEY, LABELS_PER_SHEET, isKgProduct, addProductToSource, readLabelDraft, DRAFT_STORAGE_KEY, labelsToSource, parseLabelSource, EXAMPLE_LABEL_SOURCE } from '../utils/etiquetas'
 import { CUT_AREA, CUT_STORAGE_KEY, DEFAULT_CUT, readCutSettings, cutGeometry } from '../utils/etiquetaCut'
 import ProductSearchBox from '../components/posters/ProductSearchBox'
 import PosterInputActionsMenu from '../components/posters/PosterInputActionsMenu'
@@ -32,7 +32,7 @@ function Sheet({ labels, cut }) {
 
 export default function EtiquetasPage({ visualQa = false }) {
   const [labels, setLabels] = useState(() => visualQa ? [] : readLabels(window.localStorage))
-  const [sourceText, setSourceText] = useState(() => labelsToSource(labels))
+  const [sourceText, setSourceText] = useState(() => visualQa ? '' : readLabelDraft(window.localStorage, labelsToSource(labels)))
   const [page, setPage] = useState(0)
   const [storageError, setStorageError] = useState(false)
   const [loja, setLoja] = useState(() => visualQa ? { codigo: 2, nome: 'SUPERMERCADO PRIMOR 02 212 (QA)' } : getLojaSalva())
@@ -41,6 +41,7 @@ export default function EtiquetasPage({ visualQa = false }) {
   const [actionsOpen, setActionsOpen] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [cut, setCut] = useState(() => visualQa ? { ...DEFAULT_CUT } : readCutSettings(window.localStorage))
+  const draftRef = useRef(sourceText)
   const sourceRef = useRef(null)
   const fileRef = useRef(null)
   const excelRef = useRef(null)
@@ -55,6 +56,10 @@ export default function EtiquetasPage({ visualQa = false }) {
     try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(labels)); setStorageError(false) }
     catch { setStorageError(true) }
   }, [labels, visualQa])
+  useEffect(() => {
+    if (visualQa) return
+    try { window.localStorage.setItem(DRAFT_STORAGE_KEY, sourceText) } catch { /* a entrada continua disponível na sessão */ }
+  }, [sourceText, visualQa])
   useEffect(() => {
     if (visualQa) return
     try { window.localStorage.setItem(CUT_STORAGE_KEY, JSON.stringify(cut)) } catch { /* preferências continuam disponíveis na sessão */ }
@@ -77,29 +82,34 @@ export default function EtiquetasPage({ visualQa = false }) {
     setLoja(next); setLojaOpen(false)
     setMessage('Loja alterada. Busque novamente os produtos para atualizar os preços.')
   }
+  function changeSource(value) {
+    draftRef.current = value
+    setSourceText(value)
+  }
   function handlePick(item) {
-    const line = productSourceLine(item)
-    if (!line) { setMessage('Produto não vendido por kg ou sem código válido.'); return }
-    setSourceText(old => {
-      const lines = old.split(/\r?\n/).filter(x => x.trim())
-      const code = String(item.codigo)
-      const index = lines.findIndex(x => x.trim().match(/^\d+/)?.[0] === code)
-      if (index >= 0) lines[index] = line
-      else lines.push(line)
-      return lines.join('\n')
+    const result = addProductToSource(draftRef.current, item)
+    if (result.status === 'invalid') {
+      setMessage('Produto não vendido por kg ou sem código válido. Nenhuma linha foi removida.')
+      return
+    }
+    changeSource(result.source)
+    setMessage(result.status === 'updated'
+      ? 'Código ' + item.codigo + ' já estava na lista: dados atualizados, sem duplicar. Digite o próximo.'
+      : 'Produto ' + item.codigo + ' inserido. Digite o próximo código ou nome.')
+    requestAnimationFrame(() => {
+      if (sourceRef.current) sourceRef.current.scrollTop = sourceRef.current.scrollHeight
     })
-    setMessage('Produto inserido. Digite o próximo código ou nome.')
   }
   function generate() {
     const result = parseLabelSource(sourceText, labels)
     if (result.errors.length) { setMessage(result.errors.join(' ')); return }
     setLabels(result.rows); setPage(0); setMessage('')
   }
-  function clear() { setSourceText(''); setLabels([]); setPage(0); setMessage('') }
+  function clear() { changeSource(''); setLabels([]); setPage(0); setMessage('') }
   function action(id) {
     if (id === 'file') fileRef.current?.click()
     if (id === 'excel') excelRef.current?.click()
-    if (id === 'example') { setSourceText(EXAMPLE_LABEL_SOURCE); setMessage('Exemplo inserido. Clique em Gerar etiquetas.'); sourceRef.current?.focus() }
+    if (id === 'example') { changeSource(EXAMPLE_LABEL_SOURCE); setMessage('Exemplo inserido. Clique em Gerar etiquetas.'); sourceRef.current?.focus() }
     if (id === 'clear') clear()
   }
   async function importFile(file) {
@@ -112,7 +122,7 @@ export default function EtiquetasPage({ visualQa = false }) {
         const rows = xlsx.utils.sheet_to_json(book.Sheets[book.SheetNames[0]], { header: 1, defval: '', raw: false })
         content = rows.filter(row => row.some(x => String(x).trim())).filter((row, i) => !(i === 0 && /c[oó]digo/i.test(String(row[0])))).map(row => row.slice(0, 3).join(' | ')).join('\n')
       } else content = await file.text()
-      setSourceText(content); setMessage('Arquivo inserido. Confira código, nome KG e preço por kg antes de gerar.')
+      changeSource(content); setMessage('Arquivo inserido. Confira código, nome KG e preço por kg antes de gerar.')
     } catch { setMessage('Não foi possível ler o arquivo.') }
   }
   const print = () => window.print()
@@ -141,12 +151,12 @@ export default function EtiquetasPage({ visualQa = false }) {
                 {loja ? <span className="poster-search-foot">Preço da loja <b>{loja.nome}</b> · preço final por kg.</span> : <button type="button" className="poster-search-foot poster-search-foot-link" onClick={() => setLojaOpen(true)}>Escolha a loja para buscar produtos.</button>}
               </div>
               <label className="poster-textarea-field"><span className="poster-input-subtitle">Uma linha por produto</span>
-                <textarea ref={sourceRef} value={sourceText} onChange={e => setSourceText(e.target.value)} placeholder={'5403 | TEMPERO ALHO/SALSA/CEBOLA KG | 79,90\n3047 | CHIMICHURRI C/ PIMENTA KG | 69,90'} rows={5} onKeyDown={e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && inputCount) { e.preventDefault(); generate() } }} />
+                <textarea ref={sourceRef} value={sourceText} onChange={e => changeSource(e.target.value)} placeholder={'5403 | TEMPERO ALHO/SALSA/CEBOLA KG | 79,90\n3047 | CHIMICHURRI C/ PIMENTA KG | 69,90'} rows={5} onKeyDown={e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && inputCount) { e.preventDefault(); generate() } }} />
               </label>
               <input ref={fileRef} className="poster-visually-hidden" type="file" accept=".txt,.csv,.xls,.xlsx" onChange={e => { importFile(e.target.files?.[0]); e.target.value = '' }} />
               <input ref={excelRef} className="poster-visually-hidden" type="file" accept=".xls,.xlsx" onChange={e => { importFile(e.target.files?.[0]); e.target.value = '' }} />
               {message && <p className="etiquetas-message" role="status">{message}</p>}
-              <div className="poster-input-footer"><div className="poster-input-meta"><PosterInputActionsMenu open={actionsOpen} onOpenChange={setActionsOpen} onAction={action} /><span><strong>{inputCount}</strong> {inputCount === 1 ? 'produto' : 'produtos'} · Ctrl+Enter</span></div>
+              <div className="poster-input-footer"><div className="poster-input-meta"><PosterInputActionsMenu open={actionsOpen} onOpenChange={setActionsOpen} onAction={action} /><span><strong>{inputCount}</strong> {inputCount === 1 ? 'produto' : 'produtos'} · sem limite de lista · Ctrl+Enter</span></div>
                 <button type="button" className="poster-button poster-button-primary" disabled={!inputCount} onClick={generate}><LayoutGrid size={17} /> {labels.length ? 'Atualizar pré-visualização' : 'Gerar etiquetas'}</button>
               </div>
             </section>

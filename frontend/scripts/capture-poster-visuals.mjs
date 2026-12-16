@@ -92,7 +92,7 @@ for (const [device, viewport] of [['desktop', { width: 1366, height: 768 }], ['m
   await page.route('**/api/buscar?**', async route => {
     const code = new URL(route.request().url()).searchParams.get('q')
     const produtos = [
-      { codigo: Number(code), nome: 'Produto QA ' + code + ' kg', precoFinal: 39.9, unidade: 'KG' },
+      { codigo: Number(code), nome: 'Produto QA ' + code + ' granel kg', precoFinal: 39.9, unidade: 'KG' },
       { codigo: 9999, nome: 'Pacote 5 kg', precoFinal: 9.9, unidade: 'UN' },
     ]
     await route.fulfill({ json: { produtos }, headers: { 'access-control-allow-origin': '*' } })
@@ -113,6 +113,22 @@ for (const [device, viewport] of [['desktop', { width: 1366, height: 768 }], ['m
   await page.getByRole('option').first().locator('button').click()
   if (!(await search.evaluate(el => document.activeElement === el)) || !(await textarea.inputValue()).includes('2503')) throw new Error('Busca perdeu foco após clique')
 
+  // Ultrapassa o ponto relatado (15) usando apenas teclado e valida todas as folhas.
+  for (let i = 4; i <= 30; i++) {
+    await page.keyboard.type(String(2500 + i))
+    await page.getByRole('option').first().waitFor()
+    await page.keyboard.press('Enter')
+    if (!(await search.evaluate(el => document.activeElement === el))) throw new Error('Foco perdido no produto ' + i)
+  }
+  if ((await textarea.inputValue()).trim().split(/\r?\n/).length !== 30) throw new Error('Entrada truncada antes de 30 produtos')
+  await page.getByRole('button', { name: 'Gerar etiquetas' }).click()
+  if (await page.locator('.etiquetas-edit-row').count() !== 30) throw new Error('Lista truncada')
+  if (await page.locator('.etiquetas-print-root .etiqueta-sheet').count() !== 3) throw new Error('Paginação incorreta para 30 produtos')
+  await page.getByRole('button', { name: 'Próxima folha' }).click()
+  await page.getByRole('button', { name: 'Próxima folha' }).click()
+  if (await page.locator('.etiquetas-paper-preview .etiqueta-card').count() !== 6) throw new Error('Última folha incorreta')
+  await page.screenshot({ path: path.join(outDir, 'latest-etiquetas-' + device + '-30-produtos.png'), fullPage: true })
+  await page.getByRole('button', { name: 'Nova lista' }).click()
   await page.getByRole('button', { name: 'Mais ações para a lista de produtos' }).click()
   await page.screenshot({ path: path.join(outDir, 'latest-etiquetas-' + device + '-menu.png'), fullPage: true })
   await page.getByRole('menuitem', { name: /Usar exemplo/ }).click()

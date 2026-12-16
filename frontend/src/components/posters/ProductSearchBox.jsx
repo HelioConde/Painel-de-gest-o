@@ -23,7 +23,8 @@ export default function ProductSearchBox({ loja, onPick, disabled, filterProduct
 
   useEffect(() => {
     const t = termo.trim()
-    if (disabled || t.length < MIN_LETRAS) {
+    const minLength = keepSearchFocus && /^\d+$/.test(t) ? 1 : MIN_LETRAS
+    if (disabled || t.length < minLength) {
       setItens([]); setAberto(false); setErro(''); setCarregando(false)
       return undefined
     }
@@ -36,7 +37,9 @@ export default function ProductSearchBox({ loja, onPick, disabled, filterProduct
         const products = await buscarProdutos(t, loja, { signal: ac.signal })
         if (ac.signal.aborted) return
         const res = ordenarPromoPrimeiro(filterProduct ? products.filter(filterProduct) : products)
-        setItens(res); setAberto(true); setAtivo(res.length ? 0 : -1)
+        // Para códigos, prioriza correspondência exata em vez de promoção de outro produto.
+        const exact = keepSearchFocus && /^\d+$/.test(t) ? res.findIndex(item => String(item.codigo).trim() === t) : -1
+        setItens(res); setAberto(true); setAtivo(exact >= 0 ? exact : res.length ? 0 : -1)
       } catch (e) {
         if (!ac.signal.aborted && e.name !== 'AbortError') {
           setErro('Sem conexão com o servidor da loja. O PC da loja está ligado?')
@@ -72,7 +75,7 @@ export default function ProductSearchBox({ loja, onPick, disabled, filterProduct
 
   }
 
-  const curto = termo.trim().length > 0 && termo.trim().length < MIN_LETRAS
+  const curto = termo.trim().length > 0 && termo.trim().length < MIN_LETRAS && !(keepSearchFocus && /^\d+$/.test(termo.trim()))
 
   return (
     <div className="poster-search" ref={boxRef}>

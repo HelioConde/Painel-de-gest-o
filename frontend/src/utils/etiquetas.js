@@ -1,5 +1,6 @@
 export const LABELS_PER_SHEET = 12
 export const STORAGE_KEY = 'primor-etiquetas-v1'
+export const DRAFT_STORAGE_KEY = 'primor-etiquetas-entrada-v1'
 
 export const INITIAL_LABELS = [
   { id: '5403', name: 'TEMPERO ALHO/SALSA/CEBOLA', code: '5403', price: '7,99', unit: 'A CADA 100G', copies: '1' },
@@ -106,6 +107,7 @@ export function labelsToSource(rows) {
 export function parseLabelSource(source, previous = []) {
   const rows = [], errors = []
   const seen = new Set()
+  const previousByCode = new Map(previous.map(row => [row.code, row]))
   String(source || '').split(/\r?\n/).forEach((line, index) => {
     if (!line.trim()) return
     const parts = line.includes('|') || line.includes(';') || line.includes('\t')
@@ -119,10 +121,30 @@ export function parseLabelSource(source, previous = []) {
     const value = kgTo100gPrice(price)
     if (!value || !labelPrice(value)) { errors.push('Linha ' + (index + 1) + ': preço por kg inválido.'); return }
     if (seen.has(code)) { errors.push('Linha ' + (index + 1) + ': código repetido ' + code + '.'); return }
-    const old = previous.find(row => row.code === code)
+    const old = previousByCode.get(code)
     const row = { id: old?.id || 'kg-' + code, code, name: name.replace(/\sKG(?=\s*(?:\([^)]*\))?$)/i, '').trim().toLocaleUpperCase('pt-BR'), price: value, unit: 'A CADA 100G', copies: old?.copies || '1', kgPrice: price }
     if (row.name.length > 70 || !row.name) { errors.push('Linha ' + (index + 1) + ': nome inválido (até 70 caracteres).'); return }
     seen.add(code); rows.push(row)
   })
   return { rows, errors }
+}
+
+export function readLabelDraft(storage, fallback = '') {
+  try { return storage.getItem(DRAFT_STORAGE_KEY) ?? fallback }
+  catch { return fallback }
+}
+
+// Não há limite de produtos na entrada: apenas 12 etiquetas por folha.
+export function addProductToSource(source, item) {
+  const line = productSourceLine(item)
+  if (!line) return { source, status: 'invalid' }
+  const code = String(item.codigo).trim()
+  const lines = String(source || '').split(/\r?\n/)
+  const index = lines.findIndex(row => row.trim().match(/^(\d+)(?=\s|[|;\t]|$)/)?.[1] === code)
+  if (index >= 0) {
+    lines[index] = line
+    return { source: lines.join('\n'), status: 'updated' }
+  }
+  const base = String(source || '').trimEnd()
+  return { source: base ? base + '\n' + line : line, status: 'added' }
 }

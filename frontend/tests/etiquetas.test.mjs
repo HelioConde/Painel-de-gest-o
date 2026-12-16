@@ -91,3 +91,22 @@ test('geometria de corte: 12 etiquetas de 90 × 40 mm sem ultrapassar área úti
   assert.equal(cutGeometry(1, 'guilhotina').marks.length, 8)
   assert.equal(cutGeometry(3, 'tesoura').slots.length, 3)
 })
+
+import { addProductToSource, readLabelDraft } from '../src/utils/etiquetas.js'
+test('entrada sem limite de 15 produtos: 100 códigos, paginação e atualização de duplicados', () => {
+  let source = ''
+  for (let i = 1; i <= 100; i++) {
+    const result = addProductToSource(source, { codigo: i, nome: 'Tempero QA kg', precoFinal: 39.9 })
+    assert.equal(result.status, 'added')
+    source = result.source
+  }
+  const repeated = addProductToSource(source, { codigo: 16, nome: 'Tempero atualizado kg', precoFinal: 49.9 })
+  assert.equal(repeated.status, 'updated')
+  const parsed = parseLabelSource(repeated.source)
+  assert.equal(parsed.errors.length, 0)
+  assert.equal(parsed.rows.length, 100)
+  assert.equal(parsed.rows[15].price, '4,99')
+  assert.deepEqual(paginateLabels(parsed.rows).map(p => p.length), [12,12,12,12,12,12,12,12,4])
+  assert.equal(readLabelDraft({ getItem: () => source }), source)
+  assert.equal(addProductToSource(source, { codigo: 101, nome: 'Pacote 5 kg', precoFinal: 1 }).source, source)
+})
