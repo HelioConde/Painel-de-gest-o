@@ -171,7 +171,7 @@ function EtiquetasWorkspace({ visualQa, model, setModel }) {
               </div>
               <div className="poster-search-block">
                 <span className="poster-input-subtitle">Buscar no sistema da loja · {bakery ? 'KG ou unidade de venda' : 'somente KG'}</span>
-                <ProductSearchBox loja={loja?.codigo} disabled={!loja} onPick={handlePick} filterProduct={bakery ? bakeryFilter : isKgProduct} keepSearchFocus searchPlaceholder="Buscar por nome ou código…" emptyMessage={bakery ? "Nenhum produto com unidade de venda identificada." : "Nenhum produto vendido por kg encontrado."} />
+                <ProductSearchBox loja={loja?.codigo} disabled={!loja} onPick={handlePick} filterProduct={bakery ? bakeryFilter : isKgProduct} keepSearchFocus strictCode searchPlaceholder="Buscar por nome ou código interno…" emptyMessage={bakery ? "Nenhum produto com unidade de venda identificada." : "Nenhum produto vendido por kg encontrado."} />
                 {loja ? <span className="poster-search-foot">Preço da loja <b>{loja.nome}</b> · {bakery ? 'preço final de venda.' : 'preço final por kg.'}</span> : <button type="button" className="poster-search-foot poster-search-foot-link" onClick={() => setLojaOpen(true)}>Escolha a loja para buscar produtos.</button>}
               </div>
               <label className="poster-textarea-field"><span className="poster-input-subtitle">Uma linha por etiqueta (códigos podem repetir)</span>

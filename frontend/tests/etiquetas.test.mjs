@@ -152,3 +152,23 @@ test('padaria: classificação automática e unidade sem divisão por dez', () =
   assert.equal(bakeryProductSourceLine({codigo:500,nome:'Pão Francês kg',precoFinal:10.9}), '500 | Pão Francês KG | 10,9')
   assert.equal(parseLabelSource('500 | Pão Francês KG | 10,90').rows[0].price, '1,09')
 })
+
+import { labelSearchResults } from '../src/utils/posterSearch.js'
+test('código interno exato e KG no meio do nome: não confundir 3890 com 704', () => {
+  const wrong = {codigo:704,nome:'Salgado Quibe Frito KG',precoFinal:25.9,precoPromocional:25.9}
+  const correct = {codigo:3890,nome:'SALG QUIBE KG FRITO',precoFinal:31.9}
+  const filter = item => Boolean(bakerySaleUnit(item))
+  assert.equal(bakerySaleUnit(correct), 'KG')
+  assert.equal(isKgProduct(correct), true)
+  assert.deepEqual(labelSearchResults([wrong,correct], '3890', filter), [correct])
+  assert.deepEqual(labelSearchResults([wrong], '3890', filter), [])
+  assert.deepEqual(labelSearchResults([wrong,correct], '704', filter), [wrong])
+  assert.equal(labelSearchResults([wrong,correct], 'quibe', filter).length, 2)
+  assert.equal(bakeryProductSourceLine(correct), '3890 | SALG QUIBE FRITO KG | 31,9')
+  const result = parseLabelSource('3890 | SALG QUIBE KG FRITO | 31,90', [], 'padaria')
+  assert.equal(result.errors.length, 0)
+  assert.equal(result.rows[0].code, '3890')
+  assert.equal(result.rows[0].name, 'SALG QUIBE FRITO')
+  assert.equal(result.rows[0].price, '31,90')
+  assert.equal(bakerySaleUnit({nome:'ARROZ 5 KG TIPO 1'}), '')
+})

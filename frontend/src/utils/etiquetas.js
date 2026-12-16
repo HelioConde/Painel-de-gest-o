@@ -45,14 +45,14 @@ export function readLabels(storage, key = STORAGE_KEY) {
 }
 
 // A API usada pelos Cartazes informa nome, código e preço final por produto.
-// Quando há unidade explícita, ela prevalece; sem unidade, exige KG separado
-// no fim da descrição (não confundir com pacotes de 1 kg, 5kg etc.).
+// Unidade explícita prevalece; sem ela, KG pode aparecer no meio da descrição.
+// Não confundir indicação de venda a granel com embalagem de peso fixo.
 export function isKgProduct(item) {
   const unit = String(item?.unidade ?? item?.unidadeVenda ?? item?.unidadeMedida ?? item?.unidade_venda ?? '').trim().toUpperCase()
   const name = String(item?.nome ?? '').trim()
-  const weightPackage = /\d\s*KG\s*(?:\([^)]*\))?$/i.test(name)
+  const weightPackage = /\d\s*(?:KG|KILO|QUILO)\b/i.test(name)
   if (unit) return /^(KG|KILO|QUILO)$/.test(unit) && !weightPackage
-  return /\sKG\s*(?:\([^)]*\))?$/i.test(name) && !weightPackage
+  return /\b(?:KG|KILO|QUILO)\b/i.test(name) && !weightPackage
 }
 
 export function kgTo100gPrice(value) {
@@ -72,7 +72,7 @@ export function productToLabel(item, loja) {
   if (!/^\d{1,12}$/.test(code)) return null
   return {
     id: 'kg-' + code,
-    name: String(item.nome ?? '').trim().replace(/\sKG(?=\s*(?:\([^)]*\))?$)/i, '').trim().toLocaleUpperCase('pt-BR'),
+    name: stripBakeryUnit(item.nome, 'KG').toLocaleUpperCase('pt-BR'),
     code, price: kgTo100gPrice(item.precoFinal), unit: 'A CADA 100G', copies: '1',
     sourceStore: loja?.nome ?? '', kgPrice: String(item.precoFinal ?? ''),
   }
@@ -91,7 +91,7 @@ export function productSourceLine(item) {
   if (!isKgProduct(item)) return ''
   const code = String(item.codigo ?? '').trim()
   if (!/^\d{1,12}$/.test(code)) return ''
-  const name = String(item.nome ?? '').trim().replace(/\sKG(?=\s*(?:\([^)]*\))?$)/i, '').trim()
+  const name = stripBakeryUnit(item.nome, 'KG')
   const raw = String(item.precoFinal ?? '').trim()
   return [code, name + ' KG', raw.replace('.', ',')].join(' | ')
 }
@@ -128,7 +128,7 @@ export function parseLabelSource(source, previous = [], model = 'granel') {
     }
     const value = bakery ? labelPrice(price) : kgTo100gPrice(price)
     if (!value || !labelPrice(value) || Number(String(price).replace(',', '.')) <= 0) { errors.push('Linha ' + (index + 1) + ': preço inválido.'); return }
-    const labelName = (bakery ? stripBakeryUnit(name) : name.replace(/\sKG(?=\s*(?:\([^)]*\))?$)/i, '')).trim().toLocaleUpperCase('pt-BR')
+    const labelName = stripBakeryUnit(name, unit).trim().toLocaleUpperCase('pt-BR')
     if (labelName.length > 70 || !labelName) { errors.push('Linha ' + (index + 1) + ': nome inválido (até 70 caracteres).'); return }
     // Cada ocorrência é uma etiqueta independente, inclusive códigos repetidos.
     const occurrence = occurrences.get(code) || 0
@@ -168,22 +168,26 @@ export const BAKERY_UNIT_TEXT = { KG: 'POR KG', UN: 'UNIDADE', BD: 'BANDEJA', PC
 const normalizeBakery = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim()
 const unitAliases = { KG:'KG', KILO:'KG', QUILO:'KG', UN:'UN', UND:'UN', UNID:'UN', UNIDADE:'UN', BD:'BD', BANDEJA:'BD', PC:'PC', PCT:'PC', PACOTE:'PC' }
 const bakerySuffix = /\s(KG|KILO|QUILO|UN|UND|UNID|UNIDADE|BD|BANDEJA|PC|PCT|PACOTE)\s*$/i
-function stripBakeryUnit(name) {
-  return String(name ?? '').replace(bakerySuffix, '').trim()
+function stripBakeryUnit(name, unit = 'KG') {
+  const text = String(name ?? '').trim()
+  // Remove KG isolado também no meio de nomes como SALG QUIBE KG FRITO.
+  // Conserva pesos de embalagem quando a venda é por unidade.
+  return (unit === 'KG' ? text.replace(/\b(?:KG|KILO|QUILO)\b/gi, ' ') : text.replace(/\s(?:UN|UND|UNID|UNIDADE|BD|BANDEJA|PC|PCT|PACOTE)\s*$/i, '')).replace(/\s+/g, ' ').trim()
 }
 export function bakerySaleUnit(item) {
   const explicit = normalizeBakery(item?.unidade ?? item?.unidadeVenda ?? item?.unidadeMedida ?? item?.unidade_venda)
   const name = String(item?.nome ?? '').trim()
   if (explicit) return unitAliases[explicit] || ''
   const suffix = name.match(bakerySuffix)?.[1]?.toUpperCase()
-  if (suffix === 'KG' && !isKgProduct({ nome: name })) return ''
-  return unitAliases[suffix] || ''
+  if (suffix && unitAliases[suffix] !== 'KG') return unitAliases[suffix] || ''
+  if (isKgProduct({ nome: name })) return 'KG'
+  return ''
 }
 export function bakeryProductSourceLine(item) {
   const unit = bakerySaleUnit(item)
   const code = String(item?.codigo ?? '').trim()
   if (!unit || !/^\d{1,12}$/.test(code)) return ''
-  const name = stripBakeryUnit(item.nome)
+  const name = unit === 'KG' ? stripBakeryUnit(item.nome) : String(item.nome ?? '').replace(/\s(?:UN|UND|UNID|UNIDADE|BD|BANDEJA|PC|PCT|PACOTE)\s*$/i, '').trim()
   return [code, name + ' ' + unit, String(item.precoFinal ?? '').replace('.', ',')].join(' | ')
 }
 export function bakeryLabelsToSource(rows) {

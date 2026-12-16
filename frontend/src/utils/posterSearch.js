@@ -28,3 +28,12 @@ export function appendProductLine(sourceText, line) {
 export function ordenarPromoPrimeiro(itens) {
   return [...(itens || [])].sort((a, b) => Number(b?.precoPromocional != null) - Number(a?.precoPromocional != null))
 }
+
+// Etiquetas imprimem o código interno. Para consultas numéricas, jamais
+// substituir um código inexistente pelo primeiro produto parecido ou em promoção.
+export function labelSearchResults(items, term, filterProduct) {
+  const query = String(term ?? '').trim()
+  const eligible = (items || []).filter(item => !filterProduct || filterProduct(item))
+  if (!/^\d+$/.test(query)) return ordenarPromoPrimeiro(eligible)
+  return eligible.filter(item => String(item?.codigo ?? '').trim() === query)
+}

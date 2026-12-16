@@ -1,14 +1,14 @@
 import { Loader2, Search } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { buscarProdutos } from '../../lib/coletor'
-import { ordenarPromoPrimeiro } from '../../utils/posterSearch'
+import { ordenarPromoPrimeiro, labelSearchResults } from '../../utils/posterSearch'
 
 const MIN_LETRAS = 4
 const DEBOUNCE_MS = 300
 
 // Busca de produto para a Cartazes: digita nome ou código de barras, vai listando
 // do servidor da loja. O dropdown mostra só o NOME (o preço entra ao selecionar).
-export default function ProductSearchBox({ loja, onPick, disabled, filterProduct, emptyMessage = 'Nenhum produto encontrado.', searchPlaceholder, keepSearchFocus = false }) {
+export default function ProductSearchBox({ loja, onPick, disabled, filterProduct, emptyMessage = 'Nenhum produto encontrado.', searchPlaceholder, keepSearchFocus = false, strictCode = false }) {
   const [termo, setTermo] = useState('')
   const [itens, setItens] = useState([])
   const [aberto, setAberto] = useState(false)
@@ -18,6 +18,8 @@ export default function ProductSearchBox({ loja, onPick, disabled, filterProduct
   const abortRef = useRef(null)
   const boxRef = useRef(null)
   const inputRef = useRef(null)
+  const queryRef = useRef('')
+  const resultsTermRef = useRef('')
   const listId = useId()
   const optionId = index => listId + '-option-' + index
 
@@ -35,8 +37,9 @@ export default function ProductSearchBox({ loja, onPick, disabled, filterProduct
       setCarregando(true); setErro('')
       try {
         const products = await buscarProdutos(t, loja, { signal: ac.signal })
-        if (ac.signal.aborted) return
-        const res = ordenarPromoPrimeiro(filterProduct ? products.filter(filterProduct) : products)
+        if (ac.signal.aborted || (strictCode && queryRef.current.trim() !== t)) return
+        const res = strictCode ? labelSearchResults(products, t, filterProduct) : ordenarPromoPrimeiro(filterProduct ? products.filter(filterProduct) : products)
+        resultsTermRef.current = t
         // Para códigos, prioriza correspondência exata em vez de promoção de outro produto.
         const exact = keepSearchFocus && /^\d+$/.test(t) ? res.findIndex(item => String(item.codigo).trim() === t) : -1
         setItens(res); setAberto(true); setAtivo(exact >= 0 ? exact : res.length ? 0 : -1)
@@ -50,7 +53,7 @@ export default function ProductSearchBox({ loja, onPick, disabled, filterProduct
       }
     }, keepSearchFocus && /^\d+$/.test(t) ? 120 : DEBOUNCE_MS)
     return () => { window.clearTimeout(timer); ac.abort() }
-  }, [termo, loja, disabled, filterProduct, keepSearchFocus])
+  }, [termo, loja, disabled, filterProduct, keepSearchFocus, strictCode])
 
   useEffect(() => {
     const aoClicarFora = (e) => { if (boxRef.current && !boxRef.current.contains(e.target)) setAberto(false) }
@@ -59,6 +62,12 @@ export default function ProductSearchBox({ loja, onPick, disabled, filterProduct
   }, [])
 
   const escolher = (item) => {
+    if (strictCode) {
+      const query = queryRef.current.trim()
+      if (resultsTermRef.current !== query || (/^\d+$/.test(query) && String(item?.codigo ?? '').trim() !== query)) return
+      queryRef.current = ''
+      resultsTermRef.current = ''
+    }
     onPick?.(item)
     abortRef.current?.abort()
     setTermo(''); setItens([]); setAberto(false); setAtivo(-1)
@@ -88,7 +97,16 @@ export default function ProductSearchBox({ loja, onPick, disabled, filterProduct
           value={termo}
           disabled={disabled}
           placeholder={disabled ? 'Escolha a loja para buscar produtos' : (searchPlaceholder || 'Buscar por nome ou código de barras…')}
-          onChange={(e) => setTermo(e.target.value)}
+          onChange={(e) => {
+            const next = e.target.value
+            if (strictCode) {
+              queryRef.current = next
+              resultsTermRef.current = ''
+              abortRef.current?.abort()
+              setItens([]); setAberto(false); setAtivo(-1); setErro(''); setCarregando(false)
+            }
+            setTermo(next)
+          }}
           onKeyDown={aoTeclar}
           onFocus={() => itens.length && setAberto(true)}
           role="combobox"
@@ -115,14 +133,14 @@ export default function ProductSearchBox({ loja, onPick, disabled, filterProduct
                 onMouseDown={keepSearchFocus ? e => e.preventDefault() : undefined}
                 onClick={() => escolher(item)}
               >
-                <span className="poster-search-nome">{item.nome}</span>
+                <span className="poster-search-nome">{strictCode ? 'CÓD: ' + item.codigo + ' · ' : ''}{item.nome}</span>
                 {item.precoPromocional != null ? (
                   <span className="poster-search-promo">Promoção{item.promoFim ? ` · até ${item.promoFim}` : ''}</span>
                 ) : null}
               </button>
             </li>
           )) : (
-            <li className="poster-search-msg">{emptyMessage}</li>
+            <li className="poster-search-msg">{strictCode && /^\d+$/.test(termo.trim()) ? 'Código interno ' + termo.trim() + ' não encontrado para este modelo. Nenhum outro produto será inserido.' : emptyMessage}</li>
           )}
         </ul>
       ) : null}

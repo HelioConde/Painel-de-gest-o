@@ -205,6 +205,28 @@ for (const [device, viewport] of [['desktop', { width: 1366, height: 768 }], ['m
   page.on('pageerror', e => errors.push(e.message))
   await page.goto(baseUrl + '/#/visual-qa/etiquetas', { waitUntil: 'networkidle' })
   await page.getByRole('button', { name: 'Padaria e Confeitaria' }).click()
+  // Reproduz a situação relatada: um produto similar em promoção não pode
+  // substituir o código solicitado; KG pode estar no meio do nome.
+  let includeCorrect = false
+  await page.route('**/api/buscar?**', async route => {
+    const wrong = { codigo: 704, nome: 'Salgado Quibe Frito KG', precoFinal: 25.9, precoPromocional: 25.9 }
+    const correct = { codigo: 3890, nome: 'SALG QUIBE KG FRITO', precoFinal: 31.9 }
+    await route.fulfill({ json: { produtos: includeCorrect ? [wrong, correct] : [wrong] }, headers: { 'access-control-allow-origin': '*' } })
+  })
+  const bakerySearch = page.getByRole('combobox', {name: 'Buscar produto'})
+  const bakerySource = page.locator('.page-etiquetas textarea')
+  await bakerySearch.fill('3890')
+  await page.getByText('Código interno 3890 não encontrado', {exact: false}).waitFor()
+  await bakerySearch.press('Enter')
+  if (await bakerySource.inputValue()) throw new Error('Código semelhante foi inserido incorretamente')
+  includeCorrect = true
+  await bakerySearch.fill('')
+  await bakerySearch.fill('3890')
+  await page.getByRole('option').filter({hasText:'3890'}).waitFor()
+  if (await page.getByRole('option').count() !== 1) throw new Error('Busca não filtrou código exato')
+  await bakerySearch.press('Enter')
+  if (!(await bakerySource.inputValue()).startsWith('3890 |') || !(await bakerySearch.evaluate(el => document.activeElement === el))) throw new Error('Código 3890 ou foco incorreto')
+
   await page.locator('.page-etiquetas textarea').fill('500 | PÃO FRANCÊS KG | 10,90\n1290 | ROSCA CREME KG | 35,90\n999001 | SONHO DE CREME UN | 3,99\n999002 | BOLO DE CHOCOLATE KG | 36,90')
   await page.getByRole('button', { name: 'Gerar etiquetas' }).click()
   const cards = page.locator('.etiquetas-paper-preview .etiqueta-padaria')
