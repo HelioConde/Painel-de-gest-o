@@ -188,14 +188,39 @@ test('gramatura gruda mesmo em complemento longo; só separa quando falta largur
   assert.ok(!longPlan.content.lines.some((line) => line.field === 'unit'))
   assert.equal(longPlan.content.lines.at(-1).text, 'RECHEIO DE CHOCOLATE EXTRA CREMOSO - 400G')
 
-  // Em placa estreita de verdade não há largura: aí sim a gramatura cai em linha própria.
-  const narrowTemplate = { ...template, contentBox: { ...template.contentBox, width: 25 } }
+  // Em placa estreita de verdade (não cabe nem na fonte mínima) a gramatura cai em linha própria.
+  const narrowTemplate = { ...template, contentBox: { ...template.contentBox, width: 8 } }
   const narrowPlan = createPosterLayout({
     product: { ...base, complement: 'CHOCOLATE' },
     template: narrowTemplate, format: POSTER_FORMATS.A4, measure: estimateTextMeasure,
   })
   assert.equal(narrowPlan.content.lines.at(-2).text, 'CHOCOLATE')
   assert.equal(narrowPlan.content.lines.at(-1).text, '400G')
+})
+
+test('gruda a gramatura encolhendo a linha em vez de deixá-la solta (caso real A5)', () => {
+  // Template A5 real (números de posterTemplates.js: textScale 1.02, complemento scale 0.5 via styleForContentField).
+  const text = (fontMin, fontMax, scale = 1) => ({ fontMin, fontMax, fontWeight: 900, lineHeight: 0.92, letterSpacing: 0, scale })
+  const template = {
+    contentBox: { x: 9, y: 21, width: 82, height: 44, gap: 2, alignX: 'center', alignY: 'center' },
+    priceBox: { x: 10, y: 68, width: 84, height: 28, alignX: 'center', alignY: 'center' },
+    textStyles: {
+      description: text(3.47, 36.72), subdescription: text(3.47, 36.72), complement: text(3.26, 32.64),
+      unit: text(3.06, 15.3, 0.76), price: text(8.16, 40.8),
+    },
+  }
+
+  // Complemento longo cuja linha combinada não cabe na fonte máxima, mas cabe encolhendo.
+  const camarao = { description: 'CAMARÃO', subdescription: 'QUALIMAR', complement: 'CONGELADO CINZA COZIDO', unit: '180 G', price: '14,99' }
+  const camaraoPlan = createPosterLayout({ product: camarao, template, format: POSTER_FORMATS.A5, measure: estimateTextMeasure })
+  assert.ok(!camaraoPlan.content.lines.some((line) => line.field === 'unit'), 'camarão não deve ter gramatura solta')
+  assert.equal(camaraoPlan.content.lines.at(-1).text, 'CONGELADO CINZA COZIDO - 180 G')
+
+  // Sem complemento: gruda na subdescrição.
+  const cerveja = { description: 'CERVEJA', subdescription: 'AMSTEL', complement: 'ULTRA PURO MALTE LATA', unit: '269 ML', price: '3,69' }
+  const cervejaPlan = createPosterLayout({ product: cerveja, template, format: POSTER_FORMATS.A5, measure: estimateTextMeasure })
+  assert.ok(!cervejaPlan.content.lines.some((line) => line.field === 'unit'), 'cerveja não deve ter gramatura solta')
+  assert.equal(cervejaPlan.content.lines.at(-1).text, 'ULTRA PURO MALTE LATA - 269 ML')
 })
 
 test('não para no teto visual antigo quando a caixa ainda possui espaço físico', () => {
