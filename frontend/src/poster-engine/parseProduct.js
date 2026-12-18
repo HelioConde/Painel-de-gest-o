@@ -50,6 +50,18 @@ const COMPOUND_SUBDESCRIPTIONS = [
   ['TIO', 'JOAO'],
 ]
 
+// Dicionário aprendido (tipos compostos + marcas), injetado pela tela.
+// null = não configurado → usa a heurística antiga (compatível com os testes legados).
+let placasRegistry = null
+
+export function setPlacasDicionario(dict) {
+  if (!dict) { placasRegistry = null; return }
+  const toSeqs = (arr) => (arr || [])
+    .map((frase) => normalizedToken(frase).split(/\s+/).filter(Boolean))
+    .filter((seq) => seq.length)
+  placasRegistry = { tipos: toSeqs(dict.tipos), marcas: toSeqs(dict.marcas) }
+}
+
 function upper(value) {
   return String(value || '').toLocaleUpperCase('pt-BR')
 }
@@ -118,6 +130,26 @@ function splitProductName(rawName) {
   if (!tokens.length) return { description: '', subdescription: '', complement: '' }
 
   const normalized = tokens.map(normalizedToken)
+
+  // Modo dicionário: as fronteiras vêm dos tipos/marcas conhecidos.
+  // Subdescrição = marca casada, senão VAZIA (não chuta a 2ª palavra).
+  // Sem rebalanceamento de conector: as fronteiras já são do dicionário, e
+  // conectores devem ficar no complemento (ex.: "COM GÁS", "COM ÓLEO").
+  if (placasRegistry) {
+    const tipoSeqs = [...COMPOUND_DESCRIPTIONS, ...placasRegistry.tipos]
+    const marcaSeqs = [...COMPOUND_SUBDESCRIPTIONS, ...placasRegistry.marcas]
+    const descriptionMatch = longestMatchingSequence(normalized, tipoSeqs)
+    const descriptionLength = descriptionMatch?.length || 1
+    const brandMatch = longestMatchingSequence(normalized, marcaSeqs, descriptionLength)
+    const subdescriptionLength = brandMatch?.length || 0
+    const complementStart = descriptionLength + subdescriptionLength
+    return {
+      description: tokens.slice(0, descriptionLength).join(' '),
+      subdescription: tokens.slice(descriptionLength, complementStart).join(' '),
+      complement: tokens.slice(complementStart).join(' '),
+    }
+  }
+
   const descriptionMatch = longestMatchingSequence(normalized, COMPOUND_DESCRIPTIONS)
   const descriptionLength = descriptionMatch?.length || 1
   const brandMatch = longestMatchingSequence(normalized, COMPOUND_SUBDESCRIPTIONS, descriptionLength)
