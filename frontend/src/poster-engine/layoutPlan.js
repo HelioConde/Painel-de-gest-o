@@ -219,12 +219,11 @@ function createContentLines(product, template, contentBox, measure) {
     width: copyWidth,
   }
 
-  // Complementos curtos podem dividir a linha com a gramatura. A decisão
-  // usa a largura física na fonte configurada, sem espremer o texto para caber.
-  // Assim, preview e impressão recebem exatamente o mesmo planejamento.
-  // A gramatura nunca fica numa linha solta: ela gruda com " - " no ÚLTIMO campo
-  // com texto (complemento; se vazio, subdescrição; se vazio, descrição), desde
-  // que caiba na largura física na fonte máxima. Só fica separada se não couber.
+  // A gramatura sempre gruda com " - " no ÚLTIMO campo com texto (complemento;
+  // se vazio, subdescrição; se vazio, descrição), encolhendo a linha combinada
+  // para caber, do mesmo jeito que o operador faz na mão. Ela só cai em linha
+  // própria quando a linha combinada não cabe na largura NEM na fonte mínima
+  // (placa muito estreita) — nesse caso separar é a única forma de não vazar.
   const unit = String(product.unit || '').trim()
   const anchorField = ['complement', 'subdescription', 'description']
     .find((field) => String(product[field] || '').trim())
@@ -233,11 +232,11 @@ function createContentLines(product, template, contentBox, measure) {
     ? styleForContentField(anchorField, anchorText, product, template.textStyles[anchorField])
     : null
   const inlineText = `${anchorText} - ${unit}`
-  // A gramatura gruda sempre que couber na largura física na fonte máxima. Só
-  // fica em linha própria quando não cabe de jeito nenhum (placa muito estreita).
+  // Cabe na fonte mínima? Então gruda e deixa o ajuste normal encolher a linha.
+  const inlineMinFontMm = Math.max(0.6, anchorStyle?.fontMin ?? 0)
   const inlineUnit = Boolean(
     anchorField && unit
-    && measure(inlineText, { ...anchorStyle, fontSizeMm: effectiveMax(anchorStyle) }).widthMm <= copyWidth + EPSILON,
+    && measure(inlineText, { ...anchorStyle, fontSizeMm: inlineMinFontMm }).widthMm <= copyWidth + EPSILON,
   )
 
   const sourceLines = CONTENT_FIELDS
