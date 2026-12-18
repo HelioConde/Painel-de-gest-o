@@ -39,7 +39,7 @@ function ContentBox({ plan, box, showDebug, editable, onBoxPointerDown }) {
     <div className={`poster-layout-box poster-content-box ${showDebug ? 'poster-layout-box-debug' : ''}`} style={boxStyle(box)} data-layout-box="contentBox" onPointerDown={editable ? (event) => onBoxPointerDown?.('contentBox', 'move', event) : undefined}>
       <div className="poster-content-stack">
         {plan.content.lines.map((line) => (
-          <div className={`poster-field poster-planned-field poster-field-${line.field}`} key={line.field} style={plannedFieldStyle(line, box)}>{line.text}</div>
+          <div className={`poster-field poster-planned-field poster-field-${line.field}`} key={line.key || line.field} style={plannedFieldStyle(line, box)}>{line.text}</div>
         ))}
       </div>
       {showDebug ? <span className="poster-box-label">contentBox</span> : null}

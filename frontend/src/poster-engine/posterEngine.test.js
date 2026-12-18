@@ -223,6 +223,29 @@ test('gruda a gramatura encolhendo a linha em vez de deixá-la solta (caso real 
   assert.equal(cervejaPlan.content.lines.at(-1).text, 'ULTRA PURO MALTE LATA - 269 ML')
 })
 
+test('quebra a descrição em várias linhas para maximizar o tamanho (caso real A5)', () => {
+  const text = (fontMin, fontMax, scale = 1) => ({ fontMin, fontMax, fontWeight: 900, lineHeight: 0.92, letterSpacing: 0, scale })
+  const template = {
+    contentBox: { x: 9, y: 21, width: 82, height: 44, gap: 2, alignX: 'center', alignY: 'center' },
+    priceBox: { x: 10, y: 68, width: 84, height: 28, alignX: 'center', alignY: 'center' },
+    textStyles: {
+      description: text(3.47, 36.72), subdescription: text(3.47, 36.72), complement: text(3.26, 32.64),
+      unit: text(3.06, 15.3, 0.76), price: text(8.16, 40.8),
+    },
+  }
+
+  // Descrição de duas palavras, sem sub/complemento: empilha em 2 linhas grandes,
+  // com a gramatura grudada na última palavra — em vez de 1 linha espremida (~15mm).
+  const lagarto = { description: 'LAGARTO BOVINO', subdescription: '', complement: '', unit: 'KG', price: '42,90' }
+  const plan = createPosterLayout({ product: lagarto, template, format: POSTER_FORMATS.A5, measure: estimateTextMeasure })
+  const desc = plan.content.lines.filter((line) => line.field === 'description')
+  assert.equal(desc.length, 2, 'descrição deve quebrar em 2 linhas')
+  assert.deepEqual(desc.map((l) => l.text), ['LAGARTO', 'BOVINO - KG'])
+  assert.ok(!plan.content.lines.some((line) => line.field === 'unit'), 'gramatura não deve ficar solta')
+  assert.ok(desc.every((l) => l.fontSizeMm > 24), `descrição deveria ser grande, veio ${desc.map((l) => l.fontSizeMm)}`)
+  assert.ok(Math.abs(desc[0].fontSizeMm - desc[1].fontSizeMm) < 0.01, 'bloco com tamanho uniforme')
+})
+
 test('não para no teto visual antigo quando a caixa ainda possui espaço físico', () => {
   const template = createTestTemplate()
   template.contentBox = { ...template.contentBox, width: 82, height: 52 }
