@@ -246,6 +246,18 @@ test('quebra a descrição em várias linhas para maximizar o tamanho (caso real
   assert.ok(Math.abs(desc[0].fontSizeMm - desc[1].fontSizeMm) < 0.01, 'bloco com tamanho uniforme')
 })
 
+test('gramatura não fica solta quando a descrição quebra em formato estreito', () => {
+  // Anchor = descrição (sem sub/complemento), nome de 2 palavras, formato estreito:
+  // "LAGARTO BOVINO - KG" não cabe numa linha, mas "BOVINO - KG" cabe. A gramatura
+  // deve grudar na última linha da quebra, não cair solta.
+  const template = createTestTemplate()
+  template.contentBox = { ...template.contentBox, width: 12 }
+  const product = { description: 'LAGARTO BOVINO', subdescription: '', complement: '', unit: 'KG', price: '42,90' }
+  const plan = createPosterLayout({ product, template, format: POSTER_FORMATS.A4, measure: estimateTextMeasure })
+  assert.ok(!plan.content.lines.some((l) => l.field === 'unit'), 'gramatura não deve ficar solta')
+  assert.match(plan.content.lines.filter((l) => l.field === 'description').at(-1).text, / - KG$/)
+})
+
 test('não para no teto visual antigo quando a caixa ainda possui espaço físico', () => {
   const template = createTestTemplate()
   template.contentBox = { ...template.contentBox, width: 82, height: 52 }

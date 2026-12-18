@@ -261,10 +261,16 @@ function createContentLines(product, template, contentBox, measure) {
     : null
   const inlineText = `${anchorText} - ${unit}`
   // Cabe na fonte mínima? Então gruda e deixa o ajuste normal encolher a linha.
+  // A descrição quebra em linhas, então basta a ÚLTIMA palavra + gramatura caber
+  // (a quebra sempre consegue isolar a última palavra na linha de baixo). Já
+  // subdescrição/complemento são uma linha só: o texto inteiro precisa caber.
+  const glueProbeText = anchorField === 'description'
+    ? `${anchorText.split(/\s+/).pop()} - ${unit}`
+    : inlineText
   const inlineMinFontMm = Math.max(0.6, anchorStyle?.fontMin ?? 0)
   const inlineUnit = Boolean(
     anchorField && unit
-    && measure(inlineText, { ...anchorStyle, fontSizeMm: inlineMinFontMm }).widthMm <= copyWidth + EPSILON,
+    && measure(glueProbeText, { ...anchorStyle, fontSizeMm: inlineMinFontMm }).widthMm <= copyWidth + EPSILON,
   )
 
   // Se a gramatura grudou na descrição (único campo), o sufixo acompanha a
