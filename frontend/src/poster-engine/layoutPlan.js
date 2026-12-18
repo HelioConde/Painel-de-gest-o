@@ -3,8 +3,8 @@ import { effectiveMax, fitSingleLine, lineHeightMm } from './textFit.js'
 import { estimateTextMeasure } from './textMeasure.js'
 
 const CONTENT_FIELDS = ['description', 'subdescription', 'complement', 'unit']
-const GROWTH_FIELDS = ['description', 'subdescription']
 const EPSILON = 0.01
+const MAX_DESCRIPTION_LINES = 4
 
 const ACCENT_PATTERN = /[À-ÖØ-öø-ÿ\u0300-\u036f]/
 const GENERIC_DESCRIPTION_PATTERN = /^(?:CREME DENTAL|CREME PARA PENTEAR|AZEITE DE OLIVA|BISCOITO RECHEADO|LIMPADOR PERFUMADO|DESODORANTE AEROSSOL|SUPLEMENTO HIDROTÔNICO|WHEY PROTEIN|FARINHA DE ARROZ|SUCO MISTO|BATATA PALHA|MILHO VERDE)$/i
@@ -182,30 +182,58 @@ function shrinkStackToHeight(lines, maxHeightMm, gapMm, measure) {
   })
 }
 
-function growStackByPriority(lines, maxHeightMm, gapMm, measure) {
-  if (!lines.length) return lines
+// Divide as palavras em `k` linhas contíguas, equilibrando o comprimento para
+// que nenhuma linha fique muito mais larga que as outras.
+function balancedPartition(words, k) {
+  const results = []
+  const n = words.length
+  const recurse = (start, remaining, acc) => {
+    if (remaining === 1) { results.push([...acc, words.slice(start).join(' ')]); return }
+    for (let end = start + 1; end <= n - (remaining - 1); end += 1) {
+      recurse(end, remaining - 1, [...acc, words.slice(start, end).join(' ')])
+    }
+  }
+  recurse(0, k, [])
 
-  const result = lines.map((line) => ({ ...line }))
-  let freeHeightMm = Math.max(0, maxHeightMm - stackHeight(result, gapMm))
+  let best = results[0]
+  let bestCost = Infinity
+  for (const parts of results) {
+    const cost = Math.max(...parts.map((part) => part.length))
+    if (cost < bestCost - EPSILON) { bestCost = cost; best = parts }
+  }
+  return best
+}
 
-  // Prioridade de crescimento:
-  // descrição -> subdescrição -> complemento -> gramatura.
-  // Cada campo cresce até atingir a largura/altura física disponível.
-  for (const field of GROWTH_FIELDS) {
-    if (freeHeightMm <= EPSILON) break
+// Quebra o nome (descrição) em quantas linhas derem a MAIOR fonte possível
+// dentro da altura disponível. O sufixo da gramatura (" - KG") acompanha a
+// última linha. Todas as linhas do bloco saem no mesmo tamanho.
+function wrapDescription(name, suffix, style, copyWidth, availHeightMm, gapMm, measure) {
+  const words = String(name || '').trim().split(/\s+/).filter(Boolean)
+  if (!words.length) return []
+  const withSuffix = (rows) => rows.map((text, index) => (index === rows.length - 1 ? `${text}${suffix}` : text))
+  const minLineHeightMm = style.fontMin * (style.lineHeight || 1)
 
-    const index = result.findIndex((line) => line.field === field)
-    if (index < 0) continue
+  let chosen = null
+  for (let k = 1; k <= Math.min(words.length, MAX_DESCRIPTION_LINES); k += 1) {
+    const rows = withSuffix(balancedPartition(words, k))
+    const perRowMaxMm = (availHeightMm - (gapMm * (k - 1))) / k
+    if (perRowMaxMm < minLineHeightMm - EPSILON) continue
 
-    const current = result[index]
-    const grown = fitPhysicalLine(current, current.heightMm + freeHeightMm, measure)
-    const usedHeightMm = Math.max(0, grown.heightMm - current.heightMm)
-
-    result[index] = grown
-    freeHeightMm = Math.max(0, freeHeightMm - usedHeightMm)
+    const fitted = rows.map((text) => fitPhysicalLine({ field: 'description', text, style, maxWidthMm: copyWidth }, perRowMaxMm, measure))
+    const fontSizeMm = Math.min(...fitted.map((line) => line.fontSizeMm))
+    if (!chosen || fontSizeMm > chosen.fontSizeMm + EPSILON) chosen = { rows, fontSizeMm }
   }
 
-  return result
+  if (!chosen) chosen = { rows: withSuffix([words.join(' ')]), fontSizeMm: style.fontMin }
+
+  // Uniformiza o tamanho em todas as linhas do bloco.
+  return chosen.rows.map((text) => ({
+    field: 'description',
+    text,
+    style,
+    maxWidthMm: copyWidth,
+    ...measureLine(text, style, chosen.fontSizeMm, measure),
+  }))
 }
 
 function createContentLines(product, template, contentBox, measure) {
@@ -233,49 +261,64 @@ function createContentLines(product, template, contentBox, measure) {
     : null
   const inlineText = `${anchorText} - ${unit}`
   // Cabe na fonte mínima? Então gruda e deixa o ajuste normal encolher a linha.
+  // A descrição quebra em linhas, então basta a ÚLTIMA palavra + gramatura caber
+  // (a quebra sempre consegue isolar a última palavra na linha de baixo). Já
+  // subdescrição/complemento são uma linha só: o texto inteiro precisa caber.
+  const glueProbeText = anchorField === 'description'
+    ? `${anchorText.split(/\s+/).pop()} - ${unit}`
+    : inlineText
   const inlineMinFontMm = Math.max(0.6, anchorStyle?.fontMin ?? 0)
   const inlineUnit = Boolean(
     anchorField && unit
-    && measure(inlineText, { ...anchorStyle, fontSizeMm: inlineMinFontMm }).widthMm <= copyWidth + EPSILON,
+    && measure(glueProbeText, { ...anchorStyle, fontSizeMm: inlineMinFontMm }).widthMm <= copyWidth + EPSILON,
   )
 
-  const sourceLines = CONTENT_FIELDS
-    .filter((field) => product[field] && !(field === 'unit' && inlineUnit))
+  // Se a gramatura grudou na descrição (único campo), o sufixo acompanha a
+  // última linha da quebra; nos outros campos a descrição é só o nome.
+  const descSuffix = anchorField === 'description' && inlineUnit ? ` - ${unit}` : ''
+  const descStyle = styleForContentField('description', product.description, product, template.textStyles.description)
+
+  // Demais campos (subdescrição, complemento, gramatura solta) no tamanho configurado.
+  const otherLines = CONTENT_FIELDS
+    .filter((field) => field !== 'description' && product[field] && !(field === 'unit' && inlineUnit))
     .map((field) => ({
       field,
       text: field === anchorField && inlineUnit ? inlineText : product[field],
       style: styleForContentField(field, product[field], product, template.textStyles[field]),
       maxWidthMm: field === 'unit' ? contentBox.width : copyWidth,
     }))
+    .map((line) => (line.field === 'unit' ? fitFixedLine(line, measure) : fitConfiguredLine(line, contentBox.height, measure)))
 
-  // Primeiro encontra o maior tamanho configurado que cabe por largura.
-  let fittedLines = sourceLines.map((line) => (
-    line.field === 'unit'
-      ? fitFixedLine(line, measure)
-      : fitConfiguredLine(line, contentBox.height, measure)
-  ))
+  // A descrição (o nome, que domina a placa) enche a altura que sobra, quebrando
+  // em quantas linhas derem o maior tamanho de fonte possível.
+  const otherHeightMm = stackHeight(otherLines, gapMm)
+  const descAvailMm = Math.max(
+    descStyle.fontMin * (descStyle.lineHeight || 1),
+    contentBox.height - otherHeightMm - (otherLines.length ? gapMm : 0),
+  )
+  const descLines = product.description
+    ? wrapDescription(product.description, descSuffix, descStyle, copyWidth, descAvailMm, gapMm, measure)
+    : []
+
+  let fittedLines = [...descLines, ...otherLines]
 
   // Se o conjunto ultrapassar a altura, reduz proporcionalmente.
   fittedLines = shrinkStackToHeight(fittedLines, contentBox.height, gapMm, measure)
-
-  // Se houver altura sobrando, distribui por prioridade apenas entre descrição e subdescrição.
-  // Complemento mantém o tamanho configurado (mas pode diminuir se precisar).
-  // Se estiver separada do complemento, a gramatura mantém o tamanho configurado.
-  fittedLines = growStackByPriority(fittedLines, contentBox.height, gapMm, measure)
 
   const totalHeight = stackHeight(fittedLines, gapMm)
   let cursorY = alignedY(contentBox, totalHeight)
   const planned = []
 
-  for (const line of fittedLines) {
+  fittedLines.forEach((line, index) => {
     const horizontalBox = line.field === 'unit' ? contentBox : copyBox
     planned.push({
       ...line,
+      key: `${line.field}-${index}`,
       x: alignedX(horizontalBox, line.widthMm),
       y: cursorY,
     })
     cursorY += line.heightMm + gapMm
-  }
+  })
 
   return {
     lines: planned,
