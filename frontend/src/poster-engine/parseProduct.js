@@ -2,15 +2,19 @@ import { normalizePrice } from './normalizeProduct.js'
 
 const PRICE_PATTERN = /(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+(?:[.,]\d{2}))\s*$/i
 const PRICE_OR_EMPTY_PATTERN = /(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+(?:[.,]\d{2})|—|-)\s*$/i
-const UNIT_NAME_PATTERN = '(?:kg|g|mg|l|ml|cl|un|und|pct|pack|kit)'
+// Preço em faixa ("5,99 a 39,90"): preservado como texto, não cortado.
+const PRICE_RANGE_PATTERN = /(\d{1,3}(?:\.\d{3})*,\d{2}|\d+(?:[.,]\d{2}))\s+a\s+(\d{1,3}(?:\.\d{3})*,\d{2}|\d+(?:[.,]\d{2}))\s*$/i
+// "unidade/unid" entram como unidade; alternativas longas antes das curtas.
+const UNIT_NAME_PATTERN = '(?:unidade|unid|kg|g|mg|l|ml|cl|un|und|pct|pack|kit)'
 const UNIT_CHUNK_PATTERN = `(?:\\d+(?:[.,]\\d+)?\\s*)?${UNIT_NAME_PATTERN}(?:\\s*\\([^)]*\\))?`
-const UNIT_PATTERN = new RegExp(`^(?:${UNIT_CHUNK_PATTERN})(?:\\s*\\+\\s*(?:${UNIT_CHUNK_PATTERN}))*$`, 'i')
-const TRAILING_UNIT_PATTERN = new RegExp(`(?:^|[\\s,;|\\t])((?:${UNIT_CHUNK_PATTERN})(?:\\s*\\+\\s*(?:${UNIT_CHUNK_PATTERN}))*)\\s*$`, 'i')
+// Combinadores de gramatura: "+" e "/" ("520 g / 530 g" fica inteiro).
+const UNIT_PATTERN = new RegExp(`^(?:${UNIT_CHUNK_PATTERN})(?:\\s*[+/]\\s*(?:${UNIT_CHUNK_PATTERN}))*$`, 'i')
+const TRAILING_UNIT_PATTERN = new RegExp(`(?:^|[\\s,;|\\t])((?:${UNIT_CHUNK_PATTERN})(?:\\s*[+/]\\s*(?:${UNIT_CHUNK_PATTERN}))*)\\s*$`, 'i')
 // Gramatura NO MEIO da linha: só casa chunk com número ("1kg", "10,1kg", "500ml"),
 // nunca uma letra solta, pra não roubar pedaço do nome. Usada quando a gramatura
 // não está no fim (ex. "Feijão Kicaldo 1kg Carioca").
 const NUMERIC_UNIT_CHUNK = `\\d+(?:[.,]\\d+)?\\s*${UNIT_NAME_PATTERN}(?:\\s*\\([^)]*\\))?`
-const INLINE_UNIT_PATTERN = new RegExp(`(?:^|[\\s,;|\\t])((?:${NUMERIC_UNIT_CHUNK})(?:\\s*\\+\\s*(?:${NUMERIC_UNIT_CHUNK}))*)(?=$|[\\s,;|\\t])`, 'i')
+const INLINE_UNIT_PATTERN = new RegExp(`(?:^|[\\s,;|\\t])((?:${NUMERIC_UNIT_CHUNK})(?:\\s*[+/]\\s*(?:${NUMERIC_UNIT_CHUNK}))*)(?=$|[\\s,;|\\t])`, 'i')
 
 const COMPOUND_DESCRIPTIONS = [
   ['SUPLEMENTO', 'HIDROTONICO'],
@@ -200,6 +204,13 @@ function splitTextFields(text) {
 
 function extractTrailingPrice(line) {
   const cleanLine = String(line || '').trim().replace(/,\s*$/, '')
+  const range = cleanLine.match(PRICE_RANGE_PATTERN)
+  if (range) {
+    return {
+      text: cleanLine.slice(0, range.index).replace(/[,;|\t\s]+$/, '').trim(),
+      price: cleanLine.slice(range.index).trim(),
+    }
+  }
   const match = cleanLine.match(PRICE_OR_EMPTY_PATTERN)
   if (!match) return { text: cleanLine, price: '' }
   return {
