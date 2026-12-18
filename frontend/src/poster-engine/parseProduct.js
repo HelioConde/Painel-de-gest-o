@@ -58,13 +58,20 @@ const COMPOUND_SUBDESCRIPTIONS = [
 // Dicionário aprendido (tipos compostos + marcas), injetado pela tela.
 // null = não configurado → usa a heurística antiga (compatível com os testes legados).
 let placasRegistry = null
+let placasRegistryFonte = null
 
 export function setPlacasDicionario(dict) {
+  placasRegistryFonte = dict || null
   if (!dict) { placasRegistry = null; return }
   const toSeqs = (arr) => (arr || [])
     .map((frase) => normalizedToken(frase).split(/\s+/).filter(Boolean))
     .filter((seq) => seq.length)
   placasRegistry = { tipos: toSeqs(dict.tipos), marcas: toSeqs(dict.marcas) }
+}
+
+// Dicionário atual na forma como foi injetado (para salvar/restaurar).
+export function getPlacasDicionario() {
+  return placasRegistryFonte
 }
 
 function upper(value) {
@@ -264,11 +271,11 @@ function parseStructuredProduct(normalizedLine) {
   }
 }
 
-export function parseProductLine(line, index = 0) {
+export function parseProductLine(line, index = 0, opts = {}) {
   const normalizedLine = String(line || '').trim()
 
   // Precedência máxima: memória exata por produto (verdade curada, versionada).
-  const mem = aplicarMemoria(normalizedLine)
+  const mem = opts.ignorarMemoria ? null : aplicarMemoria(normalizedLine)
   if (mem) {
     return {
       id: stableProductId(normalizedLine, index),
