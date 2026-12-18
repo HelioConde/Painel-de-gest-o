@@ -1,4 +1,5 @@
 import { normalizePrice } from './normalizeProduct.js'
+import { aplicarMemoria } from './placasMemoria.js'
 
 const PRICE_PATTERN = /(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+(?:[.,]\d{2}))\s*$/i
 const PRICE_OR_EMPTY_PATTERN = /(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+(?:[.,]\d{2})|—|-)\s*$/i
@@ -265,6 +266,20 @@ function parseStructuredProduct(normalizedLine) {
 
 export function parseProductLine(line, index = 0) {
   const normalizedLine = String(line || '').trim()
+
+  // Precedência máxima: memória exata por produto (verdade curada, versionada).
+  const mem = aplicarMemoria(normalizedLine)
+  if (mem) {
+    return {
+      id: stableProductId(normalizedLine, index),
+      description: upper(mem.description),
+      subdescription: upper(mem.subdescription),
+      complement: upper(mem.complement),
+      unit: upper(mem.unit),
+      price: extractTrailingPrice(normalizedLine).price,
+    }
+  }
+
   const structured = parseStructuredProduct(normalizedLine)
 
   const parsed = structured || (() => {

@@ -1,0 +1,1028 @@
+{
+  "ACAFRAO PURO NATURAL KG": {
+    "description": "AÇAFRÃO",
+    "subdescription": "",
+    "complement": "PURO NATURAL",
+    "unit": "KG"
+  },
+  "ACUCAR DEMERARA ITAJA ORGANICO 1 KG": {
+    "description": "AÇÚCAR DEMERARA",
+    "subdescription": "ITAJÁ",
+    "complement": "ORGÂNICO",
+    "unit": "1 KG"
+  },
+  "ACUCAR MASCAVO KG": {
+    "description": "AÇÚCAR MASCAVO",
+    "subdescription": "",
+    "complement": "",
+    "unit": "KG"
+  },
+  "ACUCAR MASCAVO NATURAL LIFE 1 KG": {
+    "description": "AÇÚCAR MASCAVO",
+    "subdescription": "NATURAL LIFE",
+    "complement": "",
+    "unit": "1 KG"
+  },
+  "ADOCANTE LIQUIDO LINEA SACARINA 100 ML": {
+    "description": "ADOÇANTE LÍQUIDO",
+    "subdescription": "LINEA",
+    "complement": "SACARINA",
+    "unit": "100 ML"
+  },
+  "ADOCANTE LIQUIDO LINEA SUCRALOSE ZERO 25 ML": {
+    "description": "ADOÇANTE LÍQUIDO",
+    "subdescription": "LINEA",
+    "complement": "SUCRALOSE ZERO",
+    "unit": "25 ML"
+  },
+  "AGUA DE COCO DUCOCO 1 L": {
+    "description": "ÁGUA DE COCO",
+    "subdescription": "DUCOCO",
+    "complement": "",
+    "unit": "1 L"
+  },
+  "AGUA MINERAL CRYSTAL COM GAS 500 ML": {
+    "description": "ÁGUA MINERAL",
+    "subdescription": "CRYSTAL",
+    "complement": "COM GÁS",
+    "unit": "500 ML"
+  },
+  "AMEIXA NACIONAL KG": {
+    "description": "AMEIXA",
+    "subdescription": "",
+    "complement": "NACIONAL",
+    "unit": "KG"
+  },
+  "APERITIVO CAMPARI 998 ML": {
+    "description": "APERITIVO",
+    "subdescription": "CAMPARI",
+    "complement": "",
+    "unit": "998 ML"
+  },
+  "ARROZ BRILHANTE TIPO 1 AGULHINHA 5 KG": {
+    "description": "ARROZ",
+    "subdescription": "BRILHANTE",
+    "complement": "TIPO 1 AGULHINHA",
+    "unit": "5 KG"
+  },
+  "ARROZ PATOSUL AGULHINHA 5 KG": {
+    "description": "ARROZ",
+    "subdescription": "PATOSUL",
+    "complement": "AGULHINHA",
+    "unit": "5 KG"
+  },
+  "ASSADEIRA MARINEX LASANHEIRA COM TAMPA 5 L": {
+    "description": "ASSADEIRA",
+    "subdescription": "MARINEX",
+    "complement": "LASANHEIRA COM TAMPA",
+    "unit": "5 L"
+  },
+  "AVE GRAN KG": {
+    "description": "AVE GRAN",
+    "subdescription": "",
+    "complement": "",
+    "unit": "KG"
+  },
+  "AVEIA NUTRY FLOCOS / FLOCOS FINOS 170 G": {
+    "description": "AVEIA",
+    "subdescription": "NUTRY",
+    "complement": "FLOCOS / FLOCOS FINOS",
+    "unit": "170 G"
+  },
+  "AZEITE DE OLIVA ANDORINHA EXTRA VIRGEM 500 ML": {
+    "description": "AZEITE DE OLIVA",
+    "subdescription": "ANDORINHA",
+    "complement": "EXTRA VIRGEM",
+    "unit": "500 ML"
+  },
+  "BACON AURORA KG": {
+    "description": "BACON",
+    "subdescription": "AURORA",
+    "complement": "",
+    "unit": "KG"
+  },
+  "BARRA DE BANANA BANANA BRASIL PROTEIN MAIS 16G 50 G": {
+    "description": "BARRA DE BANANA",
+    "subdescription": "BANANA BRASIL",
+    "complement": "PROTEIN MAIS 16G",
+    "unit": "50 G"
+  },
+  "BARRA DE CEREAL NUTRY 22 G": {
+    "description": "BARRA DE CEREAL",
+    "subdescription": "NUTRY",
+    "complement": "",
+    "unit": "22 G"
+  },
+  "BARRA DE FRUTA SUPINO ORIGINAL / ZERO 24 G": {
+    "description": "BARRA DE FRUTA",
+    "subdescription": "SUPINO",
+    "complement": "ORIGINAL / ZERO",
+    "unit": "24 G"
+  },
+  "BARRA DE PROTEINA 3 CORACOES 50 G": {
+    "description": "BARRA DE PROTEÍNA",
+    "subdescription": "3 CORAÇÕES",
+    "complement": "",
+    "unit": "50 G"
+  },
+  "BEBIDA ALCOOLICA MISTA 51 ICE 275 ML": {
+    "description": "BEBIDA ALCOÓLICA MISTA",
+    "subdescription": "51 ICE",
+    "complement": "",
+    "unit": "275 ML"
+  },
+  "BEBIDA CHOPP CAMPO LARGO RED DRAFT 500 ML": {
+    "description": "BEBIDA CHOPP",
+    "subdescription": "CAMPO LARGO",
+    "complement": "RED DRAFT",
+    "unit": "500 ML"
+  },
+  "BEBIDA CRYSTAL 510 ML": {
+    "description": "BEBIDA",
+    "subdescription": "CRYSTAL",
+    "complement": "",
+    "unit": "510 ML"
+  },
+  "BEBIDA PROTEICA MOVING HYDRO PROTEIN 500 ML": {
+    "description": "BEBIDA PROTEICA",
+    "subdescription": "MOVING",
+    "complement": "HYDRO PROTEIN",
+    "unit": "500 ML"
+  },
+  "BEBIDA ALCOOLICA MISTA SCHWEPPES MIXED 269 ML": {
+    "description": "BEBIDA ALCOÓLICA MISTA",
+    "subdescription": "SCHWEPPES",
+    "complement": "MIXED",
+    "unit": "269 ML"
+  },
+  "BISCOITO NATURALIFE PANDA KIDS SEM GLUTEN 100 G": {
+    "description": "BISCOITO",
+    "subdescription": "NATURALIFE",
+    "complement": "PANDA KIDS SEM GLÚTEN",
+    "unit": "100 G"
+  },
+  "BISCOITO DE QUEIJO KG": {
+    "description": "BISCOITO DE QUEIJO",
+    "subdescription": "",
+    "complement": "",
+    "unit": "KG"
+  },
+  "BISCOITO DE ARROZ NATURALIFE RICE CRACKER SEM GLUTEN 84 G": {
+    "description": "BISCOITO DE ARROZ",
+    "subdescription": "NATURALIFE",
+    "complement": "RICE CRACKER SEM GLÚTEN",
+    "unit": "84 G"
+  },
+  "BISCOITO JASMINE SOU SWEET INTEGRAL / ZERO 75 G": {
+    "description": "BISCOITO",
+    "subdescription": "JASMINE",
+    "complement": "SOU SWEET INTEGRAL / ZERO",
+    "unit": "75 G"
+  },
+  "BISNAGUINHA SEVEN BOYS ORIGINAL 300 G": {
+    "description": "BISNAGUINHA",
+    "subdescription": "SEVEN BOYS",
+    "complement": "ORIGINAL",
+    "unit": "300 G"
+  },
+  "BOLO CENOURA COM COBERTURA / CHOCOLATE KG": {
+    "description": "BOLO",
+    "subdescription": "",
+    "complement": "CENOURA COM COBERTURA / CHOCOLATE",
+    "unit": "KG"
+  },
+  "BOMBOM FERRERO ROCHER T8 100 G": {
+    "description": "BOMBOM",
+    "subdescription": "FERRERO ROCHER",
+    "complement": "T8",
+    "unit": "100 G"
+  },
+  "BOMBOM GAROTO CAIXA 220 G": {
+    "description": "BOMBOM",
+    "subdescription": "GAROTO",
+    "complement": "CAIXA",
+    "unit": "220 G"
+  },
+  "BROA DE FUBA COM ERVA-DOCE KG": {
+    "description": "BROA DE FUBÁ",
+    "subdescription": "",
+    "complement": "COM ERVA-DOCE",
+    "unit": "KG"
+  },
+  "CACHACA CABARE OURO 700 ML": {
+    "description": "CACHAÇA",
+    "subdescription": "CABARÉ",
+    "complement": "OURO",
+    "unit": "700 ML"
+  },
+  "CACHACA SALINAS TRADICIONAL PORCELANA 670 ML": {
+    "description": "CACHAÇA",
+    "subdescription": "SALINAS",
+    "complement": "TRADICIONAL PORCELANA",
+    "unit": "670 ML"
+  },
+  "CACHORRO-QUENTE UNIDADE": {
+    "description": "CACHORRO-QUENTE",
+    "subdescription": "",
+    "complement": "",
+    "unit": "UNIDADE"
+  },
+  "CAFE CAFE DO SITIO ALMOFADA 500 G": {
+    "description": "CAFÉ",
+    "subdescription": "CAFÉ DO SÍTIO",
+    "complement": "ALMOFADA",
+    "unit": "500 G"
+  },
+  "CAMARAO QUALIMAR CONGELADO CINZA COZIDO 180 G": {
+    "description": "CAMARÃO",
+    "subdescription": "QUALIMAR",
+    "complement": "CONGELADO CINZA COZIDO",
+    "unit": "180 G"
+  },
+  "CAPSULAS DE CAFE L'OR 52 G": {
+    "description": "CÁPSULAS DE CAFÉ",
+    "subdescription": "L'OR",
+    "complement": "",
+    "unit": "52 G"
+  },
+  "CEBOLA CRISPY KG": {
+    "description": "CEBOLA CRISPY",
+    "subdescription": "",
+    "complement": "",
+    "unit": "KG"
+  },
+  "CEREJA IMPORTADA 250 G": {
+    "description": "CEREJA",
+    "subdescription": "",
+    "complement": "IMPORTADA",
+    "unit": "250 G"
+  },
+  "CERVEJA AMSTEL ULTRA PURO MALTE LATA 269 ML": {
+    "description": "CERVEJA",
+    "subdescription": "AMSTEL",
+    "complement": "ULTRA PURO MALTE LATA",
+    "unit": "269 ML"
+  },
+  "CERVEJA AMSTEL LATA 350 ML": {
+    "description": "CERVEJA",
+    "subdescription": "AMSTEL",
+    "complement": "LATA",
+    "unit": "350 ML"
+  },
+  "CERVEJA BADEN BADEN LATA 350 ML": {
+    "description": "CERVEJA",
+    "subdescription": "BADEN BADEN",
+    "complement": "LATA",
+    "unit": "350 ML"
+  },
+  "CERVEJA HEINEKEN LATA 269 ML": {
+    "description": "CERVEJA",
+    "subdescription": "HEINEKEN",
+    "complement": "LATA",
+    "unit": "269 ML"
+  },
+  "CERVEJA HEINEKEN LONG NECK / LONG NECK ZERO ALCOOL 330 ML": {
+    "description": "CERVEJA",
+    "subdescription": "HEINEKEN",
+    "complement": "LONG NECK / LONG NECK ZERO ÁLCOOL",
+    "unit": "330 ML"
+  },
+  "CHA PRONTO LEAO ICE TEA / MATE COM GAS LATA 290 ML": {
+    "description": "CHÁ PRONTO",
+    "subdescription": "LEÃO",
+    "complement": "ICE TEA / MATE COM GÁS LATA",
+    "unit": "290 ML"
+  },
+  "CHOCOLATE EM BARRA GAROTO 80 G": {
+    "description": "CHOCOLATE EM BARRA",
+    "subdescription": "GAROTO",
+    "complement": "",
+    "unit": "80 G"
+  },
+  "CHOCOLATE EM BARRA LACTA INTENSE 85 G": {
+    "description": "CHOCOLATE EM BARRA",
+    "subdescription": "LACTA",
+    "complement": "INTENSE",
+    "unit": "85 G"
+  },
+  "CHOCOLATE EM BARRA NEUGEBAUER 80 G": {
+    "description": "CHOCOLATE EM BARRA",
+    "subdescription": "NEUGEBAUER",
+    "complement": "",
+    "unit": "80 G"
+  },
+  "CHOCOLATE LACTA BIS 100,8 G": {
+    "description": "CHOCOLATE",
+    "subdescription": "LACTA",
+    "complement": "BIS",
+    "unit": "100,8 G"
+  },
+  "CHOCOLATE LINDT LINDOR CAIXA PRESENTE 112 G": {
+    "description": "CHOCOLATE",
+    "subdescription": "LINDT",
+    "complement": "LINDOR CAIXA PRESENTE",
+    "unit": "112 G"
+  },
+  "CHOCOLATE LINDT LINDOR CORNET 200 G": {
+    "description": "CHOCOLATE",
+    "subdescription": "LINDT",
+    "complement": "LINDOR CORNET",
+    "unit": "200 G"
+  },
+  "CHOCOTTONE DA CASA SACHE 400 G": {
+    "description": "CHOCOTTONE",
+    "subdescription": "DA CASA",
+    "complement": "SACHÊ",
+    "unit": "400 G"
+  },
+  "CHURRASQUEIRA ELETRICA CADENCE 220V UNIDADE": {
+    "description": "CHURRASQUEIRA ELÉTRICA",
+    "subdescription": "CADENCE",
+    "complement": "220V",
+    "unit": "UNIDADE"
+  },
+  "COENTRO EM PO KG": {
+    "description": "COENTRO EM PÓ",
+    "subdescription": "",
+    "complement": "",
+    "unit": "KG"
+  },
+  "COLAGENO NATURALIFE HIDROLISADO EM PO SEM SABOR 100 G": {
+    "description": "COLÁGENO",
+    "subdescription": "NATURALIFE",
+    "complement": "HIDROLISADO EM PÓ SEM SABOR",
+    "unit": "100 G"
+  },
+  "COQUETEL DON CREAM 750 ML": {
+    "description": "COQUETEL",
+    "subdescription": "DON CREAM",
+    "complement": "",
+    "unit": "750 ML"
+  },
+  "COSTELA DE CARNEIRO KG": {
+    "description": "COSTELA DE CARNEIRO",
+    "subdescription": "",
+    "complement": "",
+    "unit": "KG"
+  },
+  "COXA DE FRANGO SEARA ORGANICO 600 G": {
+    "description": "COXA DE FRANGO",
+    "subdescription": "SEARA",
+    "complement": "ORGÂNICO",
+    "unit": "600 G"
+  },
+  "CREME DENTAL KOLYNOS DENTES BRANCOS 90 G": {
+    "description": "CREME DENTAL",
+    "subdescription": "KOLYNOS",
+    "complement": "DENTES BRANCOS",
+    "unit": "90 G"
+  },
+  "CREME FACIAL GARNIER 85 G": {
+    "description": "CREME FACIAL",
+    "subdescription": "GARNIER",
+    "complement": "",
+    "unit": "85 G"
+  },
+  "CREME DE LEITE ITAMBE ZERO LACTOSE 200 G": {
+    "description": "CREME DE LEITE",
+    "subdescription": "ITAMBÉ",
+    "complement": "ZERO LACTOSE",
+    "unit": "200 G"
+  },
+  "CREATINA EMANA MONOHIDRATADA 300 G": {
+    "description": "CREATINA",
+    "subdescription": "EMANA",
+    "complement": "MONOHIDRATADA",
+    "unit": "300 G"
+  },
+  "CREME DE AVELA FLORMEL CROCANTE ZERO 150 G": {
+    "description": "CREME DE AVELÃ",
+    "subdescription": "FLORMEL",
+    "complement": "CROCANTE ZERO",
+    "unit": "150 G"
+  },
+  "CREME DE AVELA NUTELLA FERRERO 350 G": {
+    "description": "CREME DE AVELÃ",
+    "subdescription": "NUTELLA FERRERO",
+    "complement": "",
+    "unit": "350 G"
+  },
+  "ENERGETICO BALY MUSCLE PROTEIN 250 ML": {
+    "description": "ENERGÉTICO",
+    "subdescription": "BALY",
+    "complement": "MUSCLE PROTEIN",
+    "unit": "250 ML"
+  },
+  "ENERGETICO BALY 2 L": {
+    "description": "ENERGÉTICO",
+    "subdescription": "BALY",
+    "complement": "",
+    "unit": "2 L"
+  },
+  "ENERGETICO MONSTER ENERGY / JUICE / ULTRA 473 ML": {
+    "description": "ENERGÉTICO",
+    "subdescription": "MONSTER",
+    "complement": "ENERGY / JUICE / ULTRA",
+    "unit": "473 ML"
+  },
+  "ENERGETICO RED BULL 250 ML": {
+    "description": "ENERGÉTICO",
+    "subdescription": "RED BULL",
+    "complement": "",
+    "unit": "250 ML"
+  },
+  "ESMALTE RISQUE 8 ML": {
+    "description": "ESMALTE",
+    "subdescription": "RISQUÉ",
+    "complement": "",
+    "unit": "8 ML"
+  },
+  "FEIJAO VASCONCELOS CARIOCA 1 KG": {
+    "description": "FEIJÃO",
+    "subdescription": "VASCONCELOS",
+    "complement": "CARIOCA",
+    "unit": "1 KG"
+  },
+  "FILE DE PEITO DE FRANGO DAGRANJA BANDEJA 600 G": {
+    "description": "FILÉ DE PEITO DE FRANGO",
+    "subdescription": "DAGRANJA",
+    "complement": "BANDEJA",
+    "unit": "600 G"
+  },
+  "FLORES / PLANTAS ANTURIO / BAMBOO / CALLAS / ORQUIDEA / PALMEIRA / POINSETIA / TUIA UNIDADE": {
+    "description": "FLORES / PLANTAS",
+    "subdescription": "",
+    "complement": "ANTÚRIO / BAMBOO / CALLAS / ORQUÍDEA / PALMEIRA / POINSÉTIA / TUIA",
+    "unit": "UNIDADE"
+  },
+  "FLOCOS DE MILHO MANO VELHO ORGANICO 500 G": {
+    "description": "FLOCOS DE MILHO",
+    "subdescription": "MANO VELHO",
+    "complement": "ORGÂNICO",
+    "unit": "500 G"
+  },
+  "GELATINA EM PO LINEA 10 G": {
+    "description": "GELATINA EM PÓ",
+    "subdescription": "LINEA",
+    "complement": "",
+    "unit": "10 G"
+  },
+  "GELEIA QUEENSBERRY 320 G": {
+    "description": "GELEIA",
+    "subdescription": "QUEENSBERRY",
+    "complement": "",
+    "unit": "320 G"
+  },
+  "GIN GORDON'S 750 ML": {
+    "description": "GIN",
+    "subdescription": "GORDON'S",
+    "complement": "",
+    "unit": "750 ML"
+  },
+  "GIN TANQUERAY IMPORTED LONDON DRY 750 ML": {
+    "description": "GIN",
+    "subdescription": "TANQUERAY",
+    "complement": "IMPORTED LONDON DRY",
+    "unit": "750 ML"
+  },
+  "GRANOLA JASMINE GRAIN FLAKES 250 G": {
+    "description": "GRANOLA",
+    "subdescription": "JASMINE",
+    "complement": "GRAIN FLAKES",
+    "unit": "250 G"
+  },
+  "GRANOLA NATURALIFE TRADICIONAL 300 G": {
+    "description": "GRANOLA",
+    "subdescription": "NATURALIFE",
+    "complement": "TRADICIONAL",
+    "unit": "300 G"
+  },
+  "IOGURTE GREGO BATAVO PENSE ZERO 100 G": {
+    "description": "IOGURTE GREGO",
+    "subdescription": "BATAVO",
+    "complement": "PENSE ZERO",
+    "unit": "100 G"
+  },
+  "IOGURTE BATAVO 450 G": {
+    "description": "IOGURTE",
+    "subdescription": "BATAVO",
+    "complement": "",
+    "unit": "450 G"
+  },
+  "IOGURTE NESTLE ZERO 1,15 KG": {
+    "description": "IOGURTE",
+    "subdescription": "NESTLÉ",
+    "complement": "ZERO",
+    "unit": "1,15 KG"
+  },
+  "IOGURTE MOLICO ZERO / TRIPLO ZERO 850 G": {
+    "description": "IOGURTE",
+    "subdescription": "MOLICO",
+    "complement": "ZERO / TRIPLO ZERO",
+    "unit": "850 G"
+  },
+  "JARDINEIRA COM MILHO DEMARCHI CONGELADA 1,02 KG": {
+    "description": "JARDINEIRA COM MILHO",
+    "subdescription": "DEMARCHI",
+    "complement": "CONGELADA",
+    "unit": "1,02 KG"
+  },
+  "KIT LOCAO HIDRATANTE + OLEO CORPORAL PAIXAO 100 ML": {
+    "description": "KIT LOÇÃO HIDRATANTE + ÓLEO CORPORAL",
+    "subdescription": "PAIXÃO",
+    "complement": "",
+    "unit": "100 ML"
+  },
+  "KIT SHAMPOO + CONDICIONADOR PANTENE 1 KIT": {
+    "description": "KIT SHAMPOO + CONDICIONADOR",
+    "subdescription": "PANTENE",
+    "complement": "",
+    "unit": "1 KIT"
+  },
+  "KIT SHAMPOO + CONDICIONADOR PANTENE DIAMOND GLOW 1 KIT": {
+    "description": "KIT SHAMPOO + CONDICIONADOR",
+    "subdescription": "PANTENE",
+    "complement": "DIAMOND GLOW",
+    "unit": "1 KIT"
+  },
+  "LAGARTO BOVINO KG": {
+    "description": "LAGARTO BOVINO",
+    "subdescription": "",
+    "complement": "",
+    "unit": "KG"
+  },
+  "LAVA-ROUPAS EM PO OMO TODO CICLO 700 G": {
+    "description": "LAVA-ROUPAS EM PÓ",
+    "subdescription": "OMO",
+    "complement": "TODO CICLO",
+    "unit": "700 G"
+  },
+  "LEITE UHT PIRACANJUBA CRESCER ZERO LACTOSE 1 L": {
+    "description": "LEITE UHT",
+    "subdescription": "PIRACANJUBA",
+    "complement": "CRESCER ZERO LACTOSE",
+    "unit": "1 L"
+  },
+  "LICOR COINTREAU 700 ML": {
+    "description": "LICOR",
+    "subdescription": "COINTREAU",
+    "complement": "",
+    "unit": "700 ML"
+  },
+  "LINGUICA CALABRESA NOBRE KG": {
+    "description": "LINGUIÇA CALABRESA",
+    "subdescription": "NOBRE",
+    "complement": "",
+    "unit": "KG"
+  },
+  "LINGUICA CALABRESA PERDIGAO DEFUMADA 400 G": {
+    "description": "LINGUIÇA CALABRESA",
+    "subdescription": "PERDIGÃO",
+    "complement": "DEFUMADA",
+    "unit": "400 G"
+  },
+  "LINGUICA CALABRESA PERDIGAO KG": {
+    "description": "LINGUIÇA CALABRESA",
+    "subdescription": "PERDIGÃO",
+    "complement": "",
+    "unit": "KG"
+  },
+  "LINGUICA CALABRESA SADIA KG": {
+    "description": "LINGUIÇA CALABRESA",
+    "subdescription": "SADIA",
+    "complement": "",
+    "unit": "KG"
+  },
+  "LINGUICA SUINA SEARA KG": {
+    "description": "LINGUIÇA SUÍNA",
+    "subdescription": "SEARA",
+    "complement": "",
+    "unit": "KG"
+  },
+  "LOMBO AURORA BEM LEVE FATIADO 180 G": {
+    "description": "LOMBO",
+    "subdescription": "AURORA",
+    "complement": "BEM LEVE FATIADO",
+    "unit": "180 G"
+  },
+  "MAIONESE HELLMANN'S LIGHT 500 G": {
+    "description": "MAIONESE",
+    "subdescription": "HELLMANN'S",
+    "complement": "LIGHT",
+    "unit": "500 G"
+  },
+  "MANTEIGA ITALAC COM SAL 500 G": {
+    "description": "MANTEIGA",
+    "subdescription": "ITALAC",
+    "complement": "COM SAL",
+    "unit": "500 G"
+  },
+  "MANTEIGA PIRACANJUBA ZERO LACTOSE COM SAL 200 G": {
+    "description": "MANTEIGA",
+    "subdescription": "PIRACANJUBA",
+    "complement": "ZERO LACTOSE COM SAL",
+    "unit": "200 G"
+  },
+  "MARGARINA QUALY COM SAL CREMOSA 1 KG": {
+    "description": "MARGARINA",
+    "subdescription": "QUALY",
+    "complement": "COM SAL CREMOSA",
+    "unit": "1 KG"
+  },
+  "MORANGO SANTA CATARINA CONGELADO 1,02 KG": {
+    "description": "MORANGO",
+    "subdescription": "SANTA CATARINA",
+    "complement": "CONGELADO",
+    "unit": "1,02 KG"
+  },
+  "NECTARINA NACIONAL KG": {
+    "description": "NECTARINA",
+    "subdescription": "",
+    "complement": "NACIONAL",
+    "unit": "KG"
+  },
+  "PANETTONE DA CASA SACHE 400 G": {
+    "description": "PANETTONE",
+    "subdescription": "DA CASA",
+    "complement": "SACHÊ",
+    "unit": "400 G"
+  },
+  "PANETTONE LINDT 400 G": {
+    "description": "PANETTONE",
+    "subdescription": "LINDT",
+    "complement": "",
+    "unit": "400 G"
+  },
+  "PANETTONE TOMMY 400 G": {
+    "description": "PANETTONE",
+    "subdescription": "TOMMY",
+    "complement": "",
+    "unit": "400 G"
+  },
+  "PAO DE ALHO GUARANY 400 G": {
+    "description": "PÃO DE ALHO",
+    "subdescription": "GUARANY",
+    "complement": "",
+    "unit": "400 G"
+  },
+  "PAO FRANCES KG": {
+    "description": "PÃO FRANCÊS",
+    "subdescription": "",
+    "complement": "",
+    "unit": "KG"
+  },
+  "PAO INTEGRAL KG": {
+    "description": "PÃO INTEGRAL",
+    "subdescription": "",
+    "complement": "",
+    "unit": "KG"
+  },
+  "PAO DE QUEIJO GRANDE / PEQUENO KG": {
+    "description": "PÃO DE QUEIJO",
+    "subdescription": "",
+    "complement": "GRANDE / PEQUENO",
+    "unit": "KG"
+  },
+  "PAO DE FORMA SEVEN BOYS TRADICIONAL / LEITE 450 G": {
+    "description": "PÃO DE FORMA",
+    "subdescription": "SEVEN BOYS",
+    "complement": "TRADICIONAL / LEITE",
+    "unit": "450 G"
+  },
+  "PAO DE FORMA INTEGRAL VISCONTI 36% INTEGRAL 400 G": {
+    "description": "PÃO DE FORMA INTEGRAL",
+    "subdescription": "VISCONTI",
+    "complement": "36% INTEGRAL",
+    "unit": "400 G"
+  },
+  "PAO WICKBOLD DO FORNO 450 G": {
+    "description": "PÃO",
+    "subdescription": "WICKBOLD",
+    "complement": "DO FORNO",
+    "unit": "450 G"
+  },
+  "PAO WICKBOLD DO FORNO 100% NUTRICAO 500 G": {
+    "description": "PÃO",
+    "subdescription": "WICKBOLD",
+    "complement": "DO FORNO 100% NUTRIÇÃO",
+    "unit": "500 G"
+  },
+  "PAOZINHO DO CEU KG": {
+    "description": "PÃOZINHO DO CÉU",
+    "subdescription": "",
+    "complement": "",
+    "unit": "KG"
+  },
+  "PASSATA DE TOMATE SACIALI RUSTICA / ESPECIAL 520 G / 530 G": {
+    "description": "PASSATA DE TOMATE",
+    "subdescription": "SACIALI",
+    "complement": "RÚSTICA / ESPECIAL",
+    "unit": "520 G / 530 G"
+  },
+  "PEITO DE FRANGO AURORA BEM LEVE FATIADO 180 G": {
+    "description": "PEITO DE FRANGO",
+    "subdescription": "AURORA",
+    "complement": "BEM LEVE FATIADO",
+    "unit": "180 G"
+  },
+  "PERNIL SUINO COM OSSO E PELE KG": {
+    "description": "PERNIL SUÍNO",
+    "subdescription": "",
+    "complement": "COM OSSO E PELE",
+    "unit": "KG"
+  },
+  "PESSEGO NACIONAL KG": {
+    "description": "PÊSSEGO",
+    "subdescription": "",
+    "complement": "NACIONAL",
+    "unit": "KG"
+  },
+  "POLPA DE FRUTA BRASFRUT 100 G": {
+    "description": "POLPA DE FRUTA",
+    "subdescription": "BRASFRUT",
+    "complement": "",
+    "unit": "100 G"
+  },
+  "PRESUNTO MIGNONETO SADIA FILE MIGNON SUINO KG": {
+    "description": "PRESUNTO MIGNONETO",
+    "subdescription": "SADIA",
+    "complement": "FILÉ MIGNON SUÍNO",
+    "unit": "KG"
+  },
+  "PRESUNTO SADIA FATIADO / PECA KG": {
+    "description": "PRESUNTO",
+    "subdescription": "SADIA",
+    "complement": "FATIADO / PEÇA",
+    "unit": "KG"
+  },
+  "PROTETOR SOLAR SUNDOWN FPS 50 200 ML": {
+    "description": "PROTETOR SOLAR",
+    "subdescription": "SUNDOWN",
+    "complement": "FPS 50",
+    "unit": "200 ML"
+  },
+  "QUEIJO MUCARELA MANDAKA FATIADO 150 G": {
+    "description": "QUEIJO MUÇARELA",
+    "subdescription": "MANDAKA",
+    "complement": "FATIADO",
+    "unit": "150 G"
+  },
+  "QUEIJO PARMESAO OPERA KG": {
+    "description": "QUEIJO PARMESÃO",
+    "subdescription": "ÓPERA",
+    "complement": "",
+    "unit": "KG"
+  },
+  "QUEIJO COALHO TIROLEZ 280 G": {
+    "description": "QUEIJO COALHO",
+    "subdescription": "TIROLEZ",
+    "complement": "",
+    "unit": "280 G"
+  },
+  "QUERATINA LIQUIDA NIELY GOLD RECONSTRUCAO POTENTE 80 ML": {
+    "description": "QUERATINA LÍQUIDA",
+    "subdescription": "NIELY GOLD",
+    "complement": "RECONSTRUÇÃO POTENTE",
+    "unit": "80 ML"
+  },
+  "RABANADA TRADICIONAL KG": {
+    "description": "RABANADA",
+    "subdescription": "",
+    "complement": "TRADICIONAL",
+    "unit": "KG"
+  },
+  "REFEICAO ALMOCO / JANTA KG": {
+    "description": "REFEIÇÃO",
+    "subdescription": "",
+    "complement": "ALMOÇO / JANTA",
+    "unit": "KG"
+  },
+  "REFRIGERANTE COCA-COLA ORIGINAL / ZERO ACUCAR 2 L": {
+    "description": "REFRIGERANTE",
+    "subdescription": "COCA-COLA",
+    "complement": "ORIGINAL / ZERO AÇÚCAR",
+    "unit": "2 L"
+  },
+  "REFRIGERANTE COCA-COLA ORIGINAL / ZERO ACUCAR 310 ML": {
+    "description": "REFRIGERANTE",
+    "subdescription": "COCA-COLA",
+    "complement": "ORIGINAL / ZERO AÇÚCAR",
+    "unit": "310 ML"
+  },
+  "REQUEIJAO CATUPIRY LIGHT 200 G": {
+    "description": "REQUEIJÃO",
+    "subdescription": "CATUPIRY",
+    "complement": "LIGHT",
+    "unit": "200 G"
+  },
+  "SAL BR SPICES MARINHO INTEGRAL 1 KG": {
+    "description": "SAL",
+    "subdescription": "BR SPICES",
+    "complement": "MARINHO INTEGRAL",
+    "unit": "1 KG"
+  },
+  "SALAME SEARA GOURMET 100 G": {
+    "description": "SALAME",
+    "subdescription": "SEARA",
+    "complement": "GOURMET",
+    "unit": "100 G"
+  },
+  "SANDALIA HAVAIANAS SLIM BASICA UNIDADE": {
+    "description": "SANDÁLIA",
+    "subdescription": "HAVAIANAS",
+    "complement": "SLIM BÁSICA",
+    "unit": "UNIDADE"
+  },
+  "SAPONACEO CIF CREMOSO 450 ML": {
+    "description": "SAPONÁCEO",
+    "subdescription": "CIF",
+    "complement": "CREMOSO",
+    "unit": "450 ML"
+  },
+  "SARDINHA 88 COM OLEO 125 G": {
+    "description": "SARDINHA",
+    "subdescription": "88",
+    "complement": "COM ÓLEO",
+    "unit": "125 G"
+  },
+  "SHAMPOO + CONDICIONADOR JOHNSON'S KIDS 2 EM 1 REFIL 180 ML": {
+    "description": "SHAMPOO + CONDICIONADOR",
+    "subdescription": "JOHNSON'S",
+    "complement": "KIDS 2 EM 1 REFIL",
+    "unit": "180 ML"
+  },
+  "SIDRA CELEBRATE 660 ML": {
+    "description": "SIDRA",
+    "subdescription": "CELEBRATE",
+    "complement": "",
+    "unit": "660 ML"
+  },
+  "SIDRA CERESER TRADICIONAL 660 ML": {
+    "description": "SIDRA",
+    "subdescription": "CERESER",
+    "complement": "TRADICIONAL",
+    "unit": "660 ML"
+  },
+  "SORVETE NESTLE 1,5 L": {
+    "description": "SORVETE",
+    "subdescription": "NESTLÉ",
+    "complement": "",
+    "unit": "1,5 L"
+  },
+  "SORVETE PRIMOR ESPECIAL / MESCLADO 1,5 L": {
+    "description": "SORVETE",
+    "subdescription": "PRIMOR",
+    "complement": "ESPECIAL / MESCLADO",
+    "unit": "1,5 L"
+  },
+  "SORVETE MEX CLUB 1,5 L": {
+    "description": "SORVETE",
+    "subdescription": "MEX",
+    "complement": "CLUB",
+    "unit": "1,5 L"
+  },
+  "SUCO DE UVA ALIANCA TINTO 1,5 L": {
+    "description": "SUCO DE UVA",
+    "subdescription": "ALIANÇA",
+    "complement": "TINTO",
+    "unit": "1,5 L"
+  },
+  "SUCO DE UVA PANIZZON TINTO 1,35 L": {
+    "description": "SUCO DE UVA",
+    "subdescription": "PANIZZON",
+    "complement": "TINTO",
+    "unit": "1,35 L"
+  },
+  "SUCO DE LARANJA PRATS INTEGRAL 900 ML": {
+    "description": "SUCO DE LARANJA",
+    "subdescription": "PRATS",
+    "complement": "INTEGRAL",
+    "unit": "900 ML"
+  },
+  "SUPLEMENTO HIDROELETROLITICO POWERADE 500 ML": {
+    "description": "SUPLEMENTO HIDROELETROLÍTICO",
+    "subdescription": "POWERADE",
+    "complement": "",
+    "unit": "500 ML"
+  },
+  "TACA NADIR GALLANT CHAMPAGNE 195 ML": {
+    "description": "TAÇA",
+    "subdescription": "NADIR",
+    "complement": "GALLANT CHAMPAGNE",
+    "unit": "195 ML"
+  },
+  "TACA NADIR ROYAL DEGUST 615 ML": {
+    "description": "TAÇA",
+    "subdescription": "NADIR",
+    "complement": "ROYAL DEGUST",
+    "unit": "615 ML"
+  },
+  "TAMARA SECA COM CAROCO / SEM CAROCO 200 G": {
+    "description": "TÂMARA",
+    "subdescription": "",
+    "complement": "SECA COM CAROÇO / SEM CAROÇO",
+    "unit": "200 G"
+  },
+  "TAPIOCA PALHEIRO HIDRATADA PRONTA 1 KG": {
+    "description": "TAPIOCA",
+    "subdescription": "PALHEIRO",
+    "complement": "HIDRATADA PRONTA",
+    "unit": "1 KG"
+  },
+  "TINTURA CAPILAR CORETON UNIDADE": {
+    "description": "TINTURA CAPILAR",
+    "subdescription": "CORETON",
+    "complement": "",
+    "unit": "UNIDADE"
+  },
+  "UVA PRETA COM SEMENTE / SEM SEMENTE 500 G": {
+    "description": "UVA PRETA",
+    "subdescription": "",
+    "complement": "COM SEMENTE / SEM SEMENTE",
+    "unit": "500 G"
+  },
+  "UVA VERDE COM SEMENTE / SEM SEMENTE 500 G": {
+    "description": "UVA VERDE",
+    "subdescription": "",
+    "complement": "COM SEMENTE / SEM SEMENTE",
+    "unit": "500 G"
+  },
+  "UVA VERMELHA SEM SEMENTE 500 G": {
+    "description": "UVA VERMELHA",
+    "subdescription": "",
+    "complement": "SEM SEMENTE",
+    "unit": "500 G"
+  },
+  "VINAGRE ALMAROMI MACA ORGANICO 500 ML": {
+    "description": "VINAGRE",
+    "subdescription": "ALMAROMI",
+    "complement": "MAÇÃ ORGÂNICO",
+    "unit": "500 ML"
+  },
+  "VODKA ORLOFF 1 L": {
+    "description": "VODKA",
+    "subdescription": "ORLOFF",
+    "complement": "",
+    "unit": "1 L"
+  },
+  "WAFER LINEA ZERO 90 G": {
+    "description": "WAFER",
+    "subdescription": "LINEA",
+    "complement": "ZERO",
+    "unit": "90 G"
+  },
+  "WAFFLE FORNO DE MINAS TRADICIONAL / INTEGRAL LIGHT 280 G": {
+    "description": "WAFFLE",
+    "subdescription": "FORNO DE MINAS",
+    "complement": "TRADICIONAL / INTEGRAL LIGHT",
+    "unit": "280 G"
+  },
+  "WHEY PROTEIN MAX TITANIUM POTE 900 G": {
+    "description": "WHEY PROTEIN",
+    "subdescription": "MAX TITANIUM",
+    "complement": "POTE",
+    "unit": "900 G"
+  },
+  "WHEY PROTEIN MAX TITANIUM SUPER REFIL 900 G": {
+    "description": "WHEY PROTEIN",
+    "subdescription": "MAX TITANIUM",
+    "complement": "SUPER REFIL",
+    "unit": "900 G"
+  },
+  "WHISKY BALLANTINE'S SCOTCH 8 ANOS 750 ML": {
+    "description": "WHISKY",
+    "subdescription": "BALLANTINE'S",
+    "complement": "SCOTCH 8 ANOS",
+    "unit": "750 ML"
+  },
+  "WHISKY BUCHANAN'S SCOTCH 12 ANOS 750 ML": {
+    "description": "WHISKY",
+    "subdescription": "BUCHANAN'S",
+    "complement": "SCOTCH 12 ANOS",
+    "unit": "750 ML"
+  },
+  "WHISKY CHIVAS REGAL 18 ANOS 750 ML": {
+    "description": "WHISKY",
+    "subdescription": "CHIVAS REGAL",
+    "complement": "18 ANOS",
+    "unit": "750 ML"
+  },
+  "WHISKY ROYAL SALUTE 700 ML": {
+    "description": "WHISKY",
+    "subdescription": "ROYAL SALUTE",
+    "complement": "",
+    "unit": "700 ML"
+  },
+  "XAROPE DILUTE TRADICIONAL / ZERO 500 ML": {
+    "description": "XAROPE",
+    "subdescription": "DILUTE",
+    "complement": "TRADICIONAL / ZERO",
+    "unit": "500 ML"
+  },
+  "XAROPE MONIN 330 ML": {
+    "description": "XAROPE",
+    "subdescription": "MONIN",
+    "complement": "",
+    "unit": "330 ML"
+  }
+}
