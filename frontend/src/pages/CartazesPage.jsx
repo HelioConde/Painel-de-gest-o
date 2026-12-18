@@ -18,6 +18,7 @@ import {
 import { getDefaultTemplateForFormat } from '../config/posterTemplates'
 import { countProductLines, parseProducts } from '../utils/posterParser'
 import { setPlacasDicionario } from '../poster-engine/parseProduct.js'
+import { memoriaDivergente } from '../poster-engine/placasMemoria.js'
 import { derivarCorrecoes } from '../poster-engine/placasAprendizado.js'
 import { carregarDicionario, registrarCorrecoes } from '../services/placasDicionario.js'
 import { appendProductLine, productToLine } from '../utils/posterSearch'
@@ -100,6 +101,23 @@ function applyPosterPrintPage(format, includeBackground = false) {
 function clearPosterPrintPage() {
   document.getElementById(PRINT_STYLE_ID)?.remove()
   document.body.classList.remove('poster-printing', 'poster-print-with-background')
+}
+
+const FILA_MEMORIA_KEY = 'placas-memoria-fila'
+
+// Enfileira (localStorage) a memória exata nova/alterada para virar PR do JSON
+// versionado. Log no console para export. Tolerante: nunca bloqueia a impressão.
+function enfileirarMemoria(novas) {
+  const chaves = Object.keys(novas || {})
+  if (!chaves.length) return
+  try {
+    const atual = JSON.parse(window.localStorage.getItem(FILA_MEMORIA_KEY) || '{}')
+    const combinada = { ...atual, ...novas }
+    window.localStorage.setItem(FILA_MEMORIA_KEY, JSON.stringify(combinada))
+    console.info(`[placas] memória nova para PR: ${chaves.length} produto(s) na fila "${FILA_MEMORIA_KEY}"`, novas)
+  } catch {
+    /* silencioso de propósito */
+  }
 }
 
 export default function CartazesPage() {
@@ -420,18 +438,24 @@ export default function CartazesPage() {
   const aprenderComImpressao = useCallback(() => {
     const tiposSet = new Set(dicionarioRef.current.tipos)
     const marcasSet = new Set(dicionarioRef.current.marcas)
+    const filaMemoria = {}
     for (const produto of productData) {
       if (!produto.rawLine) continue
       let correcoes
       try { correcoes = derivarCorrecoes(produto.rawLine, produto) } catch { continue }
+      // Memória exata nova/alterada: enfileira para PR (independe de tipo/marca novos).
+      const mem = correcoes.memoria
+      if (mem && memoriaDivergente(mem.chave, mem.layout)) filaMemoria[mem.chave] = mem.layout
       const tipos = correcoes.tipos.filter((t) => !tiposSet.has(t.chave))
       const marcas = correcoes.marcas.filter((m) => !marcasSet.has(m.chave))
-      if (!tipos.length && !marcas.length) continue
-      tipos.forEach((t) => tiposSet.add(t.chave))
-      marcas.forEach((m) => marcasSet.add(m.chave))
-      registrarCorrecoes({ tipos, marcas }, loja?.codigo)
+      if (tipos.length || marcas.length) {
+        tipos.forEach((t) => tiposSet.add(t.chave))
+        marcas.forEach((m) => marcasSet.add(m.chave))
+        registrarCorrecoes({ tipos, marcas }, loja?.codigo)
+      }
     }
     dicionarioRef.current = { tipos: [...tiposSet], marcas: [...marcasSet] }
+    enfileirarMemoria(filaMemoria)
   }, [productData, loja])
 
   const printPosters = (confirmedConfig) => {

@@ -7,10 +7,16 @@ const up = (value) => String(value || '').toLocaleUpperCase('pt-BR').replace(/\s
 // contra os campos finais que o operador deixou antes de imprimir.
 export function derivarCorrecoes(rawLine, finalFields) {
   // Base = heurística pura: desliga a memória e o dicionário, depois restaura.
+  // try/finally garante a restauração mesmo se o parse lançar (não deixa o
+  // dicionário desligado pelo resto da sessão).
   const fonte = getPlacasDicionario()
+  let base
   setPlacasDicionario(null)
-  const base = parseProductLine(rawLine, 0, { ignorarMemoria: true })
-  setPlacasDicionario(fonte)
+  try {
+    base = parseProductLine(rawLine, 0, { ignorarMemoria: true })
+  } finally {
+    setPlacasDicionario(fonte)
+  }
 
   const descFinal = up(finalFields.description)
   const subFinal = up(finalFields.subdescription)

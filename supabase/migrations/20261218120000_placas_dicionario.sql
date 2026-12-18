@@ -39,3 +39,5 @@ as $$
         exibicao = excluded.exibicao,
         atualizado_em = now();
 $$;
+
+grant execute on function public.placas_aprender(text, text, text, text) to authenticated;
