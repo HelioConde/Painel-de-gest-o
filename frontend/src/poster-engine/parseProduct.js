@@ -1,16 +1,21 @@
 import { normalizePrice } from './normalizeProduct.js'
+import { aplicarMemoria } from './placasMemoria.js'
 
 const PRICE_PATTERN = /(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+(?:[.,]\d{2}))\s*$/i
 const PRICE_OR_EMPTY_PATTERN = /(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+(?:[.,]\d{2})|—|-)\s*$/i
-const UNIT_NAME_PATTERN = '(?:kg|g|mg|l|ml|cl|un|und|pct|pack|kit)'
+// Preço em faixa ("5,99 a 39,90"): preservado como texto, não cortado.
+const PRICE_RANGE_PATTERN = /(\d{1,3}(?:\.\d{3})*,\d{2}|\d+(?:[.,]\d{2}))\s+a\s+(\d{1,3}(?:\.\d{3})*,\d{2}|\d+(?:[.,]\d{2}))\s*$/i
+// "unidade/unid" entram como unidade; alternativas longas antes das curtas.
+const UNIT_NAME_PATTERN = '(?:unidade|unid|kg|g|mg|l|ml|cl|un|und|pct|pack|kit)'
 const UNIT_CHUNK_PATTERN = `(?:\\d+(?:[.,]\\d+)?\\s*)?${UNIT_NAME_PATTERN}(?:\\s*\\([^)]*\\))?`
-const UNIT_PATTERN = new RegExp(`^(?:${UNIT_CHUNK_PATTERN})(?:\\s*\\+\\s*(?:${UNIT_CHUNK_PATTERN}))*$`, 'i')
-const TRAILING_UNIT_PATTERN = new RegExp(`(?:^|[\\s,;|\\t])((?:${UNIT_CHUNK_PATTERN})(?:\\s*\\+\\s*(?:${UNIT_CHUNK_PATTERN}))*)\\s*$`, 'i')
+// Combinadores de gramatura: "+" e "/" ("520 g / 530 g" fica inteiro).
+const UNIT_PATTERN = new RegExp(`^(?:${UNIT_CHUNK_PATTERN})(?:\\s*[+/]\\s*(?:${UNIT_CHUNK_PATTERN}))*$`, 'i')
+const TRAILING_UNIT_PATTERN = new RegExp(`(?:^|[\\s,;|\\t])((?:${UNIT_CHUNK_PATTERN})(?:\\s*[+/]\\s*(?:${UNIT_CHUNK_PATTERN}))*)\\s*$`, 'i')
 // Gramatura NO MEIO da linha: só casa chunk com número ("1kg", "10,1kg", "500ml"),
 // nunca uma letra solta, pra não roubar pedaço do nome. Usada quando a gramatura
 // não está no fim (ex. "Feijão Kicaldo 1kg Carioca").
 const NUMERIC_UNIT_CHUNK = `\\d+(?:[.,]\\d+)?\\s*${UNIT_NAME_PATTERN}(?:\\s*\\([^)]*\\))?`
-const INLINE_UNIT_PATTERN = new RegExp(`(?:^|[\\s,;|\\t])((?:${NUMERIC_UNIT_CHUNK})(?:\\s*\\+\\s*(?:${NUMERIC_UNIT_CHUNK}))*)(?=$|[\\s,;|\\t])`, 'i')
+const INLINE_UNIT_PATTERN = new RegExp(`(?:^|[\\s,;|\\t])((?:${NUMERIC_UNIT_CHUNK})(?:\\s*[+/]\\s*(?:${NUMERIC_UNIT_CHUNK}))*)(?=$|[\\s,;|\\t])`, 'i')
 
 const COMPOUND_DESCRIPTIONS = [
   ['SUPLEMENTO', 'HIDROTONICO'],
@@ -49,6 +54,25 @@ const COMPOUND_SUBDESCRIPTIONS = [
   ['MAX', 'TITANIUM'],
   ['TIO', 'JOAO'],
 ]
+
+// Dicionário aprendido (tipos compostos + marcas), injetado pela tela.
+// null = não configurado → usa a heurística antiga (compatível com os testes legados).
+let placasRegistry = null
+let placasRegistryFonte = null
+
+export function setPlacasDicionario(dict) {
+  placasRegistryFonte = dict || null
+  if (!dict) { placasRegistry = null; return }
+  const toSeqs = (arr) => (arr || [])
+    .map((frase) => normalizedToken(frase).split(/\s+/).filter(Boolean))
+    .filter((seq) => seq.length)
+  placasRegistry = { tipos: toSeqs(dict.tipos), marcas: toSeqs(dict.marcas) }
+}
+
+// Dicionário atual na forma como foi injetado (para salvar/restaurar).
+export function getPlacasDicionario() {
+  return placasRegistryFonte
+}
 
 function upper(value) {
   return String(value || '').toLocaleUpperCase('pt-BR')
@@ -118,6 +142,26 @@ function splitProductName(rawName) {
   if (!tokens.length) return { description: '', subdescription: '', complement: '' }
 
   const normalized = tokens.map(normalizedToken)
+
+  // Modo dicionário: as fronteiras vêm dos tipos/marcas conhecidos.
+  // Subdescrição = marca casada, senão VAZIA (não chuta a 2ª palavra).
+  // Sem rebalanceamento de conector: as fronteiras já são do dicionário, e
+  // conectores devem ficar no complemento (ex.: "COM GÁS", "COM ÓLEO").
+  if (placasRegistry) {
+    const tipoSeqs = [...COMPOUND_DESCRIPTIONS, ...placasRegistry.tipos]
+    const marcaSeqs = [...COMPOUND_SUBDESCRIPTIONS, ...placasRegistry.marcas]
+    const descriptionMatch = longestMatchingSequence(normalized, tipoSeqs)
+    const descriptionLength = descriptionMatch?.length || 1
+    const brandMatch = longestMatchingSequence(normalized, marcaSeqs, descriptionLength)
+    const subdescriptionLength = brandMatch?.length || 0
+    const complementStart = descriptionLength + subdescriptionLength
+    return {
+      description: tokens.slice(0, descriptionLength).join(' '),
+      subdescription: tokens.slice(descriptionLength, complementStart).join(' '),
+      complement: tokens.slice(complementStart).join(' '),
+    }
+  }
+
   const descriptionMatch = longestMatchingSequence(normalized, COMPOUND_DESCRIPTIONS)
   const descriptionLength = descriptionMatch?.length || 1
   const brandMatch = longestMatchingSequence(normalized, COMPOUND_SUBDESCRIPTIONS, descriptionLength)
@@ -168,6 +212,13 @@ function splitTextFields(text) {
 
 function extractTrailingPrice(line) {
   const cleanLine = String(line || '').trim().replace(/,\s*$/, '')
+  const range = cleanLine.match(PRICE_RANGE_PATTERN)
+  if (range) {
+    return {
+      text: cleanLine.slice(0, range.index).replace(/[,;|\t\s]+$/, '').trim(),
+      price: cleanLine.slice(range.index).trim(),
+    }
+  }
   const match = cleanLine.match(PRICE_OR_EMPTY_PATTERN)
   if (!match) return { text: cleanLine, price: '' }
   return {
@@ -220,8 +271,22 @@ function parseStructuredProduct(normalizedLine) {
   }
 }
 
-export function parseProductLine(line, index = 0) {
+export function parseProductLine(line, index = 0, opts = {}) {
   const normalizedLine = String(line || '').trim()
+
+  // Precedência máxima: memória exata por produto (verdade curada, versionada).
+  const mem = opts.ignorarMemoria ? null : aplicarMemoria(normalizedLine)
+  if (mem) {
+    return {
+      id: stableProductId(normalizedLine, index),
+      description: upper(mem.description),
+      subdescription: upper(mem.subdescription),
+      complement: upper(mem.complement),
+      unit: upper(mem.unit),
+      price: extractTrailingPrice(normalizedLine).price,
+    }
+  }
+
   const structured = parseStructuredProduct(normalizedLine)
 
   const parsed = structured || (() => {

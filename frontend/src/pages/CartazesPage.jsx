@@ -17,6 +17,10 @@ import {
 } from '../config/posterFormats'
 import { getDefaultTemplateForFormat } from '../config/posterTemplates'
 import { countProductLines, parseProducts } from '../utils/posterParser'
+import { setPlacasDicionario } from '../poster-engine/parseProduct.js'
+import { memoriaDivergente } from '../poster-engine/placasMemoria.js'
+import { derivarCorrecoes } from '../poster-engine/placasAprendizado.js'
+import { carregarDicionario, registrarCorrecoes } from '../services/placasDicionario.js'
 import { appendProductLine, productToLine } from '../utils/posterSearch'
 import { getLojaSalva, salvarLoja } from '../utils/cartazLoja'
 import { deletePosterJob, listPosterJobs, savePosterJob } from '../utils/posterHistoryStorage'
@@ -99,6 +103,23 @@ function clearPosterPrintPage() {
   document.body.classList.remove('poster-printing', 'poster-print-with-background')
 }
 
+const FILA_MEMORIA_KEY = 'placas-memoria-fila'
+
+// Enfileira (localStorage) a memória exata nova/alterada para virar PR do JSON
+// versionado. Log no console para export. Tolerante: nunca bloqueia a impressão.
+function enfileirarMemoria(novas) {
+  const chaves = Object.keys(novas || {})
+  if (!chaves.length) return
+  try {
+    const atual = JSON.parse(window.localStorage.getItem(FILA_MEMORIA_KEY) || '{}')
+    const combinada = { ...atual, ...novas }
+    window.localStorage.setItem(FILA_MEMORIA_KEY, JSON.stringify(combinada))
+    console.info(`[placas] memória nova para PR: ${chaves.length} produto(s) na fila "${FILA_MEMORIA_KEY}"`, novas)
+  } catch {
+    /* silencioso de propósito */
+  }
+}
+
 export default function CartazesPage() {
   const { hasPermission } = useAuth()
   const navigate = useNavigate()
@@ -127,6 +148,19 @@ export default function CartazesPage() {
   const [loja, setLoja] = useState(() => getLojaSalva())
   const [lojaPickerOpen, setLojaPickerOpen] = useState(false)
   const [lojaPickerRequired, setLojaPickerRequired] = useState(false)
+  // Dicionário aprendido já conhecido nesta sessão (evita reenviar termos ao imprimir).
+  const dicionarioRef = useRef({ tipos: [], marcas: [] })
+
+  // Carrega o dicionário aprendido (Supabase) e injeta no parser. Tolerante a falha.
+  useEffect(() => {
+    let ativo = true
+    carregarDicionario().then((dic) => {
+      if (!ativo) return
+      setPlacasDicionario(dic)
+      dicionarioRef.current = dic
+    })
+    return () => { ativo = false }
+  }, [])
 
   useEffect(() => {
     const modalOpen = formatPickerOpen || previewDialogOpen || printDialogOpen
@@ -221,12 +255,17 @@ export default function CartazesPage() {
   const applyProductSource = (nextSource) => {
     if (!hasFormat) { setFormatPickerOpen(true); return }
     const appTemplate = getDefaultTemplateForFormat(formatConfig.id)
-    const products = parseProducts(nextSource).map((product) => formatConfig.specialLayout === 'app-offer' ? ({
-      ...product,
-      validity: appTemplate.appValidityText.replace(/^OFERTA VÁLIDA ATÉ\s*/i, ''),
-      regularLabel: appTemplate.appRegularLabel,
-      regularPrice: '',
-    }) : product)
+    // rawLine = a linha original colada, pareada por índice (parse ignora linhas vazias).
+    const linhas = nextSource.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
+    const products = parseProducts(nextSource).map((product, i) => {
+      const comRaw = { ...product, rawLine: linhas[i] || '' }
+      return formatConfig.specialLayout === 'app-offer' ? ({
+        ...comRaw,
+        validity: appTemplate.appValidityText.replace(/^OFERTA VÁLIDA ATÉ\s*/i, ''),
+        regularLabel: appTemplate.appRegularLabel,
+        regularPrice: '',
+      }) : comRaw
+    })
     setSourceText(nextSource)
     setProductData(products)
     setCurrentPage(0)
@@ -394,8 +433,34 @@ export default function CartazesPage() {
     if (!loja) { setLojaPickerRequired(true); setLojaPickerOpen(true) }
   }
 
+  // Aprende com a impressão: dos produtos revisados, deriva tipos/marcas novos
+  // (não os já conhecidos) e sobe pro Supabase. Fire-and-forget, nunca bloqueia.
+  const aprenderComImpressao = useCallback(() => {
+    const tiposSet = new Set(dicionarioRef.current.tipos)
+    const marcasSet = new Set(dicionarioRef.current.marcas)
+    const filaMemoria = {}
+    for (const produto of productData) {
+      if (!produto.rawLine) continue
+      let correcoes
+      try { correcoes = derivarCorrecoes(produto.rawLine, produto) } catch { continue }
+      // Memória exata nova/alterada: enfileira para PR (independe de tipo/marca novos).
+      const mem = correcoes.memoria
+      if (mem && memoriaDivergente(mem.chave, mem.layout)) filaMemoria[mem.chave] = mem.layout
+      const tipos = correcoes.tipos.filter((t) => !tiposSet.has(t.chave))
+      const marcas = correcoes.marcas.filter((m) => !marcasSet.has(m.chave))
+      if (tipos.length || marcas.length) {
+        tipos.forEach((t) => tiposSet.add(t.chave))
+        marcas.forEach((m) => marcasSet.add(m.chave))
+        registrarCorrecoes({ tipos, marcas }, loja?.codigo)
+      }
+    }
+    dicionarioRef.current = { tipos: [...tiposSet], marcas: [...marcasSet] }
+    enfileirarMemoria(filaMemoria)
+  }, [productData, loja])
+
   const printPosters = (confirmedConfig) => {
     if (fontAvailable === false) return
+    aprenderComImpressao()
     const effectiveConfig = { ...confirmedConfig, includeBackground: Boolean(confirmedConfig.includeBackground) }
     setPrintConfig(effectiveConfig)
     closePrintDialog()
