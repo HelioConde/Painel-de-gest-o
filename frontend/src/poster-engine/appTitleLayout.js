@@ -32,9 +32,14 @@ export function createAppTitleLayout({ product, template, format, measure = esti
   const together = `${complement} - ${unit}`
   const sizeScale = format.id === 'A3_APP' ? 2 : format.id === 'A4_APP' ? Math.SQRT2 : 1
   const inlineSizeMm = Math.min(15.5 * sizeScale, Number(style.fontMax || 26 * sizeScale))
+  // Gruda a gramatura no complemento quando a linha combinada ainda cabe num
+  // tamanho legível (até ~60% do tamanho ideal); abaixo disso deixa a gramatura
+  // numa linha própria, pra não espremer um complemento longo. (Mesma ideia da
+  // gramatura grudada do cartaz físico: encolhe pra caber, só separa no limite.)
+  const inlineFloorMm = Math.max(Number(style.fontMin) || 0, inlineSizeMm * 0.6)
   const inline = Boolean(
-    complement && unit && complement.length <= 14 &&
-    measure(together, { ...style, fontFamily, fontSizeMm: inlineSizeMm }).widthMm <= widthMm,
+    complement && unit &&
+    measure(together, { ...style, fontFamily, fontSizeMm: inlineFloorMm }).widthMm <= widthMm,
   )
 
   const fields = TEXT_FIELDS.filter((field) => displayProduct[field] && !(inline && field === 'unit'))
