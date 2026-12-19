@@ -39,6 +39,16 @@ test('modelo App usa três linhas grandes com CHOCOLATE - 400G, sem alterar dado
   assert.ok(plan.lines.every((line) => estimateTextMeasure(line.text, { fontSizeMm: line.fontSizeMm }).widthMm <= contentWidth + 0.01))
 })
 
+test('gruda a gramatura no complemento de tamanho médio, sem deixá-la solta (caso real App)', () => {
+  // BEBIDA / CAMPO LARGO / CHOPP RED DRAFT / 500ML: complemento tem 15 caracteres
+  // e antes estourava o teto fixo, jogando a gramatura numa 4ª linha espremida.
+  const bebida = { id: 'b', description: 'BEBIDA', subdescription: 'CAMPO LARGO', complement: 'CHOPP RED DRAFT', unit: '500ML', price: '6,99' }
+  const plan = createAppTitleLayout({ product: bebida, template: appTemplate, format: appFormat })
+  assert.equal(plan.combinedUnit, true)
+  assert.deepEqual(plan.lines.map((line) => line.text), ['BEBIDA', 'CAMPO LARGO', 'CHOPP RED DRAFT - 500ML'])
+  assert.ok(!plan.lines.some((line) => line.field === 'unit'), 'gramatura não deve ficar numa linha solta')
+})
+
 test('se a informação for extensa ou o título estreito, preserva linhas separadas', () => {
   const long = createAppTitleLayout({
     product: { ...product, complement: 'RECHEIO EXTRA DE CHOCOLATE CREMOSO' },
